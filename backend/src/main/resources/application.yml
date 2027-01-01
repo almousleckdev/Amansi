@@ -39,6 +39,8 @@ amansi:
   referral:
     link-base-url: ${AMANSI_REFERRAL_LINK_BASE_URL:https://naddinaexpress.com/r}
     token-secret: ${AMANSI_REFERRAL_TOKEN_SECRET:}
+  table-cards:
+    link-base-url: ${AMANSI_TABLE_LINK_BASE_URL:https://naddinaexpress.com/t}
   dispatch:
     arrival-radius-meters: ${AMANSI_ARRIVAL_RADIUS_METERS:200}
     hide-phone-numbers: ${AMANSI_HIDE_PHONE_NUMBERS:false}

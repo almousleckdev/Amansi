@@ -2469,13 +2469,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your reward is ready. Find it in Rewards earned.';
 
   @override
-  String get scanTitle => 'Scan invitation';
+  String get scanTitle => 'Scan a QR code';
 
   @override
-  String get scanHint => 'Point the camera at a friend\'s Naddina QR code';
+  String get scanHint =>
+      'Point the camera at your table\'s QR code or a friend\'s invitation';
 
   @override
-  String get scanEnterCodeAction => 'Enter code instead';
+  String get scanEnterCodeAction => 'Enter an invitation code';
 
   @override
   String get scanCameraUnavailable =>
@@ -2512,7 +2513,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Get your first order delivered to complete your invitation.';
 
   @override
-  String get attachInvalidCode => 'This is not an Naddina invitation.';
+  String get attachInvalidCode =>
+      'This is not a Naddina table or invitation code.';
 
   @override
   String get errorReferralNotUnlocked =>
@@ -2728,4 +2730,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String bookingAddDishFor(String price) {
     return 'Add, $price';
   }
+
+  @override
+  String tableWelcome(String restaurant) {
+    return 'Welcome to $restaurant';
+  }
+
+  @override
+  String tableNumber(int number) {
+    return 'Table $number';
+  }
+
+  @override
+  String get tableHowMany => 'How many are you?';
+
+  @override
+  String tablePeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '1 person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tablePeopleOrMore(int count) {
+    return '$count people or more';
+  }
+
+  @override
+  String get tableSeeMenu => 'See the menu';
+
+  @override
+  String get tableOrderWithWaiter => 'Choose here, then order with the waiter.';
+
+  @override
+  String get tableCodeUnknownTitle => 'This QR code no longer works';
+
+  @override
+  String get tableCodeUnknownMessage =>
+      'Ask the restaurant for the new QR code of your table.';
+
+  @override
+  String get scanLightOn => 'Turn the light on';
+
+  @override
+  String get scanLightOff => 'Turn the light off';
 }

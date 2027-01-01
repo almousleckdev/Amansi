@@ -809,6 +809,12 @@ Invariants:
   No answer changes nothing: the table is kept.
 - A customer may switch booking reminders off (`booking.reminders_switched_off`, erased with the account). Answers and
   cancellations by the restaurant are still sent.
+- Every dining table has a **TableCode** (96 random bits, unique, V120), printed as a QR code that opens
+  `https://naddinaexpress.com/t/{code}`. An owner or manager (`LOCATION_MANAGE`) adds up to 200 tables at once, used numbers
+  skipped, and can replace a code; the old one stops working at once. Anyone may read a table by its code, without an
+  account: number, seats and the public restaurant. An unknown or replaced code, a table out of use and a restaurant that
+  is not public all give the same answer. At the table the menu is at full price and for reading; ordering is not built
+  (`docs/superpowers/specs/2026-12-31-table-ordering-design.md`).
 - Pre-ordered items belong to the Business, are active, and satisfy the same option rules as a cart
   line (`ProductSpec`). They are informational: no payment, no order is created.
 - A past booking can no longer be accepted, declined, revised or cancelled.

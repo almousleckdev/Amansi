@@ -2330,9 +2330,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get newTableTitle => 'Nouvelle table';
-
-  @override
   String get tableNumberLabel => 'Numéro de la table';
 
   @override
@@ -2348,16 +2345,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tableAreaHint => 'Terrasse, étage…';
-
-  @override
-  String get stopUsingTableAction => 'Ne plus utiliser cette table';
-
-  @override
-  String get stopUsingTableHint =>
-      'Elle ne sera plus proposée pour les réservations. Vous pourrez la remettre plus tard.';
-
-  @override
-  String get useTableAgainAction => 'Utiliser à nouveau cette table';
 
   @override
   String get tableSaved => 'Table enregistrée';
@@ -2681,24 +2668,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Au-delà, le client ne peut pas réserver dans l\'application.';
 
   @override
-  String tableAdded(int number) {
-    return 'Table $number ajoutée';
-  }
-
-  @override
-  String addTableOf(int seats) {
-    return 'Ajouter une table de $seats personnes';
-  }
-
-  @override
   String get unusedTablesTitle => 'Non utilisées';
-
-  @override
-  String get touchTableHint =>
-      'Touchez une table pour changer son numéro, ses places ou son emplacement.';
-
-  @override
-  String get anotherTableSizeAction => 'Une autre taille de table';
 
   @override
   String get firstTablesSaved => 'Vos tables sont enregistrées';
@@ -3108,4 +3078,208 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get collectOnSite => 'À encaisser sur place';
+
+  @override
+  String get tablesAndCodesTitle => 'Tables et QR codes';
+
+  @override
+  String tableCodeAction(int number) {
+    return 'QR code de la table $number';
+  }
+
+  @override
+  String useTableLabel(int number) {
+    return 'Utiliser la table $number';
+  }
+
+  @override
+  String get unusedTablesHint =>
+      'Elles ne sont plus proposées aux clients et leur QR code ne marche pas.';
+
+  @override
+  String get lostCodeNote =>
+      'Un QR code perdu ou copié ? Touchez-le pour le changer, l\'ancien ne marchera plus.';
+
+  @override
+  String get printCodesTitle => 'Imprimer les QR codes';
+
+  @override
+  String get addTablesTitle => 'Ajouter des tables';
+
+  @override
+  String get whichNumbersTitle => 'Quels numéros ?';
+
+  @override
+  String get fromTableLabel => 'De la table';
+
+  @override
+  String get toTableLabel => 'À la table';
+
+  @override
+  String tableRangeLimits(int highest, int most) {
+    return 'Des numéros entre 1 et $highest, $most tables au plus à la fois.';
+  }
+
+  @override
+  String newTablesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nouvelles tables.',
+      one: '1 nouvelle table.',
+      zero: 'Ces tables existent déjà.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get existingTablesKeepCode =>
+      'Les tables déjà créées gardent leur QR code.';
+
+  @override
+  String get seatsPerTableTitle => 'Combien de places par table ?';
+
+  @override
+  String get changeTableLaterNote => 'Vous pourrez changer une table ensuite.';
+
+  @override
+  String get tablesAreaTitle => 'Où sont-elles ?';
+
+  @override
+  String get areaRoom => 'Salle';
+
+  @override
+  String get areaTerrace => 'Terrasse';
+
+  @override
+  String get oneCodePerTableTitle => 'Un QR code pour chaque table';
+
+  @override
+  String createTablesAction(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Créer $count tables et leurs QR codes',
+      one: 'Créer la table et son QR code',
+      zero: 'Créer les tables',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tablesCreated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tables créées',
+      one: '1 table créée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tableNumbersTakenMessage => 'Tous ces numéros sont déjà utilisés.';
+
+  @override
+  String tablesChosen(int chosen, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$chosen tables sur $total',
+      one: '$chosen table sur 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chooseAllAction => 'Tout choisir';
+
+  @override
+  String get chooseNoneAction => 'Ne rien choisir';
+
+  @override
+  String get cardSizeTitle => 'Taille des cartes';
+
+  @override
+  String get cardSizeLarge => 'Grande';
+
+  @override
+  String get cardSizeMedium => 'Moyenne';
+
+  @override
+  String get cardSizeSmall => 'Petite';
+
+  @override
+  String cardsPerPage(int count) {
+    return '$count par page';
+  }
+
+  @override
+  String seePagesAction(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Voir les $count pages',
+      one: 'Voir la page',
+      zero: 'Choisissez des tables',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cardsPreviewTitle => 'Aperçu';
+
+  @override
+  String a4Pages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages A4.',
+      one: '1 page A4.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cutNote => 'Découpez sur les pointillés.';
+
+  @override
+  String get cardsFileName => 'QR codes des tables';
+
+  @override
+  String get sharePdfAction => 'Partager le PDF';
+
+  @override
+  String get printAction => 'Imprimer';
+
+  @override
+  String get printFailedMessage =>
+      'Cela n\'a pas marché. Réessayez, ou partagez le PDF pour l\'imprimer ailleurs.';
+
+  @override
+  String get previewFailedMessage =>
+      'Aperçu indisponible. Vous pouvez quand même imprimer ou partager.';
+
+  @override
+  String get printCardAction => 'Imprimer la carte';
+
+  @override
+  String get replaceCodeAction => 'Changer le QR code';
+
+  @override
+  String replaceCodeTitle(int number) {
+    return 'Changer le QR code de la table $number ?';
+  }
+
+  @override
+  String get replaceCodeMessage =>
+      'L\'ancien arrête de marcher tout de suite. Imprimez la nouvelle carte et jetez l\'ancienne.';
+
+  @override
+  String get replaceCodeConfirm => 'Changer';
+
+  @override
+  String codeReplaced(int number) {
+    return 'Nouveau QR code pour la table $number. Imprimez sa carte.';
+  }
 }

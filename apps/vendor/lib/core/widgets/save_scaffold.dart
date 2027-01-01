@@ -15,6 +15,7 @@ class SaveScaffold extends StatelessWidget {
     required this.onSave,
     required this.builder,
     this.actions = const [],
+    this.saveLabel,
   });
 
   final String title;
@@ -23,6 +24,7 @@ class SaveScaffold extends StatelessWidget {
   final VoidCallback onSave;
   final List<Widget> Function(BuildContext context) builder;
   final List<Widget> actions;
+  final String? saveLabel;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -39,7 +41,7 @@ class SaveScaffold extends StatelessWidget {
         ),
         bottomNavigationBar: AmansiBottomBar(
           child: ActionButton(
-            label: AppLocalizations.of(context).saveAction,
+            label: saveLabel ?? AppLocalizations.of(context).saveAction,
             loading: saving,
             onPressed: draft.isComplete && draft.hasChanges ? onSave : null,
           ),

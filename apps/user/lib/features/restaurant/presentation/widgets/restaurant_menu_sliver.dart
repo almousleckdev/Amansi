@@ -16,6 +16,7 @@ class RestaurantMenuSliver extends StatelessWidget {
     this.quantitiesInCart = const {},
     this.restaurantIsNew = false,
     this.hintOf,
+    this.readOnly = false,
   });
 
   final List<MenuSection> sections;
@@ -26,6 +27,7 @@ class RestaurantMenuSliver extends StatelessWidget {
   final Map<String, int> quantitiesInCart;
   final bool restaurantIsNew;
   final String? Function(MenuProductDto product)? hintOf;
+  final bool readOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +53,7 @@ class RestaurantMenuSliver extends StatelessWidget {
                   inCart: quantitiesInCart.containsKey(product.id),
                   restaurantIsNew: restaurantIsNew,
                   hint: hintOf?.call(product),
+                  readOnly: readOnly,
                 ),
             ],
           ),

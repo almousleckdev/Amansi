@@ -5,25 +5,22 @@ import '../data/dining_table.dart';
 import '../data/dining_table_details.dart';
 
 class DiningTableDraft extends FormDraft {
-  DiningTableDraft(BookingTable? saved, {this.suggestedNumber})
-    : number = TextEditingController(text: saved == null ? '' : '${saved.number}'),
-      area = TextEditingController(text: saved?.area ?? ''),
-      _seats = saved?.seats ?? _usualSeats {
+  DiningTableDraft(BookingTable saved)
+    : number = TextEditingController(text: '${saved.number}'),
+      area = TextEditingController(text: saved.area ?? ''),
+      _seats = saved.seats {
     markSaved();
     number.addListener(notifyListeners);
     area.addListener(notifyListeners);
   }
 
-  static const _usualSeats = 4;
-
-  final int? suggestedNumber;
   final TextEditingController number;
   final TextEditingController area;
   int _seats;
 
   int get seats => _seats;
 
-  int? get _number => number.text.isEmpty ? suggestedNumber : int.tryParse(number.text);
+  int? get _number => int.tryParse(number.text);
 
   @override
   List<Object?> get content => [number.text, _seats, area.text.trim()];

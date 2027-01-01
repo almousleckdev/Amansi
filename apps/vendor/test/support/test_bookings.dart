@@ -1,4 +1,5 @@
 import 'package:amansi_bookings/amansi_bookings.dart';
+import 'package:vendor_app/features/bookings/data/dining_table.dart';
 import 'package:vendor_app/features/bookings/data/attendance.dart';
 import 'package:vendor_app/features/bookings/data/attendance_action.dart';
 import 'package:vendor_app/features/bookings/data/booking_client.dart';
@@ -8,6 +9,12 @@ import 'test_orders.dart';
 
 BookingTable testTable(int number, {int seats = 4, String? area}) =>
     BookingTable(id: 'table-$number', number: number, seats: seats, area: area);
+
+DiningTable testDiningTable(int number, {int seats = 4, String? area, bool active = true}) => DiningTable(
+  table: testTable(number, seats: seats, area: area),
+  active: active,
+  link: 'https://naddinaexpress.com/t/code$number',
+);
 
 VendorBooking testBooking(
   String id, {

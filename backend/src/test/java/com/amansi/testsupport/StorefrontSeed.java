@@ -1,5 +1,6 @@
 package com.amansi.testsupport;
 
+import com.amansi.vendormanagement.domain.TableCode;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.sql.Timestamp;
@@ -301,9 +302,9 @@ public class StorefrontSeed {
     public UUID diningTable(UUID businessId, UUID locationId, int number, boolean active) {
         var id = UUID.randomUUID();
         jdbc.update("""
-            insert into vendormanagement.dining_table (id, business_id, location_id, number, seats, active)
-            values (?, ?, ?, ?, 4, ?)
-            """, id, businessId, locationId, number, active);
+            insert into vendormanagement.dining_table (id, business_id, location_id, number, seats, active, code)
+            values (?, ?, ?, ?, 4, ?, ?)
+            """, id, businessId, locationId, number, active, TableCode.random().value());
         return id;
     }
 

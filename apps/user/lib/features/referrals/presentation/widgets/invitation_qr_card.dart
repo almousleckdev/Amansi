@@ -1,6 +1,5 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
 
@@ -35,18 +34,7 @@ class InvitationQrCard extends StatelessWidget {
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  QrImageView(
-                    key: qrKey,
-                    data: link,
-                    size: qrSize,
-                    backgroundColor: Colors.white,
-                    errorCorrectionLevel: QrErrorCorrectLevel.H,
-                    eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: Color(0xFF111111)),
-                    dataModuleStyle: const QrDataModuleStyle(
-                      dataModuleShape: QrDataModuleShape.square,
-                      color: Color(0xFF111111),
-                    ),
-                  ),
+                  AmansiQrCode(key: qrKey, data: link, size: qrSize, hasLogoOnTop: true),
                   Container(
                     key: logoKey,
                     width: logoPlateSize,

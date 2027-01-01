@@ -1382,5 +1382,22 @@
       "title": "Obtenez l'application Naddina",
       "body": "L'application arrive bientôt sur les stores. Écrivez-nous sur WhatsApp et nous vous dirons le jour de sa sortie."
     }
+  },
+  "table": {
+    "meta": {
+      "title": "Le menu de votre table",
+      "description": "Ouvrez l'application Naddina pour voir le menu du restaurant à votre table."
+    },
+    "hero": {
+      "eyebrow": "À table",
+      "title": "Le menu est dans l'application Naddina.",
+      "body": "Vous avez scanné le QR code d'une table. Ouvrez l'application pour voir les plats et les prix du restaurant."
+    },
+    "stepsTitle": "Comment voir le menu",
+    "steps": [
+      "Installez l'application Naddina sur votre téléphone.",
+      "Ouvrez-la et touchez le bouton + en haut de l'écran.",
+      "Scannez de nouveau le QR code de votre table. Aucun compte n'est nécessaire."
+    ]
   }
 }

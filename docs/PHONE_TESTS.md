@@ -93,6 +93,18 @@ Write next to each line: OK, or what happened, with the phone model and the time
 - [ ] Mark the customer as left: the chat can still be read, but not written in.
 - [ ] Add a booking from the restaurant app: it has no chat button.
 
+## Table QR codes
+
+Deploy the server and the website before printing the first card.
+
+- [ ] Restaurant: add tables 1 to 10 in one go, print the cards (1, 4 and 9 per page) on a real printer, and scan one from a meter away.
+- [ ] Customer, signed out: scan a table with "+" in the app. The dialog shows the restaurant and the table; "Voir le menu" opens the menu.
+- [ ] In a dark room, turn the light on in the scanner: the code is read, the frame turns green and one "tink" is heard. Leave the scanner: the light goes off. On a muted iPhone there is no sound; music keeps playing.
+- [ ] Scan the same card with the phone's own camera, app closed then app open: the app opens on the table, on iPhone and Android.
+- [ ] Scan it on a phone without the app: the website explains how to install it.
+- [ ] Replace the code of a table: the old card says it no longer works, the new one works.
+- [ ] Scan a friend's invitation with the same "+": it still works.
+
 ## 6. Every app
 
 - [ ] French and English, on a small phone, with large text in the phone settings.

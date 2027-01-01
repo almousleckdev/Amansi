@@ -15,6 +15,8 @@ public interface DiningTableRepository {
 
     Optional<DiningTable> findById(UUID locationId, UUID tableId);
 
+    Optional<DiningTable> findInUseByCode(TableCode code);
+
     void insert(List<DiningTable> tables);
 
     void update(DiningTable table);

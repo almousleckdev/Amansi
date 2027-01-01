@@ -7,12 +7,15 @@ import '../../../../core/providers/network_providers.dart';
 import '../../../../core/widgets/action_button.dart';
 import '../../../../core/widgets/muted_note.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../table_cards/presentation/screens/print_cards_screen.dart';
+import '../../../table_cards/presentation/widgets/table_code_choice.dart';
+import '../../../table_cards/presentation/widgets/table_code_sheet.dart';
 import '../../data/booking_setup.dart';
 import '../../data/dining_table.dart';
-import '../../data/dining_table_details.dart';
 import '../providers/booking_setup_provider.dart';
 import '../widgets/booking_setup_loader.dart';
-import '../widgets/dining_table_grid.dart';
+import '../widgets/dining_table_row.dart';
+import 'add_tables_screen.dart';
 import 'dining_table_screen.dart';
 import 'first_tables_screen.dart';
 
@@ -26,65 +29,105 @@ class DiningTablesScreen extends ConsumerStatefulWidget {
 }
 
 class _DiningTablesScreenState extends ConsumerState<DiningTablesScreen> with ApiActionRunner {
-  void _open(DiningTableScreen screen) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+  Future<T?> _open<T>(Widget screen) => Navigator.of(context).push<T>(MaterialPageRoute(builder: (_) => screen));
 
-  void _change(DiningTable table) => _open(DiningTableScreen(locationId: widget.locationId, saved: table));
+  Future<bool> _send(Future<void> Function() change) async {
+    final done = await run(change);
+    if (mounted) ref.invalidate(bookingSetupProvider(widget.locationId));
+    return done && mounted;
+  }
 
-  Future<void> _addLike(int seats, int number) async {
-    final added = await run(
-      () => ref
-          .read(bookingSetupRepositoryProvider)
-          .addTable(widget.locationId, DiningTableDetails(number: number, seats: seats)),
-    );
+  Future<void> _use(DiningTable table, bool inUse) =>
+      _send(() => ref.read(bookingSetupRepositoryProvider).useTable(widget.locationId, table.table.id, inUse: inUse));
+
+  Future<void> _add(BookingSetup setup) async {
+    final added = await _open<List<DiningTable>>(AddTablesScreen(locationId: widget.locationId, setup: setup));
+    if (added == null || !mounted) return;
+    final latest = await ref.read(bookingSetupProvider(widget.locationId).future);
+    if (mounted) _print(latest.inUse, {for (final table in added) table.table.id});
+  }
+
+  void _print(List<DiningTable> tables, Set<String> chosen) =>
+      _open<void>(PrintCardsScreen(tables: tables, chosen: chosen));
+
+  Future<void> _openCode(DiningTable table) async {
+    final choice = await TableCodeSheet.show(context, table);
     if (!mounted) return;
-    ref.invalidate(bookingSetupProvider(widget.locationId));
-    if (added) {
-      showAmansiMessage(context, AppLocalizations.of(context).tableAdded(number), tone: AmansiMessageTone.success);
+    switch (choice) {
+      case TableCodeChoice.print:
+        _print([table], {table.table.id});
+      case TableCodeChoice.replace:
+        await _replaceCode(table);
+      case null:
     }
   }
 
-  List<Widget> _groups(AppLocalizations l10n, BookingSetup setup) => [
-    Text(
-      l10n.tablesSummary(setup.tablesInUse, setup.seatsInUse),
-      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-    ),
-    for (final MapEntry(key: seats, value: tables) in setup.bySize.entries)
-      AmansiSectionCard(
-        title: l10n.tablesOf(seats),
-        child: DiningTableGrid(
-          tables: tables,
-          onOpen: _change,
-          addLabel: l10n.addTableOf(seats),
-          onAdd: () => _addLike(seats, setup.nextNumber),
+  Future<void> _replaceCode(DiningTable table) async {
+    final l10n = AppLocalizations.of(context);
+    final number = table.table.number;
+    final sure = await showAmansiConfirmationDialog(
+      context: context,
+      title: l10n.replaceCodeTitle(number),
+      content: l10n.replaceCodeMessage,
+      confirmText: l10n.replaceCodeConfirm,
+      cancelText: l10n.cancelAction,
+    );
+    if (!sure || !mounted) return;
+    final replaced = await _send(
+      () => ref.read(bookingSetupRepositoryProvider).replaceCode(widget.locationId, table.table.id),
+    );
+    if (replaced && mounted) {
+      showAmansiMessage(context, l10n.codeReplaced(number), tone: AmansiMessageTone.success);
+    }
+  }
+
+  Widget _rows(List<DiningTable> tables) => Column(
+    children: [
+      for (final table in tables)
+        DiningTableRow(
+          key: ValueKey(table.table.id),
+          table: table,
+          onOpen: () => _open<void>(DiningTableScreen(locationId: widget.locationId, saved: table)),
+          onCode: () => _openCode(table),
+          onUse: (inUse) => _use(table, inUse),
         ),
-      ),
-    if (setup.unused.isNotEmpty)
-      AmansiSectionCard(
-        title: l10n.unusedTablesTitle,
-        child: DiningTableGrid(tables: setup.unused, onOpen: _change),
-      ),
-    MutedNote(l10n.touchTableHint),
-    ActionButton.secondary(
-      label: l10n.anotherTableSizeAction,
-      onPressed: () => _open(DiningTableScreen(locationId: widget.locationId, suggestedNumber: setup.nextNumber)),
-    ),
-  ];
+    ],
+  );
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final setup = ref.watch(bookingSetupProvider(widget.locationId)).valueOrNull;
     if (setup != null && setup.tables.isEmpty) return FirstTablesScreen(locationId: widget.locationId);
+    final inUse = setup?.inUse ?? const <DiningTable>[];
     return BookingSetupLoader(
-      title: l10n.myTablesTitle,
+      title: l10n.tablesAndCodesTitle,
       locationId: widget.locationId,
       saving: busy,
+      actions: [
+        if (setup != null)
+          AmansiIconButton(icon: AmansiIcons.add, tooltip: l10n.addTablesTitle, onPressed: () => _add(setup)),
+      ],
+      bottomBar: inUse.isEmpty
+          ? null
+          : AmansiBottomBar(
+              child: ActionButton(
+                label: l10n.printCodesTitle,
+                onPressed: () => _print(inUse, {for (final table in inUse) table.table.id}),
+              ),
+            ),
       builder: (setup) => [
-        for (final group in _groups(l10n, setup))
-          Padding(
-            padding: const EdgeInsets.only(bottom: AmansiSpacing.m),
-            child: group,
-          ),
+        AmansiSectionCard(
+          title: l10n.myTablesTitle,
+          subtitle: l10n.tablesSummary(setup.tablesInUse, setup.seatsInUse),
+          child: _rows(setup.inUse),
+        ),
+        if (setup.unused.isNotEmpty) ...[
+          const SizedBox(height: AmansiSpacing.m),
+          AmansiSectionCard(title: l10n.unusedTablesTitle, subtitle: l10n.unusedTablesHint, child: _rows(setup.unused)),
+        ],
+        const SizedBox(height: AmansiSpacing.m),
+        MutedNote(l10n.lostCodeNote),
       ],
     );
   }

@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 import 'package:user_app/core/providers/external_actions_provider.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/features/referrals/data/referral_status.dart';
@@ -140,10 +139,8 @@ void main() {
       );
       final qrCentre = tester.getCenter(find.byKey(InvitationQrCard.qrKey));
       expect(tester.getCenter(find.byKey(InvitationQrCard.logoKey)), qrCentre);
-      final qr = tester.widget<QrImageView>(find.byKey(InvitationQrCard.qrKey));
-      expect(qr.errorCorrectionLevel, QrErrorCorrectLevel.H);
-      expect(qr.backgroundColor, Colors.white);
-      expect(qr.eyeStyle.color, isNot(Colors.white));
+      final qr = tester.widget<AmansiQrCode>(find.byKey(InvitationQrCard.qrKey));
+      expect(qr.hasLogoOnTop, isTrue);
     });
 
     testWidgets('never contains a customer identifier, only the link from the backend', (tester) async {

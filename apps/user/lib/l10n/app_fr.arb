@@ -1275,9 +1275,9 @@
   },
   "inviteReferredByPendingNoReward": "Faites livrer votre première commande pour finaliser votre invitation.",
   "inviteReferredByRewarded": "Votre récompense est prête. Retrouvez-la dans Récompenses gagnées.",
-  "scanTitle": "Scanner une invitation",
-  "scanHint": "Pointez la caméra vers le QR code Naddina d'un ami",
-  "scanEnterCodeAction": "Saisir le code à la place",
+  "scanTitle": "Scanner un QR code",
+  "scanHint": "Pointez la caméra vers le QR code de votre table ou l'invitation d'un ami",
+  "scanEnterCodeAction": "Saisir un code d'invitation",
   "scanCameraUnavailable": "La caméra n'est pas disponible. Vous pouvez saisir le code à la place.",
   "scanCameraDenied": "L'accès à la caméra est nécessaire pour scanner. Vous pouvez l'autoriser dans les réglages ou saisir le code.",
   "enterCodeTitle": "Saisir le code d'invitation",
@@ -1297,7 +1297,7 @@
     }
   },
   "attachSuccessNoReward": "Faites livrer votre première commande pour finaliser votre invitation.",
-  "attachInvalidCode": "Ce n'est pas une invitation Naddina.",
+  "attachInvalidCode": "Ce QR code n'est ni une table ni une invitation Naddina.",
   "errorReferralNotUnlocked": "Faites livrer votre première commande pour inviter des amis.",
   "errorReferralCooldown": "Vous pourrez créer une nouvelle invitation plus tard.",
   "errorReferralInvalidCode": "Ce code d'invitation n'est pas valide.",
@@ -1396,5 +1396,20 @@
         "type": "String"
       }
     }
-  }
+  },
+  "tableWelcome": "Bienvenue chez {restaurant}",
+  "@tableWelcome": { "placeholders": { "restaurant": { "type": "String" } } },
+  "tableNumber": "Table {number}",
+  "@tableNumber": { "placeholders": { "number": { "type": "int" } } },
+  "tableHowMany": "Combien êtes-vous ?",
+  "tablePeople": "{count, plural, =1{1 personne} other{{count} personnes}}",
+  "@tablePeople": { "placeholders": { "count": { "type": "int" } } },
+  "tablePeopleOrMore": "{count} personnes ou plus",
+  "@tablePeopleOrMore": { "placeholders": { "count": { "type": "int" } } },
+  "tableSeeMenu": "Voir le menu",
+  "tableOrderWithWaiter": "Choisissez ici, puis commandez auprès du serveur.",
+  "tableCodeUnknownTitle": "Ce QR code ne marche plus",
+  "tableCodeUnknownMessage": "Demandez au restaurant le nouveau QR code de votre table.",
+  "scanLightOn": "Allumer la lumière",
+  "scanLightOff": "Éteindre la lumière"
 }

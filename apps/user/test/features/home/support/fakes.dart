@@ -4,6 +4,7 @@ import 'package:user_app/features/home/data/category_repository.dart';
 import 'package:user_app/features/home/data/storefront_location_dto.dart';
 import 'package:user_app/features/home/data/storefront_repository.dart';
 import 'package:user_app/features/restaurant/data/restaurant_menu_dto.dart';
+import 'package:user_app/features/table_visit/data/table_dto.dart';
 
 class FakeLocationService implements LocationService {
   FakeLocationService({
@@ -73,6 +74,17 @@ class FakeStorefrontRepository implements StorefrontRepository {
     if (listError != null) throw listError!;
     if (categoryId != null) return locationsByCategory[categoryId] ?? const [];
     return locations;
+  }
+
+  TableDto? table;
+  Exception? tableError;
+  final List<String> codesAsked = [];
+
+  @override
+  Future<TableDto> fetchTable(String code) async {
+    codesAsked.add(code);
+    if (tableError case final error?) throw error;
+    return table!;
   }
 
   RestaurantMenuDto? menu;

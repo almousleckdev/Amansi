@@ -65,6 +65,32 @@ marks the cash as paid.
 4. Cash: confirmation, change, receipt, separate totals, exclusion from the balance.
 5. Group and service: friends joining, call the waiter, ask for the bill, review after the visit.
 
+## Steps 1 and 2 in detail
+
+Approved by the Project Owner on 2027-01-01 with the screens "Ajouter des tables", "Imprimer les QR codes" and the
+clean card. No money and no order is involved in these two steps.
+
+- **Many tables at once.** The restaurant gives a first and a last number, the places and, if it wants, an area: at most
+  200 numbers at once. A number already used by a table in use is skipped and the app says so. Needs `LOCATION_MANAGE`.
+- **Code.** Every table has its own random code (96 bits), given when it is created; existing tables get one (V120).
+  The link is `https://naddinaexpress.com/t/{code}`. Changing the number, places or area keeps the code.
+- **Replace a code.** Needs `LOCATION_MANAGE`. The old code stops working at once; the other tables keep theirs.
+- **Card.** White, with the restaurant's name, the QR code and the table number, nothing else. 1, 4 or 9 cards on an A4
+  page, for the tables chosen. The PDF is made on the phone.
+- **Scan.** From the phone's camera (the link opens the app) or from the scanner of the customer app. No account is needed.
+  The customer says how many they are and sees the menu, at full price (T6), with the table in the header.
+- **Until step 3** the menu at the table is for reading: the screen says to order with the waiter. The switch
+  "Commander à table", joining friends and calling the waiter come with the steps that need them.
+- After a scan the customer app shows its usual "Choisir" dialog, not a page (Project Owner, 2027-01-01): restaurant logo and
+  name, table number, how many people, "Voir le menu". A code that no longer works is told in the same dialog.
+- The scanner has a light button, a frame that turns green and one short sound when a table or an invitation is read
+  (approved 2027-01-01). The same code held in front of the camera is not announced twice; other QR codes are silent.
+- A code that is unknown, replaced, of a table no longer in use, or of a restaurant that is not public gives the same
+  answer: this code no longer works.
+- **Receipt** (step 3 and 4): restaurant name, address and phone; number, date, customer, table and people; each dish with
+  options, quantity, unit price and total; total, means of payment, cash given, change and who took it. It is not a tax
+  invoice.
+
 ## Questions and answers
 
 The approval of 2026-12-31 accepted the proposals. T3 needs an answer only if a fee is ever charged on cash. T7 was

@@ -7,8 +7,9 @@ import '../core/calls/customer_call_scope.dart';
 import '../core/order_progress/order_progress_scope.dart';
 import '../core/providers/locale_provider.dart';
 import '../core/providers/root_navigator_key_provider.dart';
+import '../features/table_visit/presentation/table_route.dart';
 import '../l10n/generated/app_localizations.dart';
-import 'session_gate.dart';
+import 'start_routes.dart';
 
 class CustomerApp extends ConsumerWidget {
   const CustomerApp({super.key, this.showsSplash = true});
@@ -33,7 +34,8 @@ class CustomerApp extends ConsumerWidget {
               child: AmansiSystemBarInset(child: child ?? const SizedBox.shrink()),
             ),
           ),
-          home: const SessionGate(),
+          onGenerateRoute: tableRouteOf,
+          onGenerateInitialRoutes: startRoutes,
         ),
       ),
     );
