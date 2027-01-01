@@ -11,6 +11,8 @@ import '../promotion_label.dart';
 class ReceivedCoupon extends ConsumerWidget {
   const ReceivedCoupon({super.key, required this.coupon, required this.onChooseMeal});
 
+  static const _maxAmountWidth = 96.0;
+
   final CustomerCouponDto coupon;
   final VoidCallback onChooseMeal;
 
@@ -33,7 +35,10 @@ class ReceivedCoupon extends ConsumerWidget {
           decoration: BoxDecoration(color: AmansiColors.primary, borderRadius: BorderRadius.circular(16)),
           child: Row(
             children: [
-              AmansiCouponAmount(value: couponValue(l10n, coupon, localeName), unit: couponUnit(coupon)),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: _maxAmountWidth),
+                child: AmansiCouponAmount(value: couponValue(l10n, coupon, localeName), unit: couponUnit(coupon)),
+              ),
               const SizedBox(width: AmansiSpacing.m),
               Expanded(
                 child: Column(

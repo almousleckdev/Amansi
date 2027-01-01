@@ -155,10 +155,12 @@ void main() {
     expect(find.text(_title), findsOneWidget);
   });
 
-  testWidgets('it fits a small phone with large letters', (tester) async {
-    await _Phone(tester, _withGift()).open(textScale: 1.8, size: const Size(320, 568));
+  for (final textScale in [1.8, 2.4]) {
+    testWidgets('it fits a small phone with letters $textScale times larger', (tester) async {
+      await _Phone(tester, _withGift()).open(textScale: textScale, size: const Size(320, 568));
 
-    expect(find.text(_title), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      expect(find.text(_title), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }
