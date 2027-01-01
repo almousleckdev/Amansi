@@ -11,8 +11,9 @@ class ScanOverlay extends StatelessWidget {
 
   static const lightKey = Key('scan_light');
   static const _largestFrame = 240.0;
-  static const _frameShareOfHeight = 0.3;
-  static const _topShareOfHeight = 0.05;
+  static const _frameShareOfHeight = 0.36;
+  static const _largestLightGap = 48.0;
+  static const _lightGapShareOfHeight = 0.05;
   static const _lightSize = 52.0;
 
   final bool hasRead;
@@ -31,22 +32,24 @@ class ScanOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) => Padding(
-      padding: EdgeInsets.only(top: constraints.maxHeight * _topShareOfHeight),
-      child: Align(
-        alignment: Alignment.topCenter,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          spacing: AmansiSpacing.m,
-          children: [
-            ScanFrame(
-              size: min(_largestFrame, constraints.maxHeight * _frameShareOfHeight),
-              color: hasRead ? AmansiColors.success : AmansiColors.surface,
+    builder: (context, constraints) {
+      final frame = min(_largestFrame, constraints.maxHeight * _frameShareOfHeight);
+      final lightGap = min(_largestLightGap, constraints.maxHeight * _lightGapShareOfHeight);
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          Center(
+            child: ScanFrame(size: frame, color: hasRead ? AmansiColors.success : AmansiColors.surface),
+          ),
+          if (lightIsOn case final isOn?)
+            Positioned(
+              top: (constraints.maxHeight + frame) / 2 + lightGap,
+              left: 0,
+              right: 0,
+              child: Center(child: _light(AppLocalizations.of(context), isOn)),
             ),
-            if (lightIsOn case final isOn?) _light(AppLocalizations.of(context), isOn),
-          ],
-        ),
-      ),
-    ),
+        ],
+      );
+    },
   );
 }

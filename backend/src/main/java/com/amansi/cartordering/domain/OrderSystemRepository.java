@@ -15,6 +15,8 @@ public interface OrderSystemRepository {
 
     Optional<OrderStatus> statusOf(UUID orderId);
 
+    boolean isWaitingForAnswer(UUID orderId);
+
     Optional<PlacedOrderIdentity> identityOf(UUID orderId);
 
     Optional<Instant> estimatedReadyAt(UUID orderId);
@@ -23,7 +25,7 @@ public interface OrderSystemRepository {
 
     List<UUID> expireUnansweredPaid(Instant paidBefore, Instant now);
 
-    Map<UUID, Instant> paymentTimesOfUnanswered(Set<UUID> orderIds);
+    Map<UUID, Instant> waitingSince(Set<UUID> orderIds);
 
     Set<UUID> closedWithoutFulfilmentAmong(Set<UUID> orderIds);
 }

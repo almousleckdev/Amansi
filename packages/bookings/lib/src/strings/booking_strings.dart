@@ -33,6 +33,11 @@ abstract class BookingStrings {
   String get hourLabel;
   String get tableLabel;
   String get guestsLabel;
+  String get doneLabel;
+  String get chooseHour;
+  String get fullDay;
+  String wholeDay(DateTime day) =>
+      toBeginningOfSentenceCase(DateFormat.MMMMEEEEd(languageCode).format(day), languageCode);
   String get payOnSite;
   String monthOf(DateTime startsAt) => DateFormat.MMMM(languageCode).format(operatingTime(startsAt));
   String dayOf(DateTime startsAt) =>

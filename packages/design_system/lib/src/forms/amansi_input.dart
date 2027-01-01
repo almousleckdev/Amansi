@@ -81,7 +81,7 @@ class AmansiInput extends StatelessWidget {
     final field = isCupertinoPlatform(context) ? _cupertino() : _material();
     return _search
         ? SizedBox(
-            height: _searchLineHeight,
+            height: MediaQuery.textScalerOf(context).scale(_searchLineHeight),
             child: Center(child: field),
           )
         : field;

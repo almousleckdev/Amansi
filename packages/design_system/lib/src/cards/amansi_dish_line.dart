@@ -19,6 +19,7 @@ class AmansiDishLine extends StatelessWidget {
 
   static const _imageSize = 48.0;
   static const _quantityWidth = 32.0;
+  static const _largestPriceShare = 0.35;
 
   final String quantity;
   final String name;
@@ -59,7 +60,13 @@ class AmansiDishLine extends StatelessWidget {
           ),
           if (price case final price?) ...[
             const SizedBox(width: AmansiSpacing.s),
-            Text(price, style: const TextStyle(fontSize: 14)),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * _largestPriceShare),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(price, style: const TextStyle(fontSize: 14)),
+              ),
+            ),
           ],
           ?trailing,
         ],

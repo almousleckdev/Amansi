@@ -2469,11 +2469,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your reward is ready. Find it in Rewards earned.';
 
   @override
-  String get scanTitle => 'Scan a QR code';
-
-  @override
-  String get scanHint =>
-      'Point the camera at your table\'s QR code or a friend\'s invitation';
+  String get scanHint => 'QR code of a table or a friend';
 
   @override
   String get scanEnterCodeAction => 'Enter an invitation code';
@@ -2669,12 +2665,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookingTableTitle => 'Book a table';
 
   @override
-  String get bookingWhichDay => 'Which day?';
-
-  @override
-  String get bookingWhichHour => 'What time?';
-
-  @override
   String bookingBookAction(String moment) {
     return 'Book $moment';
   }
@@ -2778,4 +2768,158 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scanLightOff => 'Turn the light off';
+
+  @override
+  String get tableSeeMyOrder => 'See my order';
+
+  @override
+  String get tableRestaurantClosed =>
+      'The restaurant is not taking orders right now.';
+
+  @override
+  String get tablePayNowTitle => 'Now, in the app';
+
+  @override
+  String get tablePayNowNote => 'The kitchen starts after the payment.';
+
+  @override
+  String get tablePayCashTitle => 'At the end, in cash';
+
+  @override
+  String get tablePayCashNote => 'The restaurant confirms, then cooks.';
+
+  @override
+  String get tableMyOrderTitle => 'My order';
+
+  @override
+  String get tableMyDishes => 'My dishes';
+
+  @override
+  String get tableHowToPay => 'How do you want to pay?';
+
+  @override
+  String get tableOrderAndPay => 'Order and pay';
+
+  @override
+  String get tableSendToKitchen => 'Send to the kitchen';
+
+  @override
+  String get tableStepSent => 'Sent';
+
+  @override
+  String get tableStepKitchen => 'In the kitchen';
+
+  @override
+  String get tableStepServed => 'Served at your table';
+
+  @override
+  String get tableCancelOrderTitle => 'Cancel this order?';
+
+  @override
+  String get tableCancelOrderMessage => 'The restaurant will not prepare it.';
+
+  @override
+  String get tableCancelPaidMessage => 'You will get a full refund.';
+
+  @override
+  String get tableCancelOrderAction => 'Cancel the order';
+
+  @override
+  String get tableKeepOrderAction => 'Keep it';
+
+  @override
+  String get tableOrderCancelled => 'Order cancelled';
+
+  @override
+  String get tablePayNowAction => 'Pay now';
+
+  @override
+  String get tableAddDishes => 'Add dishes';
+
+  @override
+  String get tableSeeReceipt => 'See the receipt';
+
+  @override
+  String get tableVisitOpen => 'Open';
+
+  @override
+  String get tableVisitEnded => 'Ended';
+
+  @override
+  String get tablePayCashAtEnd =>
+      'Pay in cash at the restaurant before you leave.';
+
+  @override
+  String get tableAlreadyYours => 'You are already at this table.';
+
+  @override
+  String get tableSeeMyTable => 'See my table';
+
+  @override
+  String get tableInUseMessage =>
+      'This table is already in use. Ask the waiter.';
+
+  @override
+  String get tableVisitElsewhereMessage =>
+      'You are still at another table. End that visit first.';
+
+  @override
+  String get tableVisitClosedMessage =>
+      'Your visit has ended. Scan the table again.';
+
+  @override
+  String get tableOrderAnsweredMessage =>
+      'The restaurant has already answered this order.';
+
+  @override
+  String get tableTooManyWaitingMessage =>
+      'Wait for the restaurant\'s answer before adding an order.';
+
+  @override
+  String get tablePricesChangedMessage =>
+      'A price just changed. Choose your dishes again.';
+
+  @override
+  String get receiptTitle => 'Receipt';
+
+  @override
+  String get receiptDate => 'Date';
+
+  @override
+  String get receiptCustomer => 'Customer';
+
+  @override
+  String get receiptTable => 'Table';
+
+  @override
+  String get receiptPaidInApp => 'Paid in the app';
+
+  @override
+  String get receiptPaidInCash => 'Paid in cash';
+
+  @override
+  String get receiptThanks => 'Thank you for your visit';
+
+  @override
+  String get receiptDownload => 'Download the receipt';
+
+  @override
+  String get receiptSaved => 'Receipt saved to your photos.';
+
+  @override
+  String get receiptNotSaved =>
+      'The receipt could not be saved. Allow access to photos and try again.';
+
+  @override
+  String get notificationTableServedTitle => 'Your order is served';
+
+  @override
+  String receiptShareText(String restaurant, String total) {
+    return 'Receipt from $restaurant, $total';
+  }
+
+  @override
+  String notificationTableServedBody(String restaurant) {
+    return 'Enjoy your meal at $restaurant.';
+  }
 }

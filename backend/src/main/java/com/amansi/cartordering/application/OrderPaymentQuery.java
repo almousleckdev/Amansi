@@ -2,6 +2,7 @@ package com.amansi.cartordering.application;
 
 import com.amansi.cartordering.domain.OrderStatus;
 import com.amansi.cartordering.domain.OrderSystemRepository;
+import com.amansi.cartordering.domain.TableOrderStatus;
 import com.amansi.vendormanagement.application.StorefrontLocationQueryService;
 import com.amansi.vendormanagement.application.PublicLocation;
 import org.springframework.modulith.NamedInterface;
@@ -16,11 +17,14 @@ import java.util.UUID;
 public class OrderPaymentQuery {
 
     private final OrderTransactions transactions;
+    private final TableOrderTransactions tableTransactions;
     private final OrderSystemRepository system;
     private final StorefrontLocationQueryService locations;
 
     public OrderPaymentQuery(
-            OrderTransactions transactions, OrderSystemRepository system, StorefrontLocationQueryService locations) {
+            OrderTransactions transactions, TableOrderTransactions tableTransactions, OrderSystemRepository system,
+            StorefrontLocationQueryService locations) {
+        this.tableTransactions = tableTransactions;
         this.transactions = transactions;
         this.system = system;
         this.locations = locations;
@@ -30,7 +34,11 @@ public class OrderPaymentQuery {
         return transactions.find(customerId, orderId)
             .map(order -> new PayableOrder(
                 order.id(), order.customerId(), order.businessId(), order.quote().total(),
-                order.status() == OrderStatus.PENDING_PAYMENT, restaurantCanTakeOrders(order.locationId())));
+                order.status() == OrderStatus.PENDING_PAYMENT, restaurantCanTakeOrders(order.locationId())))
+            .or(() -> tableTransactions.findOrder(customerId, orderId)
+                .map(order -> new PayableOrder(
+                    order.id(), order.customerId(), order.businessId(), order.total(),
+                    order.status() == TableOrderStatus.PENDING_PAYMENT, restaurantCanTakeOrders(order.locationId()))));
     }
 
     private boolean restaurantCanTakeOrders(UUID locationId) {

@@ -11,10 +11,11 @@ import '../screens/dining_tables_screen.dart';
 import 'answer_request_card.dart';
 
 class BookingsStart extends StatelessWidget {
-  const BookingsStart({super.key, required this.location, required this.setup});
+  const BookingsStart({super.key, required this.location, required this.setup, required this.shortcuts});
 
   final RestaurantLocation location;
   final BookingSetup setup;
+  final Widget shortcuts;
 
   @override
   Widget build(BuildContext context) {
@@ -76,6 +77,7 @@ class BookingsStart extends StatelessWidget {
                   ],
                 ),
               ),
+              shortcuts,
               AmansiSectionCard(
                 title: l10n.whatCustomersSeeTitle,
                 child: Text('« ${BookingStrings.of(context).notTakingBookings} »'),

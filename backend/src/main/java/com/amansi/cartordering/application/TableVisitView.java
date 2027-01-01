@@ -1,0 +1,9 @@
+package com.amansi.cartordering.application;
+
+import com.amansi.cartordering.domain.TableBill;
+import com.amansi.cartordering.domain.TableVisit;
+import com.amansi.vendormanagement.application.PublicLocation;
+import org.jspecify.annotations.Nullable;
+
+public record TableVisitView(TableVisit visit, TableBill bill, @Nullable PublicLocation restaurant) {
+}

@@ -1,0 +1,28 @@
+import '../../restaurant/support/fakes.dart';
+import 'package:amansi_table_orders/amansi_table_orders.dart';
+import 'package:user_app/features/table_visit/data/table_visit.dart';
+import 'package:user_app/features/table_visit/data/visited_restaurant.dart';
+
+TableVisit testVisit({
+  List<TableOrder> orders = const [],
+  int people = 2,
+  int due = 0,
+  int paid = 0,
+  bool open = true,
+}) => TableVisit(
+  id: 'visit-1',
+  tableNumber: 5,
+  partySize: people,
+  openedAt: DateTime.utc(2027, 1, 1, 20),
+  closedAt: open ? null : DateTime.utc(2027, 1, 1, 21),
+  restaurant: const VisitedRestaurant(
+    locationId: 'loc-1',
+    businessName: 'Chez Fatou',
+    locationName: 'Badalabougou',
+    city: 'Bamako',
+    phoneNumber: '+22370000001',
+  ),
+  orders: orders,
+  dueInCash: xof(due),
+  paid: xof(paid),
+);

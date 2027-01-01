@@ -1,5 +1,6 @@
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 
+import '../../data/board_order.dart';
 import '../../data/order_status.dart';
 import '../../data/vendor_order.dart';
 
@@ -9,12 +10,12 @@ class OrderTiming {
   static const urgentBelow = Duration(minutes: 3);
 
   static OrderTiming? of(VendorOrder order, DateTime now) => switch (order.status) {
-    OrderStatus.placed => _answer(order, now),
+    OrderStatus.placed => toAnswer(order, now),
     OrderStatus.accepted || OrderStatus.preparing => _kitchen(order, now),
     _ => null,
   };
 
-  static OrderTiming? _answer(VendorOrder order, DateTime now) {
+  static OrderTiming? toAnswer(BoardOrder order, DateTime now) {
     final respondBy = order.respondBy;
     if (respondBy == null) return null;
     final left = now.isAfter(respondBy) ? Duration.zero : respondBy.difference(now);

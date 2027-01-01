@@ -1298,12 +1298,6 @@ abstract class AppLocalizations {
   /// **'Aucun compte de paiement'**
   String get noPayoutAccount;
 
-  /// No description provided for @profileTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Mon profil'**
-  String get profileTitle;
-
   /// No description provided for @myVehicle.
   ///
   /// In fr, this message translates to:
@@ -2671,6 +2665,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Votre première demande est déjà enregistrée. Vérifiez vos retraits.'**
   String get errorRequestAlreadyUsed;
+
+  /// No description provided for @myAccountSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon compte'**
+  String get myAccountSection;
+
+  /// No description provided for @helpAndSettingsSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aide et réglages'**
+  String get helpAndSettingsSection;
+
+  /// No description provided for @myDocumentsTile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes documents'**
+  String get myDocumentsTile;
 }
 
 class _AppLocalizationsDelegate

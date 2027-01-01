@@ -6,9 +6,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/widgets/bottom_action_bar.dart';
 import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../application/table_place.dart';
 import '../../data/table_dto.dart';
+import '../../data/table_visit.dart';
+import '../providers/open_table_visits_provider.dart';
 import '../providers/scanned_table_provider.dart';
 import '../screens/table_menu_screen.dart';
+import '../screens/table_visit_screen.dart';
 import 'people_picker.dart';
 
 class TableWelcomeDialog extends ConsumerStatefulWidget {
@@ -27,9 +31,27 @@ class _TableWelcomeDialogState extends ConsumerState<TableWelcomeDialog> {
 
   void _openMenu(TableDto table) => Navigator.of(context).pushReplacement<void, bool>(
     MaterialPageRoute(
-      builder: (_) => TableMenuScreen(table: table, people: _people),
+      builder: (_) => TableMenuScreen(place: TablePlace.scanned(widget.code, table, people: _people)),
     ),
     result: true,
+  );
+
+  void _returnTo(TableVisit visit) => Navigator.of(
+    context,
+  ).pushReplacement<void, bool>(MaterialPageRoute(builder: (_) => TableVisitScreen(visitId: visit.id)), result: true);
+
+  TableVisit? _myVisitAt(TableDto table) => ref
+      .watch(openTableVisitsProvider)
+      .valueOrNull
+      ?.where((visit) => visit.restaurant.locationId == table.location.id && visit.tableNumber == table.number)
+      .firstOrNull;
+
+  Widget _welcomeBack(AppLocalizations l10n, TableDto table, TableVisit visit) => AmansiChoiceDialog(
+    title: table.location.businessDisplayName,
+    imageUrl: table.location.businessLogoUrl,
+    detail: AmansiTag(label: l10n.tableNumber(table.number), fontSize: 13),
+    body: Text(l10n.tableAlreadyYours, style: const TextStyle(fontSize: 15)),
+    footer: BottomActionBar(actionLabel: l10n.tableSeeMyTable, loading: false, onPressed: () => _returnTo(visit)),
   );
 
   Widget _welcome(AppLocalizations l10n, TableDto table) => AmansiChoiceDialog(
@@ -82,7 +104,10 @@ class _TableWelcomeDialogState extends ConsumerState<TableWelcomeDialog> {
               child: ErrorRetryView(error: error, onRetry: () => ref.invalidate(provider)),
             ),
           },
-          data: (table) => _welcome(l10n, table),
+          data: (table) => switch (_myVisitAt(table)) {
+            final visit? => _welcomeBack(l10n, table, visit),
+            null => _welcome(l10n, table),
+          },
         );
   }
 }

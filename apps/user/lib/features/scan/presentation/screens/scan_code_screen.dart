@@ -127,7 +127,12 @@ class _ScanCodeScreenState extends ConsumerState<ScanCodeScreen> {
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: AmansiColors.textMuted),
               ),
-              const SizedBox(height: AmansiSpacing.xl * 3),
+              const SizedBox(height: AmansiSpacing.l),
+              AmansiButton(
+                key: ScanCodeScreen.manualKey,
+                label: AppLocalizations.of(context).scanEnterCodeAction,
+                onPressed: _enterCode,
+              ),
             ],
           ),
         ),
@@ -141,7 +146,6 @@ class _ScanCodeScreenState extends ConsumerState<ScanCodeScreen> {
     final scanner = ref.watch(codeScannerBuilderProvider);
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AmansiAppBar(title: l10n.scanTitle),
       body: Stack(
         children: [
           Positioned.fill(
@@ -155,27 +159,18 @@ class _ScanCodeScreenState extends ConsumerState<ScanCodeScreen> {
               top: false,
               child: MediaQuery.withClampedTextScaling(
                 maxScaleFactor: _largestLetters,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      l10n.scanHint,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
-                    ),
-                    const SizedBox(height: AmansiSpacing.m),
-                    AmansiButton(
-                      key: ScanCodeScreen.manualKey,
-                      label: l10n.scanEnterCodeAction,
-                      secondary: true,
-                      backgroundColor: AmansiColors.surface,
-                      foregroundColor: AmansiColors.primary,
-                      onPressed: _enterCode,
-                    ),
-                  ],
+                child: Text(
+                  l10n.scanHint,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
                 ),
               ),
             ),
+          ),
+          const Positioned(
+            top: AmansiSpacing.s,
+            left: AmansiSpacing.s,
+            child: SafeArea(child: AmansiBackButton()),
           ),
         ],
       ),

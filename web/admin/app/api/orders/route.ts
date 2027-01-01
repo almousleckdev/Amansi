@@ -1,19 +1,13 @@
 import { NextResponse } from "next/server";
-import { apiFetch } from "@/lib/api/server";
+import { forwardParams } from "@/lib/api/forward-params";
 import { apiErrorResponse } from "@/lib/api/route-helpers";
+import { apiFetch } from "@/lib/api/server";
 
 const FORWARDED_PARAMS = ["status", "search", "from", "to", "page", "size"];
 
 export async function GET(request: Request) {
-  const incoming = new URL(request.url).searchParams;
-  const outgoing = new URLSearchParams();
-  for (const name of FORWARDED_PARAMS) {
-    const value = incoming.get(name);
-    if (value) outgoing.set(name, value);
-  }
-
   try {
-    return NextResponse.json(await apiFetch(`/api/v1/admin/orders?${outgoing.toString()}`));
+    return NextResponse.json(await apiFetch(`/api/v1/admin/orders?${forwardParams(request, FORWARDED_PARAMS)}`));
   } catch (error) {
     return apiErrorResponse(error);
   }

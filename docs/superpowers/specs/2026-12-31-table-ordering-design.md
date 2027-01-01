@@ -1,8 +1,8 @@
 # Ordering at the table with a QR code: design
 
-Status: screens and proposals approved by the Project Owner on 2026-12-31. Nothing is built. T3 is still open. It creates a new kind of order and the first cash
-payments of the platform, so each part gets its detailed section reviewed
-before code. No cash order exists before the balance excludes cash.
+Status: screens and proposals approved by the Project Owner on 2026-12-31. Steps 1 to 4 are built; steps 3 and 4 follow
+`2027-01-01-table-orders-and-cash-design.md` (approved 2027-01-01). Step 5 is not built. T3 is open and needed only if a
+fee is ever charged on cash.
 
 Screens: page "Commander à table, à valider" of the design canvas (approved).
 

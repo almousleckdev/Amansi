@@ -28,16 +28,8 @@ class NextBookingCard extends StatelessWidget {
           Row(
             spacing: AmansiSpacing.s,
             children: [
+              AmansiContactButton(icon: AmansiIcons.chat, label: l10n.bookingMessageAction, onPressed: onMessage),
               Expanded(
-                child: AmansiButton(
-                  label: l10n.bookingMessageAction,
-                  secondary: true,
-                  pill: true,
-                  onPressed: onMessage,
-                ),
-              ),
-              Expanded(
-                flex: 2,
                 child: AmansiButton(label: l10n.bookingSeeAction, pill: true, onPressed: onOpen),
               ),
             ],

@@ -16,8 +16,7 @@ class CheckoutRequestDto {
       'recipientPhone': address.recipientPhone,
       if (trimmedNote != null && trimmedNote.isNotEmpty) 'deliveryNote': trimmedNote,
       if (couponCodes.isNotEmpty) 'couponCodes': couponCodes,
-      if (expectedTotal != null)
-        'expectedTotal': {'amountMinorUnits': expectedTotal.amountMinorUnits, 'currency': expectedTotal.currency},
+      if (expectedTotal != null) 'expectedTotal': expectedTotal.toJson(),
     };
   }
 }

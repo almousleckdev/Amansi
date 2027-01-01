@@ -9,13 +9,15 @@ void showApiError(
   ApiException failure, {
   String? invalidCredentialsMessage,
   String? refusedMessage,
+  String Function(BuildContext context, ApiException failure)? describe,
 }) => showAmansiMessage(
   context,
-  localizeApiError(
-    context,
-    failure,
-    invalidCredentialsMessage: invalidCredentialsMessage,
-    refusedMessage: refusedMessage,
-  ),
+  describe?.call(context, failure) ??
+      localizeApiError(
+        context,
+        failure,
+        invalidCredentialsMessage: invalidCredentialsMessage,
+        refusedMessage: refusedMessage,
+      ),
   tone: AmansiMessageTone.error,
 );

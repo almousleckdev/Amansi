@@ -23,6 +23,7 @@ jobs:
         package:
           - application_form
           - bookings
+          - table_orders
           - calls
           - chat
           - crash_reporting

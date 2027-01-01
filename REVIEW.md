@@ -266,6 +266,7 @@ Severity reasoning. FIN-001 and FIN-002 are rated High because they block proces
 - **Remediation:** Approve the design, then build it in the order: allocation snapshot at placement, ledger postings from the existing events, vendor payable and payout objects, settlement run, reconciliation against Stripe balance transactions.
 - **Regression tests:** Every posting set balances to zero; replaying an event posts once; a refund produces exact compensating entries; vendor payable equals the sum of entries for any date range; a property test over random order and refund sequences.
 - **Dependencies:** Project Owner approval of the ledger design and the payout rule (PRQ Q34). **Priority:** P1.
+- **2027-01-01, table orders (not released):** orders at the table paid in the app enter the same computed balance as delivery orders; cash never does. Every balance, payout and platform report reads `payment_method = 'APP'` only (`JdbcOrderReports`, `PlatformOrderReportsImpl`). Covered by `TableMoneyIntegrationTests`. The finding stays open.
 
 ### FIN-002 — Rider withdrawal "PAID" is a manual flag with no evidence of money movement
 - **Severity:** High (for real money). **Confidence:** High.
@@ -284,6 +285,7 @@ Severity reasoning. FIN-001 and FIN-002 are rated High because they block proces
 - **Failure sequence:** The admin transaction fails or the process dies after the inner commit. The coupon is already consumed and the `OrderPaid` event is already persisted, while the payment is still `PENDING` and the order still unpaid. Stripe redelivers the webhook, and the reconciler also settles unconfirmed payments, so state converges; the window can briefly show a vendor notification or referral trigger for an order that is not yet marked paid.
 - **Impact:** Transient inconsistencies; a possible premature vendor notification or referral qualification event. Self-healing, not money-losing, which is why this is Medium and not High.
 - **Remediation:** Use one transaction manager for the whole capture, or publish the event only after the admin transaction commits (an outbox written in the admin transaction). Add a failure-injection test that throws after `markPaid` and asserts that coupon usage and published events are consistent after redelivery.
+- **2027-01-01:** table orders paid in the app reuse this same capture, so the same window exists for them. Not fixed by that work.
 - **Priority:** P2.
 
 ### FIN-004 — Subscription payment recording is not idempotent
@@ -304,6 +306,7 @@ Severity reasoning. FIN-001 and FIN-002 are rated High because they block proces
 - **Failure sequence:** A customer disputes a captured, delivered order with their card issuer. Stripe debits the platform; the system records nothing, the vendor and rider keep their entitlements, and nobody is alerted.
 - **Impact:** Unrecorded losses, and no workflow to contest disputes within Stripe's deadlines.
 - **Remediation:** Handle `charge.dispute.created/closed`, record a dispute state, notify finance, and define whose ledger absorbs a lost dispute (a Project Owner decision). Decide whether partial refunds (for example a missing item) are in scope.
+- **2027-01-01:** a table order refused, cancelled or unanswered after an app payment is refunded in full through the existing path. Partial refunds at the table are not built.
 - **Priority:** P1 for dispute visibility; P2 for partial refunds.
 
 ### FIN-006 — Admin audit entries are written on a different connection from the action
@@ -319,6 +322,7 @@ Severity reasoning. FIN-001 and FIN-002 are rated High because they block proces
 - **File:** `V58__driver_earnings_and_payouts.sql` (`grant select, insert, update on paymentscommission.driver_earning, driver_payout_account, driver_withdrawal to amansi_app`).
 - **Evidence:** `driver_earning` is conceptually append-only but `UPDATE` is granted. `payment` is correct (`select, insert` for the application role, `update` only for the admin role, no `DELETE` anywhere).
 - **Remediation:** Revoke `UPDATE` on `driver_earning`; add a trigger that rejects `UPDATE` and `DELETE` on it and on any ledger table; keep `driver_withdrawal` update limited to the resolution columns.
+- **2027-01-01:** the new cash tables (V121) follow this rule from the start: the application role has only `SELECT` and `INSERT` on `cash_collection`, `cash_collection_order` and `cash_reversal`. `driver_earning` is unchanged, so the finding stays open.
 - **Priority:** P2.
 
 ### FIN-008 — Amount mismatch on a captured payment is silently ignored
@@ -363,6 +367,7 @@ Planned or absent: partial refunds, dispute handling, vendor payouts, inventory 
 - **Files:** `cartordering/application/OrderService.java` (`newCustomer = !transactions.hasOrdered(customerId)`), `promotions/application/PromotionUsageService.java`.
 - **Evidence:** Usage limits (per customer, total, budget) are enforced under a per-offer advisory lock and are race-safe. New-customer promotions key on the account having no orders. One device per account is a confirmed decision, but nothing prevents one person creating several accounts with several SIM cards.
 - **Remediation:** Add device and payment-instrument signals to first-order eligibility; monitor first-order redemption rate per device.
+- **2027-01-01:** table orders never count as a first order or for a referral (approved answer C3), so fake cash orders cannot unlock a reward.
 - **Priority:** P3.
 
 ### BL-005 — A paused offer could be raised above the approval limits and resumed
@@ -396,6 +401,7 @@ Planned or absent: partial refunds, dispute handling, vendor payouts, inventory 
 - **Evidence:** Each job runs on every replica. The payment reconciler is protected by row locks and idempotency keys (verified). I did not verify dispatch, expiry and the other jobs under concurrent execution, and `republish-outstanding-events-on-restart: true` together with a one-minute resubmission job can deliver the same event to two instances.
 - **Impact:** Safe while exactly one backend replica runs. When a second replica is added for availability, duplicate offers, duplicate notifications or double-processing of events become possible.
 - **Remediation:** Add a distributed lock (Postgres advisory lock or ShedLock) per job, make every `@ApplicationModuleListener` idempotent (the earnings listener already is, via `on conflict (delivery_task_id) do nothing`), and add a two-instance test.
+- **2027-01-01:** one more job, `TableTimeoutJob`, closes unpaid and unanswered table orders and empty visits. It uses conditional updates and `for update skip locked`; it was not tested with two instances.
 - **Priority:** P1 before scaling beyond one replica.
 
 ### ARCH-002 — Module boundaries are enforced and the modular monolith is justified
@@ -793,6 +799,18 @@ Access that became wider, approved for release by the Project Owner on 2027-01-0
 - A customer reads the table numbers of their own accepted booking only.
 - V119 grants the read-only right on `vendormanagement.dining_table` to `amansi_admin`, the connection used for reads that are not tied to one restaurant. Only table numbers of the given ids are read (`JdbcDiningTableNumberReader`).
 - Evidence: `ChatBookingIntegrationTests`, `BookingTablesIntegrationTests`.
+
+### Orders and cash at the table (2027-01-01, in the working tree, not released)
+
+Rules approved by the Project Owner on 2027-01-01. No finding was opened. Payment, cash permission and deletion rules approved for release by the Project Owner on 2027-01-01.
+
+- **Payment:** `OrderPaymentQuery`, `OrderPaymentService` and `OrderSystemRepositoryImpl` now serve both kinds of order. The signed webhook, the 15-minute limit and the refund are reused. The server computes the total and refuses a different one.
+- **Permission:** `CASH_COLLECT` is new. Staff get it only through the owner's switch, resolved by `VendorTenantContextFilter` on each request (`CashPolicyService`).
+- **Deletion:** an account with an open table, or a restaurant with one, cannot be deleted until the table is freed.
+- **Isolation:** visits and cash rows carry `business_id` under row-level security; another restaurant sees nothing.
+- Evidence: `TableOrderingIntegrationTests`, `TableMoneyIntegrationTests`, `TableCashIntegrationTests`, `TableEffectsIntegrationTests`.
+- **Verified on 2027-01-01:** full server suite 3,165 tests, 0 failures; customer app 1,105, restaurant app 585, rider app 427, admin panel 472 and restaurant panel 678 tests passed; both panels build; `flutter analyze` without issues.
+- Limits: cash is declared by the restaurant and cannot be checked (`docs/RISK_REGISTER.md`, 37). Not tried on real phones or with real payments.
 
 ### CHAT-002 — Unread numbers stayed after the messages were read
 - **Severity:** Low. **Confidence:** High (reproduced by tests).

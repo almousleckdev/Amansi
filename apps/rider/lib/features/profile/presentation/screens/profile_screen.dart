@@ -1,33 +1,25 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
-import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_sign_in/amansi_sign_in.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_error_localizer.dart';
-import '../../../../core/providers/app_links_provider.dart';
 import '../../../../core/session/session_controller.dart';
 import '../../../../core/widgets/error_retry_view.dart';
-import '../../../../core/widgets/rider_page.dart';
+import '../../../../core/widgets/settings_tiles.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../earnings/presentation/screens/payout_account_screen.dart';
 import '../../../notifications/presentation/screens/notification_settings_screen.dart';
 import '../../../notifications/presentation/screens/notifications_screen.dart';
-import '../../../../core/providers/locale_provider.dart';
 import '../../../support/presentation/screens/support_screen.dart';
 import '../../data/driver_me_dto.dart';
 import '../providers/profile_provider.dart';
-import '../widgets/profile_header_card.dart';
 import 'documents_screen.dart';
 import 'edit_profile_screen.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
-
-  Future<void> _logout(BuildContext context, WidgetRef ref) async {
-    if (await confirmSignOut(context)) await ref.read(sessionProvider.notifier).signOut();
-  }
 
   Future<void> _deleteAccount(BuildContext context, WidgetRef ref) async {
     final password = await askDeletionPassword(context);
@@ -57,100 +49,91 @@ class ProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final profile = ref.watch(profileProvider);
-    final language = AppLanguage.of(ref.watch(localeProvider).valueOrNull);
-    return RiderPage(
-      title: l10n.profileTitle,
-      trailing: AmansiIconButton(
-        icon: AmansiIcons.settings,
-        color: AmansiColors.surface,
-        tooltip: l10n.languageTitle,
-        onPressed: () => pickLanguage(context, onChosen: ref.read(localeProvider.notifier).choose),
+    final answer = ref.watch(profileProvider);
+    final profile = answer.valueOrNull;
+    return AmansiProfilePage(
+      header: AmansiProfileHeader(
+        imageUrl: profile?.profilePhotoUrl,
+        title: switch (profile) {
+          null => null,
+          final known when known.fullName.isEmpty => known.phoneNumber,
+          final known => known.fullName,
+        },
+        subtitle: profile == null
+            ? null
+            : Text(profile.phoneNumber, style: const TextStyle(fontSize: 13, color: AmansiColors.textMuted)),
+        onTap: profile == null ? null : () => _open(context, const EditProfileScreen()),
       ),
-      body: profile.when(
-        loading: () => const Padding(padding: EdgeInsets.all(AmansiSpacing.m), child: ShimmerCard()),
-        error: (error, _) => ErrorRetryView(error: error, onRetry: () => ref.invalidate(profileProvider)),
-        data: (value) => ListView(
-          padding: const EdgeInsets.all(AmansiSpacing.m),
-          children: [
-            ProfileHeaderCard(profile: value),
-            const AmansiDivider(spacing: AmansiSpacing.m),
-            AmansiMenuRow(
+      sections: [
+        if (profile != null)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m),
+            child: Column(
+              children: [
+                AmansiFactRow(
+                  label: l10n.availabilityTitle,
+                  value: profile.isOnline ? l10n.statusOnline : l10n.statusOffline,
+                ),
+                if (profile.vehicleType != null)
+                  AmansiFactRow(label: l10n.myVehicle, value: _vehicleSummary(l10n, profile)),
+                AmansiFactRow(
+                  label: l10n.documentsTitle,
+                  value: profile.isApproved ? l10n.documentsVerified : l10n.documentsPending,
+                ),
+              ],
+            ),
+          )
+        else if (answer.hasError)
+          ErrorRetryView(error: answer.error!, onRetry: () => ref.invalidate(profileProvider)),
+        AmansiFeatureSection(
+          title: l10n.myAccountSection,
+          tiles: [
+            AmansiFeatureTile(
               icon: AmansiIcons.edit,
-              title: l10n.editProfileRow,
+              label: l10n.editProfileRow,
               onTap: () => _open(context, const EditProfileScreen()),
             ),
-            if (value.vehicleType != null)
-              AmansiMenuRow(icon: AmansiIcons.rider, title: l10n.myVehicle, subtitle: _vehicleSummary(l10n, value)),
-            AmansiMenuRow(
+            AmansiFeatureTile(
               icon: AmansiIcons.document,
-              title: l10n.documentsTitle,
+              label: l10n.myDocumentsTile,
               onTap: () => _open(context, const DocumentsScreen()),
-              badge: AmansiStatusPill(
-                label: value.isApproved ? l10n.documentsVerified : l10n.documentsPending,
-                tone: value.isApproved ? AmansiStatusTone.positive : AmansiStatusTone.neutral,
-              ),
             ),
-            AmansiMenuRow(
-              icon: AmansiIcons.time,
-              title: l10n.availabilityTitle,
-              badge: AmansiStatusPill(
-                label: value.isOnline ? l10n.statusOnline : l10n.statusOffline,
-                tone: value.isOnline ? AmansiStatusTone.positive : AmansiStatusTone.neutral,
-              ),
-            ),
-            AmansiMenuRow(
+            AmansiFeatureTile(
               icon: AmansiIcons.wallet,
-              title: l10n.payoutAccountTitle,
-              subtitle: 'Stripe',
+              label: l10n.payoutAccountTitle,
               onTap: () => _open(context, const PayoutAccountScreen()),
             ),
-            AmansiMenuRow(
+            AmansiFeatureTile(
               icon: AmansiIcons.notifications,
-              title: l10n.notificationsTitle,
+              label: l10n.notificationsTitle,
               onTap: () => _open(context, const NotificationsScreen()),
             ),
-            AmansiMenuRow(
+            AmansiFeatureTile(
               icon: AmansiIcons.settings,
-              title: l10n.notificationSettingsTitle,
+              label: l10n.notificationSettingsTitle,
               onTap: () => _open(context, const NotificationSettingsScreen()),
             ),
-            AmansiMenuRow(
-              icon: AmansiIcons.language,
-              title: l10n.languageTitle,
-              trailingText: language.label,
-              onTap: () => pickLanguage(context, onChosen: ref.read(localeProvider.notifier).choose),
-            ),
-            AmansiMenuRow(
+          ],
+        ),
+        AmansiFeatureSection(
+          title: l10n.helpAndSettingsSection,
+          tiles: [
+            AmansiFeatureTile(
               icon: AmansiIcons.support,
-              title: l10n.helpAndSupport,
+              label: l10n.helpAndSupport,
               onTap: () => _open(context, const SupportScreen()),
             ),
-            AmansiMenuRow(
-              icon: AmansiIcons.document,
-              title: l10n.termsTitle,
-              onTap: () => ref.read(appLinksProvider).openPage(context, '/legal/terms'),
-            ),
-            AmansiMenuRow(
-              icon: AmansiIcons.document,
-              title: l10n.privacyPolicy,
-              onTap: () => ref.read(appLinksProvider).openPage(context, '/legal/privacy'),
-            ),
-            AmansiMenuRow(
-              icon: AmansiIcons.logout,
-              title: SignInStrings.of(context).signOut,
-              destructive: true,
-              onTap: () => _logout(context, ref),
-            ),
-            AmansiMenuRow(
+            ...settingsTiles(context, ref),
+            AmansiFeatureTile(
               icon: AmansiIcons.delete,
-              title: SignInStrings.of(context).deleteAccount,
-              destructive: true,
+              label: SignInStrings.of(context).deleteAccount,
+              color: AmansiColors.danger,
               onTap: () => _deleteAccount(context, ref),
             ),
           ],
         ),
-      ),
+      ],
+      footer: SignOutButton(onSignOut: ref.read(sessionProvider.notifier).signOut),
     );
   }
 }

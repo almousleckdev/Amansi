@@ -293,6 +293,25 @@ never leak into order semantics. An Order whose DeliveryTask has failed dispatch
 `READY_FOR_PICKUP` and is handled through the Platform Admin resolution queue (§11); it is never
 cancelled automatically.
 
+### Orders at the table (V121)
+
+Approved 2027-01-01, `docs/superpowers/specs/2027-01-01-table-orders-and-cash-design.md`.
+
+- An order is `DELIVERY` or `TABLE` and is paid by `APP` or `CASH`. The database enforces the shape of each: a table order
+  has a visit and no address, rider, delivery code, fee, commission or discount.
+- A **TableVisit** belongs to one dining table and one customer and starts with the first order. Partial unique indexes
+  allow one open visit per table and one per customer. Each addition is a new order on the same visit.
+- `PENDING_PAYMENT` (app only), `PLACED`, `ACCEPTED`, `PREPARING`, `SERVED`, or `REJECTED` / `CANCELLED`. The customer can
+  cancel until the restaurant accepts. An order unpaid or unanswered after 15 minutes closes; paid ones are refunded.
+- Ordering at the table is a switch per Location, off by default (`LOCATION_MANAGE`), and needs a table in use.
+- A **CashCollection** records amount, amount given, staff member and time, and covers every accepted cash order due on
+  the visit. A mistake is a **CashReversal** with a reason, only before the table is freed. Neither is ever changed.
+- `CASH_COLLECT`: Owner and Manager always, Staff only when the Owner switches it on (`vendormanagement.cash_policy`).
+- Freeing a table is refused while an order is under way, a payment is pending or cash is due. "Left unpaid" closes the
+  visit with a reason and is never counted as a sale.
+- Cash never enters a balance, payout or sales figure of Naddina: those queries read `APP` orders only. Table orders do
+  not count as a first order, nor for referrals, reviews, tips, dispatch, calls or chat.
+
 ## 10. Payment and Commission Model
 
 > **Current pricing rules (confirmed by the Project Owner, 2026-10-06). These replace the flat
@@ -813,8 +832,8 @@ Invariants:
   `https://naddinaexpress.com/t/{code}`. An owner or manager (`LOCATION_MANAGE`) adds up to 200 tables at once, used numbers
   skipped, and can replace a code; the old one stops working at once. Anyone may read a table by its code, without an
   account: number, seats and the public restaurant. An unknown or replaced code, a table out of use and a restaurant that
-  is not public all give the same answer. At the table the menu is at full price and for reading; ordering is not built
-  (`docs/superpowers/specs/2026-12-31-table-ordering-design.md`).
+  is not public all give the same answer. At the table the menu is at full price. Ordering there is described in
+  "Orders at the table" (section 9).
 - Pre-ordered items belong to the Business, are active, and satisfy the same option rules as a cart
   line (`ProductSpec`). They are informational: no payment, no order is created.
 - A past booking can no longer be accepted, declined, revised or cancelled.

@@ -1,6 +1,6 @@
 import 'package:flutter/cupertino.dart';
 
-import '../tokens/amansi_spacing.dart';
+import 'cupertino_picker_sheet.dart';
 
 class CupertinoDateSheet extends StatefulWidget {
   const CupertinoDateSheet({
@@ -26,30 +26,16 @@ class _CupertinoDateSheetState extends State<CupertinoDateSheet> {
   late DateTime _selected = widget.initialDate;
 
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Align(
-          alignment: Alignment.centerRight,
-          child: CupertinoButton(
-            padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m),
-            onPressed: () => Navigator.of(context).pop(_selected),
-            child: Text(widget.doneLabel),
-          ),
-        ),
-        SizedBox(
-          height: 216,
-          child: CupertinoDatePicker(
-            mode: widget.mode,
-            use24hFormat: true,
-            initialDateTime: widget.initialDate,
-            minimumDate: widget.firstDate,
-            maximumDate: widget.lastDate,
-            onDateTimeChanged: (value) => _selected = value,
-          ),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => CupertinoPickerSheet(
+    doneLabel: widget.doneLabel,
+    onDone: () => Navigator.of(context).pop(_selected),
+    child: CupertinoDatePicker(
+      mode: widget.mode,
+      use24hFormat: true,
+      initialDateTime: widget.initialDate,
+      minimumDate: widget.firstDate,
+      maximumDate: widget.lastDate,
+      onDateTimeChanged: (value) => _selected = value,
+    ),
+  );
 }

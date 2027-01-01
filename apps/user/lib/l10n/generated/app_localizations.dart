@@ -4358,16 +4358,10 @@ abstract class AppLocalizations {
   /// **'Votre récompense est prête. Retrouvez-la dans Récompenses gagnées.'**
   String get inviteReferredByRewarded;
 
-  /// No description provided for @scanTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Scanner un QR code'**
-  String get scanTitle;
-
   /// No description provided for @scanHint.
   ///
   /// In fr, this message translates to:
-  /// **'Pointez la caméra vers le QR code de votre table ou l\'invitation d\'un ami'**
+  /// **'QR code d\'une table ou d\'un ami'**
   String get scanHint;
 
   /// No description provided for @scanEnterCodeAction.
@@ -4694,18 +4688,6 @@ abstract class AppLocalizations {
   /// **'Réserver une table'**
   String get bookingTableTitle;
 
-  /// No description provided for @bookingWhichDay.
-  ///
-  /// In fr, this message translates to:
-  /// **'Quel jour ?'**
-  String get bookingWhichDay;
-
-  /// No description provided for @bookingWhichHour.
-  ///
-  /// In fr, this message translates to:
-  /// **'Quelle heure ?'**
-  String get bookingWhichHour;
-
   /// No description provided for @bookingBookAction.
   ///
   /// In fr, this message translates to:
@@ -4867,6 +4849,288 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Éteindre la lumière'**
   String get scanLightOff;
+
+  /// No description provided for @tableSeeMyOrder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir ma commande'**
+  String get tableSeeMyOrder;
+
+  /// No description provided for @tableRestaurantClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le restaurant ne prend pas de commandes pour le moment.'**
+  String get tableRestaurantClosed;
+
+  /// No description provided for @tablePayNowTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Maintenant, dans l\'application'**
+  String get tablePayNowTitle;
+
+  /// No description provided for @tablePayNowNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'La cuisine commence après le paiement.'**
+  String get tablePayNowNote;
+
+  /// No description provided for @tablePayCashTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'À la fin, en espèces'**
+  String get tablePayCashTitle;
+
+  /// No description provided for @tablePayCashNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le restaurant confirme, puis cuisine.'**
+  String get tablePayCashNote;
+
+  /// No description provided for @tableMyOrderTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ma commande'**
+  String get tableMyOrderTitle;
+
+  /// No description provided for @tableMyDishes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes plats'**
+  String get tableMyDishes;
+
+  /// No description provided for @tableHowToPay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment voulez-vous payer ?'**
+  String get tableHowToPay;
+
+  /// No description provided for @tableOrderAndPay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commander et payer'**
+  String get tableOrderAndPay;
+
+  /// No description provided for @tableSendToKitchen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer à la cuisine'**
+  String get tableSendToKitchen;
+
+  /// No description provided for @tableStepSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyée'**
+  String get tableStepSent;
+
+  /// No description provided for @tableStepKitchen.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cuisine'**
+  String get tableStepKitchen;
+
+  /// No description provided for @tableStepServed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Servie à votre table'**
+  String get tableStepServed;
+
+  /// No description provided for @tableCancelOrderTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler cette commande ?'**
+  String get tableCancelOrderTitle;
+
+  /// No description provided for @tableCancelOrderMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le restaurant ne la préparera pas.'**
+  String get tableCancelOrderMessage;
+
+  /// No description provided for @tableCancelPaidMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous serez remboursé en totalité.'**
+  String get tableCancelPaidMessage;
+
+  /// No description provided for @tableCancelOrderAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler la commande'**
+  String get tableCancelOrderAction;
+
+  /// No description provided for @tableKeepOrderAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Garder'**
+  String get tableKeepOrderAction;
+
+  /// No description provided for @tableOrderCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande annulée'**
+  String get tableOrderCancelled;
+
+  /// No description provided for @tablePayNowAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payer maintenant'**
+  String get tablePayNowAction;
+
+  /// No description provided for @tableAddDishes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter des plats'**
+  String get tableAddDishes;
+
+  /// No description provided for @tableSeeReceipt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir le reçu'**
+  String get tableSeeReceipt;
+
+  /// No description provided for @tableVisitOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouverte'**
+  String get tableVisitOpen;
+
+  /// No description provided for @tableVisitEnded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminée'**
+  String get tableVisitEnded;
+
+  /// No description provided for @tablePayCashAtEnd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payez en espèces au restaurant avant de partir.'**
+  String get tablePayCashAtEnd;
+
+  /// No description provided for @tableAlreadyYours.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous êtes déjà à cette table.'**
+  String get tableAlreadyYours;
+
+  /// No description provided for @tableSeeMyTable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir ma table'**
+  String get tableSeeMyTable;
+
+  /// No description provided for @tableInUseMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette table est déjà utilisée. Demandez au serveur.'**
+  String get tableInUseMessage;
+
+  /// No description provided for @tableVisitElsewhereMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous êtes encore à une autre table. Terminez cette visite d\'abord.'**
+  String get tableVisitElsewhereMessage;
+
+  /// No description provided for @tableVisitClosedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre visite est terminée. Scannez de nouveau la table.'**
+  String get tableVisitClosedMessage;
+
+  /// No description provided for @tableOrderAnsweredMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le restaurant a déjà répondu à cette commande.'**
+  String get tableOrderAnsweredMessage;
+
+  /// No description provided for @tableTooManyWaitingMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attendez la réponse du restaurant avant d\'ajouter une commande.'**
+  String get tableTooManyWaitingMessage;
+
+  /// No description provided for @tablePricesChangedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un prix vient de changer. Choisissez de nouveau vos plats.'**
+  String get tablePricesChangedMessage;
+
+  /// No description provided for @receiptTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu'**
+  String get receiptTitle;
+
+  /// No description provided for @receiptDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date'**
+  String get receiptDate;
+
+  /// No description provided for @receiptCustomer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Client'**
+  String get receiptCustomer;
+
+  /// No description provided for @receiptTable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Table'**
+  String get receiptTable;
+
+  /// No description provided for @receiptPaidInApp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payé dans l\'application'**
+  String get receiptPaidInApp;
+
+  /// No description provided for @receiptPaidInCash.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payé en espèces'**
+  String get receiptPaidInCash;
+
+  /// No description provided for @receiptThanks.
+  ///
+  /// In fr, this message translates to:
+  /// **'Merci de votre visite'**
+  String get receiptThanks;
+
+  /// No description provided for @receiptDownload.
+  ///
+  /// In fr, this message translates to:
+  /// **'Télécharger le reçu'**
+  String get receiptDownload;
+
+  /// No description provided for @receiptSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu enregistré dans vos photos.'**
+  String get receiptSaved;
+
+  /// No description provided for @receiptNotSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'enregistrer le reçu. Autorisez l\'accès aux photos puis réessayez.'**
+  String get receiptNotSaved;
+
+  /// No description provided for @notificationTableServedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre commande est servie'**
+  String get notificationTableServedTitle;
+
+  /// No description provided for @receiptShareText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu de {restaurant}, {total}'**
+  String receiptShareText(String restaurant, String total);
+
+  /// No description provided for @notificationTableServedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bon appétit chez {restaurant}.'**
+  String notificationTableServedBody(String restaurant);
 }
 
 class _AppLocalizationsDelegate

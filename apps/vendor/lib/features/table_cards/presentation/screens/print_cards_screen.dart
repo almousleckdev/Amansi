@@ -7,7 +7,7 @@ import '../../../bookings/data/dining_table.dart';
 import '../../../bookings/presentation/table_words.dart';
 import '../../../bookings/presentation/widgets/dining_table_tiles.dart';
 import '../../data/card_size.dart';
-import '../../data/table_card.dart';
+import '../table_card_of.dart';
 import '../widgets/card_size_picker.dart';
 import '../widgets/outlined_choice.dart';
 import 'cards_preview_screen.dart';
@@ -46,7 +46,7 @@ class _PrintCardsScreenState extends State<PrintCardsScreen> {
         size: _size,
         cards: [
           for (final table in widget.tables)
-            if (_chosen.contains(table.table.id)) TableCard(label: table.table.label(l10n), link: table.link),
+            if (_chosen.contains(table.table.id)) tableCardOf(table, l10n),
         ],
       ),
     ),

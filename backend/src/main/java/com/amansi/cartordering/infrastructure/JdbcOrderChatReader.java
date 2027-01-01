@@ -18,7 +18,7 @@ class JdbcOrderChatReader implements OrderChatReader {
     private static final String COLUMNS =
         "id, reference, customer_id, business_id, business_display_name, status from cartordering.orders";
     private static final String ACTIVE =
-        "status in ('PLACED', 'ACCEPTED', 'PREPARING', 'READY_FOR_PICKUP')";
+        "kind = 'DELIVERY' and status in ('PLACED', 'ACCEPTED', 'PREPARING', 'READY_FOR_PICKUP')";
     private static final RowMapper<OrderChatSnapshot> MAPPER = (rs, rowNum) -> new OrderChatSnapshot(
         rs.getObject("id", UUID.class), rs.getString("reference"), rs.getObject("customer_id", UUID.class),
         rs.getObject("business_id", UUID.class), rs.getString("business_display_name"),
@@ -32,7 +32,7 @@ class JdbcOrderChatReader implements OrderChatReader {
 
     @Override
     public Optional<OrderChatSnapshot> find(UUID orderId) {
-        return jdbc.query("select " + COLUMNS + " where id = ?", MAPPER, orderId).stream().findFirst();
+        return jdbc.query("select " + COLUMNS + " where kind = 'DELIVERY' and id = ?", MAPPER, orderId).stream().findFirst();
     }
 
     @Override

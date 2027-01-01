@@ -23,6 +23,7 @@ import '../../features/profile/data/customer_profile_repository.dart';
 import '../../features/promotions/data/promotions_repository.dart';
 import '../../features/referrals/data/referral_repository.dart';
 import '../../features/reviews/data/review_repository.dart';
+import '../../features/table_visit/data/table_visit_repository.dart';
 import '../../features/tips/data/tip_repository.dart';
 import '../../features/user_auth/data/social_sign_in_service.dart';
 import '../../features/user_auth/data/user_auth_repository.dart';
@@ -133,6 +134,10 @@ final notificationSwitchRepositoryProvider = Provider<NotificationSwitchReposito
 
 final bookingRepositoryProvider = Provider<BookingRepository>((ref) {
   return BookingRepository(ref.watch(apiClientProvider));
+});
+
+final tableVisitRepositoryProvider = Provider<TableVisitRepository>((ref) {
+  return TableVisitRepository(ref.watch(apiClientProvider));
 });
 
 final checkoutRepositoryProvider = Provider<CheckoutRepository>((ref) {

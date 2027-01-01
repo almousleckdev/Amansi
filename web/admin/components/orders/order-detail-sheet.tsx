@@ -16,11 +16,9 @@ import {
   orderStatusVariant,
 } from "@/lib/orders/presentation";
 import type { AdminOrder } from "@/lib/orders/admin-order";
+import { formatOrderTime } from "@/lib/orders/format-order-time";
 import { ApiError } from "@/types/api-error";
-
-function formatTime(value: string | null): string | null {
-  return value ? new Date(value).toLocaleString() : null;
-}
+import { OrderDishes } from "./order-dishes";
 
 export function OrderDetailSheet({ orderId, onClose }: { orderId: string | null; onClose: () => void }) {
   const { data, isLoading, isError, error, refetch } = useQuery({
@@ -67,21 +65,7 @@ export function OrderDetailSheet({ orderId, onClose }: { orderId: string | null;
                 <DetailField label="Location" value={order.location.name} />
               </DetailSection>
 
-              <DetailSection title="Dishes">
-                {order.lines.map((line) => (
-                  <div key={line.id} className="flex items-start gap-3 border-b py-2 text-sm last:border-b-0">
-                    <div className="flex-1">
-                      <p className="font-medium">
-                        {line.quantity} × {line.productName}
-                      </p>
-                      {line.options.length > 0 ? (
-                        <p className="text-xs text-muted-foreground">{line.options.map((option) => option.name).join(", ")}</p>
-                      ) : null}
-                    </div>
-                    <span className="font-medium">{formatMoney(line.lineTotal)}</span>
-                  </div>
-                ))}
-              </DetailSection>
+              <OrderDishes lines={order.lines} />
 
               <DetailSection title="Amounts">
                 <DetailField label="Subtotal (paid to the restaurant)" value={formatMoney(order.subtotal)} />
@@ -114,14 +98,14 @@ export function OrderDetailSheet({ orderId, onClose }: { orderId: string | null;
               </DetailSection>
 
               <DetailSection title="Timeline">
-                <DetailField label="Placed" value={formatTime(order.placedAt)} />
-                <DetailField label="Paid" value={formatTime(order.paidAt)} />
-                <DetailField label="Accepted" value={formatTime(order.acceptedAt)} />
-                <DetailField label="Preparing" value={formatTime(order.preparingAt)} />
-                <DetailField label="Ready" value={formatTime(order.readyAt)} />
-                <DetailField label="Delivered" value={formatTime(order.deliveredAt)} />
-                <DetailField label="Rejected" value={formatTime(order.rejectedAt)} />
-                <DetailField label="Cancelled" value={formatTime(order.cancelledAt)} />
+                <DetailField label="Placed" value={formatOrderTime(order.placedAt)} />
+                <DetailField label="Paid" value={formatOrderTime(order.paidAt)} />
+                <DetailField label="Accepted" value={formatOrderTime(order.acceptedAt)} />
+                <DetailField label="Preparing" value={formatOrderTime(order.preparingAt)} />
+                <DetailField label="Ready" value={formatOrderTime(order.readyAt)} />
+                <DetailField label="Delivered" value={formatOrderTime(order.deliveredAt)} />
+                <DetailField label="Rejected" value={formatOrderTime(order.rejectedAt)} />
+                <DetailField label="Cancelled" value={formatOrderTime(order.cancelledAt)} />
               </DetailSection>
             </>
           ) : null}

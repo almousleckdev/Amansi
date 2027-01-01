@@ -5,6 +5,8 @@ import 'package:amansi_chat/testing.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:amansi_push/amansi_push.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vendor_app/features/account/data/business_status.dart';
@@ -14,6 +16,7 @@ import 'package:vendor_app/features/bookings/data/attendance_action.dart';
 import 'package:vendor_app/features/bookings/data/table_choice.dart';
 import 'package:vendor_app/features/bookings/presentation/screens/booking_details_screen.dart';
 import 'package:vendor_app/features/bookings/presentation/screens/booking_page_screen.dart';
+import 'package:vendor_app/features/bookings/presentation/widgets/agenda_day_bar.dart';
 
 import '../../support/test_bookings.dart';
 import '../../support/test_location.dart';
@@ -40,7 +43,15 @@ void main() {
 
   Finder tile(int table) => find.byKey(ValueKey('table-$table'));
 
+  void useTallPhone(WidgetTester tester) {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(400, 1600);
+    addTearDown(tester.view.reset);
+  }
+
   Future<void> openBookings(WidgetTester tester) async {
+    useTallPhone(tester);
     await app.open(tester);
     await tap(tester, find.text('Restaurant'));
     await tap(tester, find.text('Réservations'));
@@ -51,12 +62,12 @@ void main() {
     await tap(tester, find.text('À répondre'));
   }
 
-  Future<void> openHistory(WidgetTester tester) => tap(tester, find.byIcon(AmansiIcons.history.icon));
+  Future<void> openHistory(WidgetTester tester) => tap(tester, find.text('Historique'));
 
   Future<void> goBack(WidgetTester tester) => tap(tester, find.byType(AmansiBackButton).last);
 
   Future<void> openTomorrow(WidgetTester tester) async {
-    await tap(tester, find.byKey(AmansiDayStrip.dayKey(1)));
+    await tap(tester, find.byKey(AgendaDayBar.nextKey));
   }
 
   testWidgets('the tile counts the requests, and each list has its own bookings', (tester) async {
@@ -65,6 +76,7 @@ void main() {
       testBooking('b2', status: BookingStatus.accepted, guests: 2),
       testBooking('b3', status: BookingStatus.declined, guests: 7, reason: 'Complet'),
     ];
+    useTallPhone(tester);
     await app.open(tester);
     await tap(tester, find.text('Restaurant'));
     final tile = find.ancestor(of: find.text('Réservations'), matching: find.byType(AmansiFeatureTile));
@@ -247,8 +259,8 @@ void main() {
     ];
     await openBookings(tester);
     expect(find.text('Aucune réservation ce jour'), findsOneWidget);
-    expect(find.byKey(AmansiDayStrip.markKey(1)), findsOneWidget);
-    await tap(tester, find.byKey(AmansiDayStrip.dayKey(1)));
+    await tap(tester, find.textContaining('Prochain jour réservé'));
+    expect(find.textContaining('Prochain jour réservé'), findsNothing);
 
     expect(find.text('Aminata Diallo'), findsOneWidget);
     expect(find.text('Table 5'), findsOneWidget);
@@ -265,6 +277,19 @@ void main() {
     await tester.tap(find.byKey(AmansiBarChart.barKey(0)), warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(find.text('À 12:00 : 4 personnes pour 40 places'), findsOneWidget);
+  }, variant: phones);
+
+  testWidgets('the day is chosen in the date picker of the phone, never before today', (tester) async {
+    await openBookings(tester);
+    expect(tester.widget<AmansiIconButton>(find.byKey(AgendaDayBar.previousKey)).onPressed, isNull);
+    await openTomorrow(tester);
+    expect(tester.widget<AmansiIconButton>(find.byKey(AgendaDayBar.previousKey)).onPressed, isNotNull);
+    await tap(tester, find.byKey(AgendaDayBar.dayKey));
+    final onIphone = debugDefaultTargetPlatformOverride == TargetPlatform.iOS;
+    expect(find.byType(CupertinoDatePicker), onIphone ? findsOneWidget : findsNothing);
+    expect(find.byType(DatePickerDialog), onIphone ? findsNothing : findsOneWidget);
+    await tap(tester, find.text('OK'));
+    expect(find.byKey(AgendaDayBar.dayKey), findsOneWidget);
   }, variant: phones);
 
   testWidgets('each address has its own agenda', (tester) async {

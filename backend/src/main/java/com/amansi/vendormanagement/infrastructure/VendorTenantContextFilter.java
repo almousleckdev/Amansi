@@ -3,6 +3,7 @@ package com.amansi.vendormanagement.infrastructure;
 import com.amansi.identityinfrastructure.domain.ActorType;
 import com.amansi.identityinfrastructure.infrastructure.AuthenticatedActorContext;
 import com.amansi.platform.tenancy.TenantContext;
+import com.amansi.vendormanagement.application.CashPolicyService;
 import com.amansi.vendormanagement.application.ResolvedVendorStaffActor;
 import com.amansi.vendormanagement.application.VendorStaffActorContext;
 import com.amansi.vendormanagement.domain.Business;
@@ -40,9 +41,12 @@ public class VendorTenantContextFilter extends OncePerRequestFilter {
 
     private final VendorStaffAccountAuthRepository accountRepository;
     private final BusinessRepository businessRepository;
+    private final CashPolicyService cash;
 
     public VendorTenantContextFilter(
-            VendorStaffAccountAuthRepository accountRepository, BusinessRepository businessRepository) {
+            VendorStaffAccountAuthRepository accountRepository, BusinessRepository businessRepository,
+            CashPolicyService cash) {
+        this.cash = cash;
         this.accountRepository = accountRepository;
         this.businessRepository = businessRepository;
     }
@@ -130,6 +134,6 @@ public class VendorTenantContextFilter extends OncePerRequestFilter {
         if (account.businessId() != null) {
             TenantContext.set(account.businessId());
         }
-        VendorStaffActorContext.set(new ResolvedVendorStaffActor(account.id(), account.role()));
+        VendorStaffActorContext.set(new ResolvedVendorStaffActor(account.id(), account.role(), cash.grantedTo(account)));
     }
 }

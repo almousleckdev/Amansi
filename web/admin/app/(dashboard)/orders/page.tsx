@@ -1,5 +1,5 @@
-import { OrderList } from "@/components/orders/order-list";
+import { OrdersPage } from "@/components/orders/orders-page";
 
 export default function Page() {
-  return <OrderList />;
+  return <OrdersPage />;
 }

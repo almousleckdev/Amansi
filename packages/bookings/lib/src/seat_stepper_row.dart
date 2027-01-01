@@ -20,19 +20,22 @@ class SeatStepperRow extends StatelessWidget {
   final AmansiIconData icon;
 
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      AmansiIcon(icon, color: AmansiColors.primary),
-      const SizedBox(width: AmansiSpacing.m),
-      Expanded(
-        child: Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-      ),
-      AmansiQuantityStepper(
-        compact: true,
-        quantity: count,
-        onDecrement: count > least ? () => onChanged(count - 1) : null,
-        onIncrement: count < most ? () => onChanged(count + 1) : null,
-      ),
-    ],
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: AmansiSpacing.s),
+    child: Row(
+      children: [
+        AmansiIconBadge(icon: icon),
+        const SizedBox(width: AmansiSpacing.m),
+        Expanded(
+          child: Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+        ),
+        AmansiQuantityStepper(
+          compact: true,
+          quantity: count,
+          onDecrement: count > least ? () => onChanged(count - 1) : null,
+          onIncrement: count < most ? () => onChanged(count + 1) : null,
+        ),
+      ],
+    ),
   );
 }

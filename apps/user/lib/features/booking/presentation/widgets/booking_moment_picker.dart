@@ -72,14 +72,6 @@ class _BookingMomentPickerState extends ConsumerState<BookingMomentPicker> {
     widget.onSlotChosen?.call();
   }
 
-  Widget _question(String text) => Padding(
-    padding: const EdgeInsets.only(top: AmansiSpacing.m, bottom: AmansiSpacing.s),
-    child: Text(
-      text,
-      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AmansiColors.textPrimary),
-    ),
-  );
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -99,9 +91,9 @@ class _BookingMomentPickerState extends ConsumerState<BookingMomentPicker> {
             most: BookingDraft.maxPartySize,
             onChanged: (guests) => _edit(() => _draft.changePartySize(guests)),
           ),
-          _question(l10n.bookingWhichDay),
-          BookingDayStrip(today: _today, selected: _day, onSelected: (day) => _edit(() => _draft.changeDate(day))),
-          _question(l10n.bookingWhichHour),
+          const AmansiDivider(),
+          BookingDayRow(today: _today, selected: _day, onChosen: (day) => _edit(() => _draft.changeDate(day))),
+          const AmansiDivider(),
           if (_draft.slotWasDropped) ...[
             AmansiNote(
               icon: AmansiIcons.info,
@@ -117,7 +109,7 @@ class _BookingMomentPickerState extends ConsumerState<BookingMomentPicker> {
                 ErrorRetryView(error: error, onRetry: () => ref.invalidate(bookingSlotsProvider(query))),
             data: (offered) => offered.isEmpty
                 ? Text(l10n.bookingNoSlotsMessage, style: const TextStyle(color: AmansiColors.textMuted))
-                : BookingTimeSlotGrid(slots: offered, selectedStart: _draft.slot?.startsAt, onChoose: _chooseSlot),
+                : BookingHourRow(slots: offered, selectedStart: _draft.slot?.startsAt, onChosen: _chooseSlot),
           ),
           ?widget.footer,
         ],

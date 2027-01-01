@@ -1,13 +1,8 @@
-import 'package:amansi_order_progress/amansi_order_progress.dart';
-import 'package:amansi_order_progress/testing.dart';
-import 'package:user_app/core/order_progress/order_progress_api_provider.dart';
-import 'package:user_app/core/order_progress/order_progress_display_provider.dart';
-import 'package:user_app/features/booking/presentation/screens/booking_screen.dart';
-import 'package:user_app/core/push/push_preference.dart';
-import 'package:user_app/features/user_auth/presentation/providers/session_provider.dart';
-import 'package:user_app/features/referrals/presentation/screens/invite_friends_screen.dart';
 import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_chat/testing.dart';
+import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_order_progress/amansi_order_progress.dart';
+import 'package:amansi_order_progress/testing.dart';
 import 'package:amansi_push/amansi_push.dart';
 import 'package:amansi_push/testing.dart';
 import 'package:flutter/material.dart';
@@ -16,35 +11,41 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:user_app/app/app_shell.dart';
 import 'package:user_app/app/shell_providers.dart';
-import 'package:user_app/features/cart/presentation/screens/cart_screen.dart';
-import 'package:user_app/features/restaurant/presentation/screens/restaurant_screen.dart';
-import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:user_app/core/config/env_config.dart';
+import 'package:user_app/core/order_progress/order_progress_api_provider.dart';
+import 'package:user_app/core/order_progress/order_progress_display_provider.dart';
 import 'package:user_app/core/providers/env_config_provider.dart';
 import 'package:user_app/core/providers/network_providers.dart';
+import 'package:user_app/core/push/push_preference.dart';
 import 'package:user_app/features/addresses/presentation/providers/chosen_address_provider.dart';
+import 'package:user_app/features/booking/presentation/screens/booking_screen.dart';
+import 'package:user_app/features/cart/presentation/screens/cart_screen.dart';
 import 'package:user_app/features/explore/presentation/screens/explore_screen.dart';
 import 'package:user_app/features/home/presentation/screens/home_screen.dart';
-import 'package:user_app/features/orders/presentation/screens/order_tracking_screen.dart';
 import 'package:user_app/features/notifications/presentation/screens/notifications_screen.dart';
+import 'package:user_app/features/orders/presentation/screens/order_tracking_screen.dart';
 import 'package:user_app/features/orders/presentation/screens/orders_screen.dart';
 import 'package:user_app/features/profile/presentation/screens/profile_screen.dart';
+import 'package:user_app/features/referrals/presentation/screens/invite_friends_screen.dart';
+import 'package:user_app/features/restaurant/presentation/screens/restaurant_screen.dart';
+import 'package:user_app/features/user_auth/presentation/providers/session_provider.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
-import '../features/booking/support/fakes.dart';
-import '../support/fake_order_progress_api.dart';
-import '../features/referrals/support/fake_referral_repository.dart';
 import '../features/addresses/support/fakes.dart';
+import '../features/booking/support/fakes.dart';
 import '../features/cart/support/fakes.dart';
 import '../features/checkout/support/fakes.dart';
-import '../features/orders/support/order_fakes.dart';
 import '../features/home/support/fakes.dart';
 import '../features/notifications/support/fake_notifications_repository.dart';
-import '../features/promotions/support/fake_promotions_repository.dart';
+import '../features/orders/support/order_fakes.dart';
 import '../features/profile/support/fakes.dart';
+import '../features/promotions/support/fake_promotions_repository.dart';
+import '../features/referrals/support/fake_referral_repository.dart';
 import '../features/restaurant/support/fakes.dart';
-import '../support/push_test_overrides.dart';
+import '../features/table_visit/support/fake_table_visit_repository.dart';
 import '../support/chat_test_overrides.dart';
+import '../support/fake_order_progress_api.dart';
+import '../support/push_test_overrides.dart';
 
 Widget _harness({
   FakeOrderProgressDisplay? progress,
@@ -72,6 +73,7 @@ Widget _harness({
       addressRepositoryProvider.overrideWithValue(FakeAddressRepository()),
       selectedAddressStoreProvider.overrideWithValue(FakeSelectedAddressStore()),
       categoryRepositoryProvider.overrideWithValue(FakeCategoryRepository()),
+      tableVisitRepositoryProvider.overrideWithValue(FakeTableVisitRepository()),
       storefrontRepositoryProvider.overrideWithValue(storefront ?? FakeStorefrontRepository()),
       locationServiceProvider.overrideWithValue(FakeLocationService()),
       customerProfileRepositoryProvider.overrideWithValue(FakeCustomerProfileRepository()),

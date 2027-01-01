@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// No description provided for @appName.
   ///
   /// In fr, this message translates to:
-  /// **'Naddina Restaurant'**
+  /// **'Naddina Vendor'**
   String get appName;
 
   /// No description provided for @ordersTabLabel.
@@ -4310,18 +4310,6 @@ abstract class AppLocalizations {
   /// **'Téléphone du client'**
   String get guestPhoneLabel;
 
-  /// No description provided for @bookingDayLabel.
-  ///
-  /// In fr, this message translates to:
-  /// **'Jour'**
-  String get bookingDayLabel;
-
-  /// No description provided for @bookingHourLabel.
-  ///
-  /// In fr, this message translates to:
-  /// **'Heure'**
-  String get bookingHourLabel;
-
   /// No description provided for @noBookingHours.
   ///
   /// In fr, this message translates to:
@@ -5114,29 +5102,11 @@ abstract class AppLocalizations {
   /// **'Tables et QR codes'**
   String get tablesAndCodesTitle;
 
-  /// No description provided for @tableCodeAction.
-  ///
-  /// In fr, this message translates to:
-  /// **'QR code de la table {number}'**
-  String tableCodeAction(int number);
-
-  /// No description provided for @useTableLabel.
-  ///
-  /// In fr, this message translates to:
-  /// **'Utiliser la table {number}'**
-  String useTableLabel(int number);
-
   /// No description provided for @unusedTablesHint.
   ///
   /// In fr, this message translates to:
   /// **'Elles ne sont plus proposées aux clients et leur QR code ne marche pas.'**
   String get unusedTablesHint;
-
-  /// No description provided for @lostCodeNote.
-  ///
-  /// In fr, this message translates to:
-  /// **'Un QR code perdu ou copié ? Touchez-le pour le changer, l\'ancien ne marchera plus.'**
-  String get lostCodeNote;
 
   /// No description provided for @printCodesTitle.
   ///
@@ -5377,6 +5347,486 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Nouveau QR code pour la table {number}. Imprimez sa carte.'**
   String codeReplaced(int number);
+
+  /// No description provided for @saveCodesAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer dans mes photos'**
+  String get saveCodesAction;
+
+  /// No description provided for @codesSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Image enregistrée dans vos photos.} other{{count} images enregistrées dans vos photos.}}'**
+  String codesSaved(int count);
+
+  /// No description provided for @codesNotSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrement impossible. Autorisez l\'accès aux photos puis réessayez.'**
+  String get codesNotSaved;
+
+  /// No description provided for @manageBookingsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gérer les réservations'**
+  String get manageBookingsTitle;
+
+  /// No description provided for @bookingSettingsTile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglages'**
+  String get bookingSettingsTile;
+
+  /// No description provided for @orderHistoryTile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Historique des commandes'**
+  String get orderHistoryTile;
+
+  /// No description provided for @tapTableHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez une table pour son QR code, pour la modifier ou ne plus l\'utiliser.'**
+  String get tapTableHint;
+
+  /// No description provided for @editTableAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier la table'**
+  String get editTableAction;
+
+  /// No description provided for @stopTableAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ne plus utiliser'**
+  String get stopTableAction;
+
+  /// No description provided for @useTableAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utiliser cette table'**
+  String get useTableAction;
+
+  /// No description provided for @previousDayAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jour précédent'**
+  String get previousDayAction;
+
+  /// No description provided for @nextDayAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jour suivant'**
+  String get nextDayAction;
+
+  /// No description provided for @nextBookedDay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prochain jour réservé : {day}'**
+  String nextBookedDay(String day);
+
+  /// No description provided for @roomTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Salle'**
+  String get roomTitle;
+
+  /// No description provided for @receivedNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçue à l\'instant'**
+  String get receivedNow;
+
+  /// No description provided for @refuseOrderAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser la commande'**
+  String get refuseOrderAction;
+
+  /// No description provided for @servedAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Servie à table'**
+  String get servedAction;
+
+  /// No description provided for @orderServedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande servie'**
+  String get orderServedMessage;
+
+  /// No description provided for @tableOrderRefusedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande refusée. Le client est prévenu.'**
+  String get tableOrderRefusedMessage;
+
+  /// No description provided for @tableOrderCancelledMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande annulée. Le client est prévenu.'**
+  String get tableOrderCancelledMessage;
+
+  /// No description provided for @tablesRequiredMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez d\'abord une table.'**
+  String get tablesRequiredMessage;
+
+  /// No description provided for @tableInUseMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un client est à cette table. Libérez-la d\'abord.'**
+  String get tableInUseMessage;
+
+  /// No description provided for @tableOrderInProgressMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une commande est encore en cours à cette table.'**
+  String get tableOrderInProgressMessage;
+
+  /// No description provided for @tablePaymentInProgressMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le client est en train de payer dans l\'application.'**
+  String get tablePaymentInProgressMessage;
+
+  /// No description provided for @tableCashDueMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il reste des espèces à encaisser à cette table.'**
+  String get tableCashDueMessage;
+
+  /// No description provided for @cashDueChangedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le montant vient de changer. Vérifiez-le avec le client.'**
+  String get cashDueChangedMessage;
+
+  /// No description provided for @cashAlreadyCollectedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ces espèces sont déjà encaissées.'**
+  String get cashAlreadyCollectedMessage;
+
+  /// No description provided for @tableChangedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette table vient de changer. L\'écran est à jour.'**
+  String get tableChangedMessage;
+
+  /// No description provided for @tableFree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Libre'**
+  String get tableFree;
+
+  /// No description provided for @tableToConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'À confirmer'**
+  String get tableToConfirm;
+
+  /// No description provided for @tableCooking.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cuisine'**
+  String get tableCooking;
+
+  /// No description provided for @tableToCollect.
+  ///
+  /// In fr, this message translates to:
+  /// **'Servie'**
+  String get tableToCollect;
+
+  /// No description provided for @tableReadyToFree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prête à libérer'**
+  String get tableReadyToFree;
+
+  /// No description provided for @tablesTakenCaption.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tables occupées'**
+  String get tablesTakenCaption;
+
+  /// No description provided for @cashToCollectCaption.
+  ///
+  /// In fr, this message translates to:
+  /// **'Espèces à encaisser'**
+  String get cashToCollectCaption;
+
+  /// No description provided for @tableOrderingLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commander à table'**
+  String get tableOrderingLabel;
+
+  /// No description provided for @tableOrderingOnNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les clients scannent le QR code et commandent.'**
+  String get tableOrderingOnNote;
+
+  /// No description provided for @tableOrderingOffNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les clients voient le menu, mais ne peuvent pas commander à table.'**
+  String get tableOrderingOffNote;
+
+  /// No description provided for @staffCashLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le personnel peut encaisser'**
+  String get staffCashLabel;
+
+  /// No description provided for @staffCashNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le propriétaire et les gérants peuvent toujours encaisser les espèces.'**
+  String get staffCashNote;
+
+  /// No description provided for @noRoomTablesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune table'**
+  String get noRoomTablesTitle;
+
+  /// No description provided for @noRoomTablesMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez vos tables pour que les clients commandent sur place.'**
+  String get noRoomTablesMessage;
+
+  /// No description provided for @closedVisitsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Visites terminées'**
+  String get closedVisitsTitle;
+
+  /// No description provided for @allVisitsFilter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes'**
+  String get allVisitsFilter;
+
+  /// No description provided for @leftUnpaidLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parti sans payer'**
+  String get leftUnpaidLabel;
+
+  /// No description provided for @noClosedVisitsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune visite'**
+  String get noClosedVisitsTitle;
+
+  /// No description provided for @noClosedVisitsMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les tables libérées apparaissent ici.'**
+  String get noClosedVisitsMessage;
+
+  /// No description provided for @customerGivesLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le client vous donne'**
+  String get customerGivesLabel;
+
+  /// No description provided for @otherAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre'**
+  String get otherAmount;
+
+  /// No description provided for @amountGivenLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant donné'**
+  String get amountGivenLabel;
+
+  /// No description provided for @amountGivenHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant en FCFA'**
+  String get amountGivenHint;
+
+  /// No description provided for @changeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Monnaie à rendre'**
+  String get changeLabel;
+
+  /// No description provided for @missingAmountLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il manque'**
+  String get missingAmountLabel;
+
+  /// No description provided for @cashReceivedAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai reçu les espèces'**
+  String get cashReceivedAction;
+
+  /// No description provided for @notYetAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore'**
+  String get notYetAction;
+
+  /// No description provided for @cashCollectedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Espèces encaissées'**
+  String get cashCollectedMessage;
+
+  /// No description provided for @cashReceivedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Espèces reçues'**
+  String get cashReceivedTitle;
+
+  /// No description provided for @correctCashMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le montant redevient à payer. Cette correction reste visible.'**
+  String get correctCashMessage;
+
+  /// No description provided for @correctCashAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Corriger'**
+  String get correctCashAction;
+
+  /// No description provided for @cashCorrectedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Encaissement corrigé'**
+  String get cashCorrectedMessage;
+
+  /// No description provided for @visitEndedFact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Table libérée'**
+  String get visitEndedFact;
+
+  /// No description provided for @freeTableMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le client ne pourra plus ajouter de plats.'**
+  String get freeTableMessage;
+
+  /// No description provided for @collectCashAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Encaisser en espèces'**
+  String get collectCashAction;
+
+  /// No description provided for @cashKeptLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Espèces encaissées'**
+  String get cashKeptLabel;
+
+  /// No description provided for @cashCorrectedFact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Corrigé'**
+  String get cashCorrectedFact;
+
+  /// No description provided for @cashReportNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet argent est déjà chez vous. Il ne fait pas partie de votre solde Naddina.'**
+  String get cashReportNote;
+
+  /// No description provided for @receivedAgo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçue il y a {minutes} min'**
+  String receivedAgo(int minutes);
+
+  /// No description provided for @refuseTableTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Table {number}, pourquoi ?'**
+  String refuseTableTitle(int number);
+
+  /// No description provided for @stillToCollect.
+  ///
+  /// In fr, this message translates to:
+  /// **'À encaisser : {amount}'**
+  String stillToCollect(String amount);
+
+  /// No description provided for @cashSheetTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Table {number}, à encaisser'**
+  String cashSheetTitle(int number);
+
+  /// No description provided for @correctCashTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Corriger {amount} ?'**
+  String correctCashTitle(String amount);
+
+  /// No description provided for @cashCancelledNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulé : {reason}'**
+  String cashCancelledNote(String reason);
+
+  /// No description provided for @visitSummary.
+  ///
+  /// In fr, this message translates to:
+  /// **'{guests}, depuis {time}'**
+  String visitSummary(String guests, String time);
+
+  /// No description provided for @freeTableTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Libérer la table {number} ?'**
+  String freeTableTitle(int number);
+
+  /// No description provided for @tableFreedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Table {number} libérée'**
+  String tableFreedMessage(int number);
+
+  /// No description provided for @leftUnpaidTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Table {number}, parti sans payer ?'**
+  String leftUnpaidTitle(int number);
+
+  /// No description provided for @leftUnpaidMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} ne seront pas encaissés. Dites pourquoi.'**
+  String leftUnpaidMessage(String amount);
+
+  /// No description provided for @notificationNewTableOrderTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle commande, table {number}'**
+  String notificationNewTableOrderTitle(String number);
+
+  /// No description provided for @notificationTableOrderCancelledTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Table {number}, commande annulée'**
+  String notificationTableOrderCancelledTitle(String number);
+
+  /// No description provided for @notificationTableOrderUnansweredTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Table {number}, commande sans réponse'**
+  String notificationTableOrderUnansweredTitle(String number);
 }
 
 class _AppLocalizationsDelegate

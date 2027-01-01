@@ -10,7 +10,7 @@ public record PayoutOrderResponse(
 
     static PayoutOrderResponse of(PayoutOrder order) {
         return new PayoutOrderResponse(
-            order.id(), order.reference(), order.locationName(), order.status().name(), order.foodSales(),
+            order.id(), order.reference(), order.locationName(), order.status(), order.foodSales(),
             order.refunded(), order.paidAt());
     }
 }

@@ -1,13 +1,14 @@
 import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_network/amansi_network.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vendor_app/features/account/data/business_status.dart';
 import 'package:vendor_app/features/account/data/vendor_account.dart';
 import 'package:vendor_app/features/account/data/vendor_permission.dart';
 import 'package:vendor_app/features/bookings/data/table_choice.dart';
 import 'package:vendor_app/features/bookings/presentation/screens/add_booking_screen.dart';
+import 'package:vendor_app/features/bookings/presentation/widgets/agenda_day_bar.dart';
 
 import '../../support/test_bookings.dart';
 import '../../support/vendor_test_app.dart';
@@ -40,6 +41,10 @@ void main() {
   }
 
   Future<void> openBookings(WidgetTester tester) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(400, 1600);
+    addTearDown(tester.view.reset);
     await app.open(tester);
     await tap(tester, find.text('Restaurant'));
     await tap(tester, find.text('Réservations'));
@@ -62,8 +67,11 @@ void main() {
   }
 
   Future<void> choose(WidgetTester tester, String time) async {
-    await scrollTo(tester, find.text(time));
-    await tap(tester, find.text(time));
+    await scrollTo(tester, find.byType(BookingHourRow));
+    await tap(tester, find.byType(BookingHourRow));
+    final wheel = find.byType(CupertinoPicker).evaluate().isNotEmpty;
+    expect(find.text(time), findsOneWidget);
+    await tap(tester, find.text(wheel ? 'OK' : time));
   }
 
   final save = find.widgetWithText(AmansiButton, 'Enregistrer');
@@ -115,13 +123,16 @@ void main() {
     await tester.pump(messageStays);
   });
 
-  testWidgets('a full time cannot be chosen, and more guests ask for the times again', (tester) async {
+  testWidgets('a full time is not offered, and more guests ask for the times again', (tester) async {
     await openForm(tester);
     await fill(tester);
-    await choose(tester, '20:00');
-    expect(canSave(tester), isFalse);
-    await tester.drag(find.text('20:00'), const Offset(0, 400));
+    await scrollTo(tester, find.byType(BookingHourRow));
+    await tap(tester, find.byType(BookingHourRow));
+    expect(find.text('19:00'), findsOneWidget);
+    expect(find.text('20:00'), findsNothing);
+    await tester.tapAt(const Offset(5, 5));
     await tester.pumpAndSettle();
+    expect(canSave(tester), isFalse);
     tester.widget<AmansiQuantityStepper>(find.byType(AmansiQuantityStepper)).onIncrement!();
     await tester.pumpAndSettle();
 
@@ -171,7 +182,7 @@ void main() {
       testBooking('b1', status: BookingStatus.accepted, client: 'Moussa Keita', addedByRestaurant: true),
     ];
     await openBookings(tester);
-    await tap(tester, find.byKey(AmansiDayStrip.dayKey(1)));
+    await tap(tester, find.byKey(AgendaDayBar.nextKey));
     await tap(tester, find.text('Moussa Keita'));
     await tap(tester, find.widgetWithText(AmansiButton, 'Annuler la réservation'));
 
@@ -183,7 +194,7 @@ void main() {
       testBooking('b1', status: BookingStatus.accepted, startsIn: const Duration(days: -31), addedByRestaurant: true),
     ];
     await openBookings(tester);
-    await tap(tester, find.byIcon(AmansiIcons.history.icon));
+    await tap(tester, find.text('Historique'));
     await tap(tester, find.text('4 personnes, Ajoutée par le restaurant'));
 
     expect(find.text('Nom et numéro effacés après 30 jours'), findsOneWidget);

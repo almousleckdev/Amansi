@@ -26,10 +26,13 @@ class RingStyle {
   );
 
   static const newOrderType = 'NEW_ORDER';
+  static const newTableOrderType = 'NEW_TABLE_ORDER';
   static const iosSound = 'offer_ring.caf';
   static const _iosSoundLength = Duration(seconds: 27);
 
-  static RingStyle of(String alertType) => alertType == newOrderType ? order : offer;
+  static bool isNewOrder(String alertType) => alertType == newOrderType || alertType == newTableOrderType;
+
+  static RingStyle of(String alertType) => isNewOrder(alertType) ? order : offer;
 
   final String channelId;
   final String channelName;

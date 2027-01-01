@@ -9,7 +9,7 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
-  String get appName => 'Naddina Restaurant';
+  String get appName => 'Naddina Vendor';
 
   @override
   String get ordersTabLabel => 'Commandes';
@@ -2541,12 +2541,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get guestPhoneLabel => 'Téléphone du client';
 
   @override
-  String get bookingDayLabel => 'Jour';
-
-  @override
-  String get bookingHourLabel => 'Heure';
-
-  @override
   String get noBookingHours => 'Le restaurant est fermé ce jour-là.';
 
   @override
@@ -3083,22 +3077,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tablesAndCodesTitle => 'Tables et QR codes';
 
   @override
-  String tableCodeAction(int number) {
-    return 'QR code de la table $number';
-  }
-
-  @override
-  String useTableLabel(int number) {
-    return 'Utiliser la table $number';
-  }
-
-  @override
   String get unusedTablesHint =>
       'Elles ne sont plus proposées aux clients et leur QR code ne marche pas.';
-
-  @override
-  String get lostCodeNote =>
-      'Un QR code perdu ou copié ? Touchez-le pour le changer, l\'ancien ne marchera plus.';
 
   @override
   String get printCodesTitle => 'Imprimer les QR codes';
@@ -3281,5 +3261,299 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String codeReplaced(int number) {
     return 'Nouveau QR code pour la table $number. Imprimez sa carte.';
+  }
+
+  @override
+  String get saveCodesAction => 'Enregistrer dans mes photos';
+
+  @override
+  String codesSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count images enregistrées dans vos photos.',
+      one: 'Image enregistrée dans vos photos.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get codesNotSaved =>
+      'Enregistrement impossible. Autorisez l\'accès aux photos puis réessayez.';
+
+  @override
+  String get manageBookingsTitle => 'Gérer les réservations';
+
+  @override
+  String get bookingSettingsTile => 'Réglages';
+
+  @override
+  String get orderHistoryTile => 'Historique des commandes';
+
+  @override
+  String get tapTableHint =>
+      'Touchez une table pour son QR code, pour la modifier ou ne plus l\'utiliser.';
+
+  @override
+  String get editTableAction => 'Modifier la table';
+
+  @override
+  String get stopTableAction => 'Ne plus utiliser';
+
+  @override
+  String get useTableAction => 'Utiliser cette table';
+
+  @override
+  String get previousDayAction => 'Jour précédent';
+
+  @override
+  String get nextDayAction => 'Jour suivant';
+
+  @override
+  String nextBookedDay(String day) {
+    return 'Prochain jour réservé : $day';
+  }
+
+  @override
+  String get roomTitle => 'Salle';
+
+  @override
+  String get receivedNow => 'Reçue à l\'instant';
+
+  @override
+  String get refuseOrderAction => 'Refuser la commande';
+
+  @override
+  String get servedAction => 'Servie à table';
+
+  @override
+  String get orderServedMessage => 'Commande servie';
+
+  @override
+  String get tableOrderRefusedMessage =>
+      'Commande refusée. Le client est prévenu.';
+
+  @override
+  String get tableOrderCancelledMessage =>
+      'Commande annulée. Le client est prévenu.';
+
+  @override
+  String get tablesRequiredMessage => 'Ajoutez d\'abord une table.';
+
+  @override
+  String get tableInUseMessage =>
+      'Un client est à cette table. Libérez-la d\'abord.';
+
+  @override
+  String get tableOrderInProgressMessage =>
+      'Une commande est encore en cours à cette table.';
+
+  @override
+  String get tablePaymentInProgressMessage =>
+      'Le client est en train de payer dans l\'application.';
+
+  @override
+  String get tableCashDueMessage =>
+      'Il reste des espèces à encaisser à cette table.';
+
+  @override
+  String get cashDueChangedMessage =>
+      'Le montant vient de changer. Vérifiez-le avec le client.';
+
+  @override
+  String get cashAlreadyCollectedMessage => 'Ces espèces sont déjà encaissées.';
+
+  @override
+  String get tableChangedMessage =>
+      'Cette table vient de changer. L\'écran est à jour.';
+
+  @override
+  String get tableFree => 'Libre';
+
+  @override
+  String get tableToConfirm => 'À confirmer';
+
+  @override
+  String get tableCooking => 'En cuisine';
+
+  @override
+  String get tableToCollect => 'Servie';
+
+  @override
+  String get tableReadyToFree => 'Prête à libérer';
+
+  @override
+  String get tablesTakenCaption => 'Tables occupées';
+
+  @override
+  String get cashToCollectCaption => 'Espèces à encaisser';
+
+  @override
+  String get tableOrderingLabel => 'Commander à table';
+
+  @override
+  String get tableOrderingOnNote =>
+      'Les clients scannent le QR code et commandent.';
+
+  @override
+  String get tableOrderingOffNote =>
+      'Les clients voient le menu, mais ne peuvent pas commander à table.';
+
+  @override
+  String get staffCashLabel => 'Le personnel peut encaisser';
+
+  @override
+  String get staffCashNote =>
+      'Le propriétaire et les gérants peuvent toujours encaisser les espèces.';
+
+  @override
+  String get noRoomTablesTitle => 'Aucune table';
+
+  @override
+  String get noRoomTablesMessage =>
+      'Ajoutez vos tables pour que les clients commandent sur place.';
+
+  @override
+  String get closedVisitsTitle => 'Visites terminées';
+
+  @override
+  String get allVisitsFilter => 'Toutes';
+
+  @override
+  String get leftUnpaidLabel => 'Parti sans payer';
+
+  @override
+  String get noClosedVisitsTitle => 'Aucune visite';
+
+  @override
+  String get noClosedVisitsMessage => 'Les tables libérées apparaissent ici.';
+
+  @override
+  String get customerGivesLabel => 'Le client vous donne';
+
+  @override
+  String get otherAmount => 'Autre';
+
+  @override
+  String get amountGivenLabel => 'Montant donné';
+
+  @override
+  String get amountGivenHint => 'Montant en FCFA';
+
+  @override
+  String get changeLabel => 'Monnaie à rendre';
+
+  @override
+  String get missingAmountLabel => 'Il manque';
+
+  @override
+  String get cashReceivedAction => 'J\'ai reçu les espèces';
+
+  @override
+  String get notYetAction => 'Pas encore';
+
+  @override
+  String get cashCollectedMessage => 'Espèces encaissées';
+
+  @override
+  String get cashReceivedTitle => 'Espèces reçues';
+
+  @override
+  String get correctCashMessage =>
+      'Le montant redevient à payer. Cette correction reste visible.';
+
+  @override
+  String get correctCashAction => 'Corriger';
+
+  @override
+  String get cashCorrectedMessage => 'Encaissement corrigé';
+
+  @override
+  String get visitEndedFact => 'Table libérée';
+
+  @override
+  String get freeTableMessage => 'Le client ne pourra plus ajouter de plats.';
+
+  @override
+  String get collectCashAction => 'Encaisser en espèces';
+
+  @override
+  String get cashKeptLabel => 'Espèces encaissées';
+
+  @override
+  String get cashCorrectedFact => 'Corrigé';
+
+  @override
+  String get cashReportNote =>
+      'Cet argent est déjà chez vous. Il ne fait pas partie de votre solde Naddina.';
+
+  @override
+  String receivedAgo(int minutes) {
+    return 'Reçue il y a $minutes min';
+  }
+
+  @override
+  String refuseTableTitle(int number) {
+    return 'Table $number, pourquoi ?';
+  }
+
+  @override
+  String stillToCollect(String amount) {
+    return 'À encaisser : $amount';
+  }
+
+  @override
+  String cashSheetTitle(int number) {
+    return 'Table $number, à encaisser';
+  }
+
+  @override
+  String correctCashTitle(String amount) {
+    return 'Corriger $amount ?';
+  }
+
+  @override
+  String cashCancelledNote(String reason) {
+    return 'Annulé : $reason';
+  }
+
+  @override
+  String visitSummary(String guests, String time) {
+    return '$guests, depuis $time';
+  }
+
+  @override
+  String freeTableTitle(int number) {
+    return 'Libérer la table $number ?';
+  }
+
+  @override
+  String tableFreedMessage(int number) {
+    return 'Table $number libérée';
+  }
+
+  @override
+  String leftUnpaidTitle(int number) {
+    return 'Table $number, parti sans payer ?';
+  }
+
+  @override
+  String leftUnpaidMessage(String amount) {
+    return '$amount ne seront pas encaissés. Dites pourquoi.';
+  }
+
+  @override
+  String notificationNewTableOrderTitle(String number) {
+    return 'Nouvelle commande, table $number';
+  }
+
+  @override
+  String notificationTableOrderCancelledTitle(String number) {
+    return 'Table $number, commande annulée';
+  }
+
+  @override
+  String notificationTableOrderUnansweredTitle(String number) {
+    return 'Table $number, commande sans réponse';
   }
 }

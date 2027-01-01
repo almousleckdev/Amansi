@@ -63,27 +63,7 @@ class OrderRepositoryImpl implements OrderRepository {
                 discount.label(), discount.target().name(), discount.amount().amountMinorUnits(),
                 discount.platformFunded().amountMinorUnits(), discount.vendorFunded().amountMinorUnits());
         }
-        var position = 0;
-        for (var line : order.lines()) {
-            jdbc.update("""
-                insert into cartordering.order_line
-                    (id, order_id, business_id, product_id, product_name, unit_price_minor_units, quantity,
-                     line_total_minor_units, position, image_url, discount_minor_units, promotion_id)
-                values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                line.id(), order.id(), order.businessId(), line.productId(), line.productName(),
-                line.unitPrice().amountMinorUnits(), line.quantity(), line.lineTotal().amountMinorUnits(), position++,
-                line.imageUrl(), line.discount().amountMinorUnits(), line.promotionId());
-            for (var option : line.options()) {
-                jdbc.update("""
-                    insert into cartordering.order_line_option
-                        (id, order_line_id, business_id, option_id, option_name, price_delta_minor_units)
-                    values (?, ?, ?, ?, ?, ?)
-                    """,
-                    UUID.randomUUID(), line.id(), order.businessId(), option.optionId(), option.optionName(),
-                    option.priceDelta().amountMinorUnits());
-            }
-        }
+        OrderLineRows.insert(jdbc, order.id(), order.businessId(), order.lines());
         return true;
     }
 
@@ -96,13 +76,13 @@ class OrderRepositoryImpl implements OrderRepository {
     @Override
     public boolean existsByCustomerId(UUID customerId) {
         return Boolean.TRUE.equals(jdbc.queryForObject(
-            "select exists (select 1 from cartordering.orders where customer_id = ?)", Boolean.class, customerId));
+            "select exists (select 1 from cartordering.orders where customer_id = ? and kind = 'DELIVERY')", Boolean.class, customerId));
     }
 
     @Override
     public boolean existsByCustomerIdAndBusinessId(UUID customerId, UUID businessId) {
         return Boolean.TRUE.equals(jdbc.queryForObject(
-            "select exists (select 1 from cartordering.orders where customer_id = ? and business_id = ?)", Boolean.class,
+            "select exists (select 1 from cartordering.orders where customer_id = ? and business_id = ? and kind = 'DELIVERY')", Boolean.class,
             customerId, businessId));
     }
 
@@ -133,7 +113,7 @@ class OrderRepositoryImpl implements OrderRepository {
     @Override
     public Optional<Order> findByIdAndCustomerId(UUID orderId, UUID customerId) {
         var rows = jdbc.query(
-            "select " + OrderRows.COLUMNS + " from cartordering.orders where id = ? and customer_id = ?",
+            "select " + OrderRows.COLUMNS + " from cartordering.orders where id = ? and customer_id = ? and kind = 'DELIVERY'",
             OrderRows::map, orderId, customerId);
         return OrderRows.hydrate(named, rows).stream().findFirst();
     }
@@ -141,7 +121,7 @@ class OrderRepositoryImpl implements OrderRepository {
     @Override
     public Optional<Order> findByRequestId(UUID customerId, UUID requestId) {
         var rows = jdbc.query(
-            "select " + OrderRows.COLUMNS + " from cartordering.orders where customer_id = ? and request_id = ?",
+            "select " + OrderRows.COLUMNS + " from cartordering.orders where customer_id = ? and request_id = ? and kind = 'DELIVERY'",
             OrderRows::map, customerId, requestId);
         return OrderRows.hydrate(named, rows).stream().findFirst();
     }
@@ -150,11 +130,11 @@ class OrderRepositoryImpl implements OrderRepository {
     public Page<Order> findByCustomerId(UUID customerId, boolean includeRemoved, PageRequest pageRequest) {
         var visibility = includeRemoved ? "" : " and removed_from_customer_history_at is null";
         var rows = jdbc.query(
-            "select " + OrderRows.COLUMNS + " from cartordering.orders where customer_id = ?" + visibility
+            "select " + OrderRows.COLUMNS + " from cartordering.orders where customer_id = ? and kind = 'DELIVERY'" + visibility
                 + " order by placed_at desc, id limit ? offset ?",
             OrderRows::map, customerId, pageRequest.size(), pageRequest.offset());
         var total = jdbc.queryForObject(
-            "select count(*) from cartordering.orders where customer_id = ?" + visibility, Long.class, customerId);
+            "select count(*) from cartordering.orders where customer_id = ? and kind = 'DELIVERY'" + visibility, Long.class, customerId);
         return new Page<>(OrderRows.hydrate(named, rows), pageRequest.page(), pageRequest.size(), total == null ? 0 : total);
     }
 
@@ -163,7 +143,7 @@ class OrderRepositoryImpl implements OrderRepository {
         return jdbc.update("""
             update cartordering.orders
             set removed_from_customer_history_at = coalesce(removed_from_customer_history_at, ?)
-            where id = ? and customer_id = ?
+            where id = ? and customer_id = ? and kind = 'DELIVERY'
             """, Timestamp.from(now), orderId, customerId) == 1;
     }
 }

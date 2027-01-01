@@ -1,16 +1,17 @@
-import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_network/amansi_network.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/providers/network_providers.dart';
+import 'package:user_app/features/addresses/presentation/providers/chosen_address_provider.dart';
 import 'package:user_app/features/orders/data/order_dto.dart';
+import 'package:user_app/features/orders/presentation/screens/order_preparing_screen.dart';
 import 'package:user_app/features/payment/data/card_payment_outcome.dart';
 import 'package:user_app/features/payment/data/payment_status.dart';
-import 'package:user_app/features/orders/presentation/screens/order_preparing_screen.dart';
-import 'package:user_app/features/addresses/presentation/providers/chosen_address_provider.dart';
+import 'package:user_app/features/payment/presentation/order_payment_screen.dart';
 import 'package:user_app/features/payment/presentation/providers/payment_providers.dart';
 import 'package:user_app/features/payment/presentation/screens/payment_screen.dart';
 import 'package:user_app/features/payment/presentation/widgets/payment_success_sheet.dart';
@@ -62,9 +63,7 @@ Future<_Harness> _pump(
           builder: (context) => Scaffold(
             body: TextButton(
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => PaymentScreen(order: order ?? buildOrder(placedAt: _placedAt)),
-                ),
+                MaterialPageRoute<void>(builder: (_) => orderPaymentScreen(order ?? buildOrder(placedAt: _placedAt))),
               ),
               child: const Text('open'),
             ),

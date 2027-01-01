@@ -42,10 +42,15 @@ void main() {
     await settle(tester);
   }
 
+  Future<void> scrollTo(WidgetTester tester, String label) => tester.scrollUntilVisible(
+    find.text(label),
+    200,
+    scrollable: find.descendant(of: find.byType(ProfileScreen), matching: find.byType(Scrollable)).first,
+  );
+
   testWidgets('shows the driver, the vehicle, the documents and the availability', (tester) async {
     await open(tester);
 
-    expect(find.text('Mon profil'), findsOneWidget);
     expect(find.text('Moussa Diarra'), findsOneWidget);
     expect(find.text('+22376123456'), findsOneWidget);
     expect(find.text('Mon véhicule'), findsOneWidget);
@@ -53,11 +58,9 @@ void main() {
     expect(find.text('Documents'), findsOneWidget);
     expect(find.text('Vérifiés'), findsOneWidget);
     expect(find.text('Disponibilité'), findsOneWidget);
-    expect(find.text('En ligne'), findsNWidgets(2));
+    expect(find.text('En ligne'), findsOneWidget);
     expect(find.text('Compte de paiement'), findsOneWidget);
-    expect(find.text('Stripe'), findsOneWidget);
     expect(find.text('Langue'), findsOneWidget);
-    expect(find.text('Français'), findsOneWidget);
     expect(find.text('Aide et support'), findsOneWidget);
     expect(find.text('Conditions d\'utilisation'), findsOneWidget);
     expect(find.text('Se déconnecter'), findsOneWidget);
@@ -70,7 +73,7 @@ void main() {
     await open(tester);
 
     expect(find.text('En vérification'), findsOneWidget);
-    expect(find.text('Hors ligne'), findsNWidgets(2));
+    expect(find.text('Hors ligne'), findsOneWidget);
     expect(find.text('Mon véhicule'), findsNothing);
   });
 
@@ -102,16 +105,6 @@ void main() {
     }
   });
 
-  testWidgets('the gear opens the language screen', (tester) async {
-    await open(tester);
-
-    await tester.tap(find.descendant(of: find.byType(ProfileScreen), matching: find.byType(IconButton)));
-    await settle(tester);
-    await settle(tester);
-
-    expect(find.text('English'), findsOneWidget);
-  });
-
   testWidgets('logging out asks first and then forgets the session', (tester) async {
     await open(tester);
 
@@ -135,7 +128,7 @@ void main() {
   testWidgets('deleting the account asks for confirmation and then erases it', (tester) async {
     await open(tester);
 
-    await tester.scrollUntilVisible(find.text('Supprimer le compte'), 200);
+    await scrollTo(tester, 'Supprimer le compte');
     await tester.tap(find.text('Supprimer le compte'));
     await settle(tester);
     expect(find.text('Supprimer votre compte ?'), findsOneWidget);
@@ -162,7 +155,7 @@ void main() {
     );
     await open(tester);
 
-    await tester.scrollUntilVisible(find.text('Supprimer le compte'), 200);
+    await scrollTo(tester, 'Supprimer le compte');
     await tester.tap(find.text('Supprimer le compte'));
     await settle(tester);
     await tester.enterText(find.byType(EditableText).last, 'Secret123!');
@@ -188,7 +181,7 @@ void main() {
   testWidgets('Terms and Privacy Policy open the matching pages of the Naddina website in French', (tester) async {
     await open(tester);
 
-    await tester.scrollUntilVisible(find.text('Politique de confidentialité'), 200);
+    await scrollTo(tester, 'Politique de confidentialité');
     await tester.tap(find.text('Conditions d\'utilisation'));
     await settle(tester);
     await tester.tap(find.text('Politique de confidentialité'));

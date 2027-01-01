@@ -37,6 +37,10 @@ class PushMessageCatalog {
         if (bookingId != null) {
             data.put("bookingId", bookingId);
         }
+        var visitId = notification.params().get("visitId");
+        if (visitId != null) {
+            data.put("visitId", visitId);
+        }
         var locationId = notification.params().get("locationId");
         if (locationId != null) {
             data.put("locationId", locationId);
@@ -249,6 +253,8 @@ class PushMessageCatalog {
                 BUSINESS_REJECTED, BUSINESS_SUSPENDED, BUSINESS_REACTIVATED,
                 BUSINESS_DEACTIVATED, OFFER_APPROVED,
                 OFFER_REJECTED, OFFER_PAUSED -> RestaurantPushTexts.of(type);
+            case NEW_TABLE_ORDER, TABLE_ORDER_CANCELLED_BY_CUSTOMER, TABLE_ORDER_UNANSWERED, TABLE_ORDER_ACCEPTED,
+                TABLE_ORDER_SERVED, TABLE_ORDER_REFUSED, TABLE_ORDER_NO_ANSWER -> TablePushTexts.of(type);
         };
     }
 

@@ -15,7 +15,6 @@ public class Order {
 
     public static final int MIN_PREPARATION_MINUTES = 5;
     public static final int MAX_PREPARATION_MINUTES = 120;
-    private static final int MAX_REASON_LENGTH = 200;
 
     private final UUID id;
     private final UUID customerId;
@@ -159,7 +158,7 @@ public class Order {
         if (!status.cancellableByCustomer()) {
             throw new ConflictException("this order can no longer be cancelled");
         }
-        var normalized = normalizedReason(reason);
+        var normalized = StatusReason.normalized(reason);
         this.status = OrderStatus.CANCELLED;
         this.cancelledAt = now;
         this.cancelReason = CancelReason.CUSTOMER_REQUEST;
@@ -210,7 +209,7 @@ public class Order {
 
     public void reject(Instant now, String reason) {
         requireStatus(OrderStatus.PLACED, "rejected");
-        var normalized = normalizedReason(reason);
+        var normalized = StatusReason.normalized(reason);
         this.status = OrderStatus.REJECTED;
         this.rejectedAt = now;
         this.statusReason = normalized;
@@ -240,7 +239,7 @@ public class Order {
 
     public void cancelByVendor(Instant now, String reason) {
         requireStatus(OrderStatus.ACCEPTED, "cancelled by the vendor");
-        var normalized = normalizedReason(reason);
+        var normalized = StatusReason.normalized(reason);
         this.status = OrderStatus.CANCELLED;
         this.cancelledAt = now;
         this.cancelReason = CancelReason.VENDOR_CANCELLED;
@@ -252,14 +251,6 @@ public class Order {
         if (status != expected) {
             throw new ConflictException("this order cannot be " + action + " from its current status");
         }
-    }
-
-    private static String normalizedReason(String reason) {
-        var trimmed = reason.trim();
-        if (trimmed.isEmpty() || trimmed.length() > MAX_REASON_LENGTH) {
-            throw new IllegalArgumentException("the reason must be 1 to " + MAX_REASON_LENGTH + " characters");
-        }
-        return trimmed;
     }
 
     public UUID id() {

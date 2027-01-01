@@ -23,13 +23,13 @@ class JdbcCustomerOrderFactsReader implements CustomerOrderFactsReader {
 
     @Override
     public boolean hasAnyOrder(UUID customerId) {
-        return exists("select exists (select 1 from cartordering.orders where customer_id = ?)", customerId);
+        return exists("select exists (select 1 from cartordering.orders where kind = 'DELIVERY' and customer_id = ?)", customerId);
     }
 
     @Override
     public boolean hasDeliveredOrder(UUID customerId) {
         return exists(
-            "select exists (select 1 from cartordering.orders where customer_id = ? and status = 'DELIVERED' and paid_at is not null)",
+            "select exists (select 1 from cartordering.orders where kind = 'DELIVERY' and customer_id = ? and status = 'DELIVERED' and paid_at is not null)",
             customerId);
     }
 
@@ -38,7 +38,7 @@ class JdbcCustomerOrderFactsReader implements CustomerOrderFactsReader {
         return exists("""
             select exists (
                 select 1 from cartordering.orders
-                where customer_id = ? and paid_at is not null
+                where kind = 'DELIVERY' and customer_id = ? and paid_at is not null
                 and status in ('PLACED', 'ACCEPTED', 'PREPARING', 'READY_FOR_PICKUP'))
             """, customerId);
     }
@@ -46,7 +46,7 @@ class JdbcCustomerOrderFactsReader implements CustomerOrderFactsReader {
     @Override
     public Optional<Instant> lastDeliveredAt(UUID customerId) {
         return Optional.ofNullable(adminJdbc.queryForObject(
-                "select max(delivered_at) from cartordering.orders where customer_id = ? and status = 'DELIVERED' and paid_at is not null",
+                "select max(delivered_at) from cartordering.orders where kind = 'DELIVERY' and customer_id = ? and status = 'DELIVERED' and paid_at is not null",
                 Timestamp.class, customerId))
             .map(Timestamp::toInstant);
     }
@@ -54,14 +54,14 @@ class JdbcCustomerOrderFactsReader implements CustomerOrderFactsReader {
     @Override
     public Set<UUID> businessesDeliveredFrom(UUID customerId) {
         return Set.copyOf(adminJdbc.queryForList(
-            "select distinct business_id from cartordering.orders where customer_id = ? and status = 'DELIVERED'", UUID.class, customerId));
+            "select distinct business_id from cartordering.orders where kind = 'DELIVERY' and customer_id = ? and status = 'DELIVERED'", UUID.class, customerId));
     }
 
     @Override
     public Optional<DeliveredOrderFact> earliestDelivered(UUID customerId, long minimumFoodSubtotalMinorUnits) {
         return adminJdbc.query("""
             select id, subtotal_minor_units, delivered_at from cartordering.orders
-            where customer_id = ? and status = 'DELIVERED' and paid_at is not null and delivered_at is not null
+            where kind = 'DELIVERY' and customer_id = ? and status = 'DELIVERED' and paid_at is not null and delivered_at is not null
             and subtotal_minor_units >= ?
             order by delivered_at, id limit 1
             """,

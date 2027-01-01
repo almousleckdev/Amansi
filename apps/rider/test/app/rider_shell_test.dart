@@ -42,7 +42,7 @@ void main() {
 
     await tester.tap(find.descendant(of: find.byType(AmansiNavBar), matching: find.text('Profil')));
     await settle(tester);
-    expect(find.text('Mon profil'), findsOneWidget);
+    expect(find.text('Mon compte'), findsOneWidget);
     expect(find.text('Moussa Diarra'), findsOneWidget);
 
     await tester.tap(find.descendant(of: find.byType(AmansiNavBar), matching: find.text('Accueil')));

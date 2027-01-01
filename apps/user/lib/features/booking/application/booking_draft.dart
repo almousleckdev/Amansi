@@ -1,11 +1,12 @@
 import 'package:amansi_bookings/amansi_bookings.dart';
-import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
-import '../data/new_booking_item.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
+
+import '../../restaurant/application/dish_selection.dart';
+import '../../restaurant/application/draft_dish.dart';
 import '../data/booking_details.dart';
+import '../data/new_booking_item.dart';
 import '../data/new_booking_request.dart';
-import 'dish_selection.dart';
-import 'draft_dish.dart';
 
 class BookingDraft {
   BookingDraft({this.contactPhone = ''});

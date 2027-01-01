@@ -13,6 +13,8 @@ class MoneyDto {
   final int amountMinorUnits;
   final String currency;
 
+  Map<String, dynamic> toJson() => {'amountMinorUnits': amountMinorUnits, 'currency': currency};
+
   MoneyDto operator +(MoneyDto other) {
     if (other.currency != currency) {
       throw ArgumentError('Cannot add $currency and ${other.currency}');

@@ -317,6 +317,8 @@ These are **not implemented and not assumed**. Each blocks the directly related 
     cash on delivery is ever supported, and if so whether the driver handles cash. No other method
     is built in this slice. Whether the vendor sees an order before the payment succeeds was
     resolved 2026-09-26 (§7, Vendor order handling): the vendor never sees an unpaid order.
+    Cash **at the restaurant's table** was approved and built on 2027-01-01
+    (`docs/superpowers/specs/2027-01-01-table-orders-and-cash-design.md`). Cash on delivery stays undecided.
 27. **Accepted-order timeout** — An `ACCEPTED` order that the vendor never marks `PREPARING` or
     `READY_FOR_PICKUP` has no timer in this slice; a timeout here needs the Delivery & Dispatch
     context and is not designed yet.

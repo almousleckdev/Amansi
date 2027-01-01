@@ -28,7 +28,7 @@ class JdbcOrderCustomerDataEraser implements OrderCustomerDataEraser {
             "delete from cartordering.cart where customer_id = ?",
             customerId);
         jdbc.update(
-            "update cartordering.orders set delivery_recipient_name = null, delivery_recipient_phone = null, delivery_street = null, delivery_note = null, delivery_landmark = '', delivery_latitude = 0, delivery_longitude = 0 where customer_id = ?",
+            "update cartordering.orders set delivery_recipient_name = null, delivery_recipient_phone = null, delivery_street = null, delivery_note = null, delivery_landmark = '', delivery_latitude = 0, delivery_longitude = 0 where kind = 'DELIVERY' and customer_id = ?",
             customerId);
     }
 }

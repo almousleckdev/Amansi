@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/vendor_tab.dart';
@@ -15,22 +14,25 @@ import '../../../account/data/vendor_permission.dart';
 import '../../../account/presentation/vendor_account_provider.dart';
 import '../../../bookings/presentation/providers/waiting_bookings_provider.dart';
 import '../../../bookings/presentation/screens/bookings_screen.dart';
+import '../../../bookings/presentation/screens/dining_tables_screen.dart';
 import '../../../deliveries/presentation/screens/deliveries_screen.dart';
 import '../../../messages/presentation/open_support_chat.dart';
 import '../../../money/presentation/screens/earnings_screen.dart';
 import '../../../money/presentation/screens/payments_screen.dart';
 import '../../../money/presentation/screens/sales_screen.dart';
 import '../../../money/presentation/screens/subscription_screen.dart';
+import '../../../orders/presentation/screens/order_history_screen.dart';
 import '../../../promotions/presentation/screens/promotions_screen.dart';
 import '../../../reviews/presentation/providers/rating_summary_provider.dart';
 import '../../../reviews/presentation/screens/reviews_screen.dart';
 import '../../../settings/presentation/screens/settings_screen.dart';
+import '../../../table_service/presentation/screens/dining_room_screen.dart';
 import '../../../team/presentation/screens/team_screen.dart';
 import '../../data/restaurant_location.dart';
 import '../providers/current_location_provider.dart';
 import '../providers/day_figures_provider.dart';
 import '../providers/locations_provider.dart';
-import '../widgets/ordering_status_card.dart';
+import '../widgets/ordering_status_row.dart';
 import '../widgets/restaurant_header.dart';
 import 'addresses_screen.dart';
 import 'business_profile_screen.dart';
@@ -71,12 +73,30 @@ class _RestaurantPageState extends ConsumerState<RestaurantPage> with PeriodicRe
           badgeCount: ref.watch(waitingBookingsProvider).valueOrNull ?? 0,
           onTap: () => _open(const BookingsScreen()),
         ),
-      if (account.can(VendorPermission.orderRead))
+      if (location != null && account.can(VendorPermission.orderRead))
+        AmansiFeatureTile(
+          icon: AmansiIcons.table,
+          label: l10n.roomTitle,
+          onTap: () => _open(DiningRoomScreen(locationId: location.id)),
+        ),
+      if (location != null && account.can(VendorPermission.locationManage))
+        AmansiFeatureTile(
+          icon: AmansiIcons.qrCode,
+          label: l10n.tablesAndCodesTitle,
+          onTap: () => _open(DiningTablesScreen(locationId: location.id)),
+        ),
+      if (account.can(VendorPermission.orderRead)) ...[
+        AmansiFeatureTile(
+          icon: AmansiIcons.history,
+          label: l10n.orderHistoryTile,
+          onTap: () => _open(const OrderHistoryScreen()),
+        ),
         AmansiFeatureTile(
           icon: AmansiIcons.bicycle,
           label: l10n.deliveriesTitle,
           onTap: () => _open(const DeliveriesScreen()),
         ),
+      ],
       if (account.can(VendorPermission.reviewRead))
         AmansiFeatureTile(icon: AmansiIcons.star, label: l10n.reviewsTitle, onTap: () => _open(const ReviewsScreen())),
       if (account.can(VendorPermission.promotionRead))
@@ -135,52 +155,33 @@ class _RestaurantPageState extends ConsumerState<RestaurantPage> with PeriodicRe
     final location = ref.watch(currentLocationProvider);
     final l10n = AppLocalizations.of(context);
     final tiles = _tiles(account, location);
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
-      child: Scaffold(
-        backgroundColor: AmansiColors.surfaceMuted,
-        body: Column(
-          children: [
-            RestaurantHeader(account: account),
-            Expanded(
-              child: AmansiRefreshableList(
-                onRefresh: _refresh,
-                padding: const EdgeInsets.all(AmansiSpacing.m),
-                children: [
-                  if (location != null)
-                    OrderingStatusCard(location: location, canChange: account.can(VendorPermission.locationManage))
-                  else if (locations.hasError)
-                    ApiErrorRetry(error: locations.error!, onRetry: () => ref.invalidate(locationsProvider)),
-                  if (tiles.isNotEmpty) ...[
-                    const SizedBox(height: AmansiSpacing.m),
-                    AmansiFeatureSection(title: l10n.myRestaurantTitle, tiles: tiles),
-                  ],
-                  if (account.can(VendorPermission.financeRead)) ...[
-                    const SizedBox(height: AmansiSpacing.m),
-                    AmansiFeatureSection(title: l10n.moneyTitle, tiles: _moneyTiles()),
-                  ],
-                  const SizedBox(height: AmansiSpacing.m),
-                  AmansiFeatureSection(
-                    title: l10n.helpAndSettingsTitle,
-                    tiles: [
-                      AmansiFeatureTile(
-                        icon: AmansiIcons.support,
-                        label: l10n.supportTile,
-                        onTap: () => unawaited(openSupportChat(context, ref)),
-                      ),
-                      AmansiFeatureTile(
-                        icon: AmansiIcons.settings,
-                        label: l10n.settingsTitle,
-                        onTap: () => _open(const SettingsScreen()),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+    return AmansiProfilePage.withBanner(
+      onRefresh: _refresh,
+      banner: RestaurantHeader(account: account),
+      sections: [
+        if (location != null)
+          OrderingStatusRow(location: location, canChange: account.can(VendorPermission.locationManage))
+        else if (locations.hasError)
+          ApiErrorRetry(error: locations.error!, onRetry: () => ref.invalidate(locationsProvider)),
+        if (tiles.isNotEmpty) AmansiFeatureSection(title: l10n.myRestaurantTitle, tiles: tiles),
+        if (account.can(VendorPermission.financeRead))
+          AmansiFeatureSection(title: l10n.moneyTitle, tiles: _moneyTiles()),
+        AmansiFeatureSection(
+          title: l10n.helpAndSettingsTitle,
+          tiles: [
+            AmansiFeatureTile(
+              icon: AmansiIcons.support,
+              label: l10n.supportTile,
+              onTap: () => unawaited(openSupportChat(context, ref)),
+            ),
+            AmansiFeatureTile(
+              icon: AmansiIcons.settings,
+              label: l10n.settingsTitle,
+              onTap: () => _open(const SettingsScreen()),
             ),
           ],
         ),
-      ),
+      ],
     );
   }
 }

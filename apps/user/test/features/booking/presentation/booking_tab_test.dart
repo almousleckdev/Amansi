@@ -64,8 +64,13 @@ AppLocalizations _l10n(WidgetTester tester) => AppLocalizations.of(tester.elemen
 
 Finder _button(String label) => find.widgetWithText(AmansiButton, label);
 
+Finder _contact(String label) =>
+    find.byWidgetPredicate((widget) => widget is AmansiContactButton && widget.label == label);
+
 Future<void> _chooseHour(WidgetTester tester) async {
-  await tester.tap(find.text('19:00'));
+  await tester.tap(find.byType(BookingHourRow));
+  await tester.pumpAndSettle();
+  await tester.tap(find.widgetWithText(ListTile, '19:00'));
   await tester.pumpAndSettle();
 }
 
@@ -111,7 +116,7 @@ void main() {
     final repository = FakeBookingRepository();
     await _pump(tester, repository);
 
-    expect(find.byType(BookingDayStrip), findsOneWidget);
+    expect(find.byType(BookingDayRow), findsOneWidget);
     expect(tester.widget<AmansiButton>(_button(_l10n(tester).bookingMissingTime)).onPressed, isNull);
 
     await tester.tap(find.byKey(AmansiQuantityStepper.incrementKey));
@@ -125,10 +130,14 @@ void main() {
     expect(find.textContaining('à 19:00'), findsOneWidget);
   });
 
-  testWidgets('a full hour cannot be chosen', (tester) async {
+  testWidgets('a full hour is not offered', (tester) async {
     await _pump(tester, FakeBookingRepository());
 
-    expect(tester.widget<BookingTimeSlotChip>(find.widgetWithText(BookingTimeSlotChip, '20:00')).onTap, isNull);
+    await tester.tap(find.byType(BookingHourRow));
+    await tester.pumpAndSettle();
+
+    expect(find.text('12:00'), findsOneWidget);
+    expect(find.text('20:00'), findsNothing);
   });
 
   testWidgets('after a request is sent the choice starts again', (tester) async {
@@ -163,7 +172,7 @@ void main() {
     expect(find.text('Vos autres réservations'), findsOneWidget);
     expect(find.text('Motif : Complet ce soir'), findsOneWidget);
 
-    await tester.tap(_button('Message'));
+    await tester.tap(_contact('Message'));
     await tester.pumpAndSettle();
     expect(chat.calls, contains('booking:soon'));
   });

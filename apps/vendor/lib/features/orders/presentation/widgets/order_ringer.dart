@@ -68,9 +68,12 @@ class _OrderRingerState extends ConsumerState<OrderRinger> {
 
   PushTap _alertFor(Duration left) {
     final l10n = AppLocalizations.of(context);
+    final latest = _ringingFor.last;
+    final table = ref.read(orderBoardProvider).valueOrNull?.ticketOf(latest);
     return PushTap(
-      type: RingStyle.newOrderType,
-      orderId: _ringingFor.last,
+      type: table == null ? RingStyle.newOrderType : RingStyle.newTableOrderType,
+      orderId: table == null ? latest : null,
+      visitId: table?.visitId,
       title: l10n.newOrderAlertTitle,
       body: l10n.newOrderAlertMessage,
       ringFor: left,

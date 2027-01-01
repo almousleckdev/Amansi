@@ -265,7 +265,6 @@
   "saveAction": "Enregistrer",
   "payoutTestModeNote": "Mode test : aucun vrai paiement n'est effectué.",
   "noPayoutAccount": "Aucun compte de paiement",
-  "profileTitle": "Mon profil",
   "myVehicle": "Mon véhicule",
   "vehicleSummary": "{type} • Plaque {plate}",
   "vehicleBicycle": "Vélo",
@@ -603,5 +602,8 @@
   "notificationAccountDeactivatedTitle": "Compte désactivé",
   "notificationSupportResolvedTitle": "Demande d'aide traitée",
   "notificationSupportResolvedBody": "Votre demande d'aide a été traitée.",
-  "errorRequestAlreadyUsed": "Votre première demande est déjà enregistrée. Vérifiez vos retraits."
+  "errorRequestAlreadyUsed": "Votre première demande est déjà enregistrée. Vérifiez vos retraits.",
+  "myAccountSection": "Mon compte",
+  "helpAndSettingsSection": "Aide et réglages",
+  "myDocumentsTile": "Mes documents"
 }

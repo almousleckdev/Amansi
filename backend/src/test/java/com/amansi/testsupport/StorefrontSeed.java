@@ -25,8 +25,10 @@ public class StorefrontSeed {
             truncate paymentscommission.payment_webhook_event, paymentscommission.payment, paymentscommission.tip,
                 promotions.coupon_gift, promotions.coupon_redemption, promotions.promotion_application, promotions.promotion_location, promotions.promotion_item,
                 promotions.coupon, promotions.promotion, promotions.campaign,
-                cartordering.order_discount, cartordering.order_line_option, cartordering.order_line, cartordering.orders,
+                cartordering.order_discount, cartordering.order_line_option, cartordering.order_line, cartordering.cash_reversal,
+                cartordering.cash_collection_order, cartordering.cash_collection, cartordering.orders, cartordering.table_visit,
                 cartordering.cart_line_option, cartordering.cart_line, cartordering.cart,
+                vendormanagement.table_service, vendormanagement.cash_policy,
                 vendormanagement.dining_table, vendormanagement.booking_closed_day, vendormanagement.booking_settings,
                 vendormanagement.location_opening_hours, vendormanagement.location,
                 vendormanagement.subscription_payment, vendormanagement.business_subscription,
@@ -191,6 +193,14 @@ public class StorefrontSeed {
             Timestamp.from(createdAt), paymentId);
     }
 
+    public void setOrderPaidAt(UUID orderId, Instant paidAt) {
+        jdbc.update("update cartordering.orders set paid_at = ? where id = ?", Timestamp.from(paidAt), orderId);
+    }
+
+    public int deliveryTasks() {
+        return jdbc.queryForObject("select count(*) from deliverydispatch.delivery_task", Integer.class);
+    }
+
     public Instant orderPaidAt(UUID orderId) {
         var paidAt = jdbc.queryForObject("select paid_at from cartordering.orders where id = ?", Timestamp.class, orderId);
         return paidAt == null ? null : paidAt.toInstant();
@@ -306,6 +316,16 @@ public class StorefrontSeed {
             values (?, ?, ?, ?, 4, ?, ?)
             """, id, businessId, locationId, number, active, TableCode.random().value());
         return id;
+    }
+
+    public String tableCode(UUID tableId) {
+        return jdbc.queryForObject("select code from vendormanagement.dining_table where id = ?", String.class, tableId);
+    }
+
+    public void ordersAtTheTable(UUID businessId, UUID locationId) {
+        jdbc.update(
+            "insert into vendormanagement.table_service (location_id, business_id, ordering_enabled) values (?, ?, true)",
+            locationId, businessId);
     }
 
     public void bookingsSwitchedOff(UUID businessId, UUID locationId) {

@@ -13,17 +13,15 @@ import '../../../restaurant/presentation/providers/current_location_provider.dar
 import '../../../restaurant/presentation/providers/locations_provider.dart';
 import '../../../restaurant/presentation/providers/selected_location_id_provider.dart';
 import '../../data/booking_setup.dart';
-import '../../data/booking_view.dart';
 import '../providers/agenda_provider.dart';
 import '../providers/booking_setup_provider.dart';
 import '../providers/waiting_bookings_provider.dart';
 import '../widgets/agenda_view.dart';
 import '../widgets/booking_readiness_card.dart';
+import '../widgets/booking_shortcuts.dart';
 import '../widgets/bookings_start.dart';
 import '../widgets/answer_request_card.dart';
 import 'add_booking_screen.dart';
-import 'booking_list_screen.dart';
-import 'booking_setup_screen.dart';
 
 class BookingsScreen extends ConsumerStatefulWidget {
   const BookingsScreen({super.key});
@@ -42,7 +40,8 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with PeriodicRe
 
   void _open(Widget screen) => unawaited(Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen)));
 
-  Widget _body(RestaurantLocation? location, BookingSetup? setup, {required bool mustStart}) {
+  Widget _body(RestaurantLocation? location, BookingSetup? setup, {required bool mustStart, required bool canManage}) {
+    final shortcuts = BookingShortcuts(managed: canManage ? location : null);
     final locations = ref.watch(locationsProvider).valueOrNull ?? const <RestaurantLocation>[];
     return Column(
       children: [
@@ -54,7 +53,7 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with PeriodicRe
           ),
         Expanded(
           child: mustStart
-              ? BookingsStart(location: location!, setup: setup!)
+              ? BookingsStart(location: location!, setup: setup!, shortcuts: shortcuts)
               : AgendaView(
                   notices: [
                     if (location != null && setup != null)
@@ -63,6 +62,10 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with PeriodicRe
                         child: BookingReadinessCard(location: location, setup: setup),
                       ),
                     const AnswerRequestCard(),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, AmansiSpacing.m, AmansiSpacing.m, 0),
+                      child: shortcuts,
+                    ),
                   ],
                 ),
         ),
@@ -81,23 +84,8 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with PeriodicRe
     final mustStart = location != null && setup != null && setup.tables.isEmpty && location.bookingSeats == 0;
     return Scaffold(
       backgroundColor: AmansiColors.surfaceMuted,
-      appBar: AmansiAppBar(
-        title: l10n.bookingsTitle,
-        actions: [
-          AmansiIconButton(
-            icon: AmansiIcons.history,
-            tooltip: l10n.historyTitle,
-            onPressed: () => _open(const BookingListScreen(view: BookingView.history)),
-          ),
-          if (canManage && location != null)
-            AmansiIconButton(
-              icon: AmansiIcons.tune,
-              tooltip: l10n.bookingSetupTitle,
-              onPressed: () => _open(BookingSetupScreen(location: location)),
-            ),
-        ],
-      ),
-      body: _body(location, setup, mustStart: mustStart),
+      appBar: AmansiAppBar(title: l10n.bookingsTitle),
+      body: _body(location, setup, mustStart: mustStart, canManage: canManage),
       bottomNavigationBar: can(VendorPermission.bookingUpdate) && location != null && !mustStart
           ? AmansiBottomBar(
               child: ActionButton(

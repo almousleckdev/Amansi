@@ -1,4 +1,5 @@
 import 'package:amansi_network/amansi_network.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'show_api_error.dart';
@@ -8,7 +9,12 @@ mixin ApiActionRunner<T extends ConsumerStatefulWidget> on ConsumerState<T> {
 
   bool get busy => _busy;
 
-  Future<bool> run(Future<void> Function() action, {String? invalidCredentialsMessage, String? refusedMessage}) async {
+  Future<bool> run(
+    Future<void> Function() action, {
+    String? invalidCredentialsMessage,
+    String? refusedMessage,
+    String Function(BuildContext context, ApiException failure)? describe,
+  }) async {
     if (_busy) return false;
     setState(() => _busy = true);
     try {
@@ -21,6 +27,7 @@ mixin ApiActionRunner<T extends ConsumerStatefulWidget> on ConsumerState<T> {
           failure,
           invalidCredentialsMessage: invalidCredentialsMessage,
           refusedMessage: refusedMessage,
+          describe: describe,
         );
       }
       return false;

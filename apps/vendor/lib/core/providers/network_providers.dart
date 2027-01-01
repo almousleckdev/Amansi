@@ -31,6 +31,8 @@ import '../../features/rider_tracking/data/api_order_rider_repository.dart';
 import '../../features/rider_tracking/data/order_rider_repository.dart';
 import '../../features/sign_in/data/api_vendor_auth_repository.dart';
 import '../../features/sign_in/data/vendor_auth_repository.dart';
+import '../../features/table_service/data/api_table_service_repository.dart';
+import '../../features/table_service/data/table_service_repository.dart';
 import '../../features/team/data/api_team_repository.dart';
 import '../../features/team/data/team_repository.dart';
 import '../session/session_controller.dart';
@@ -92,6 +94,10 @@ final bookingRepositoryProvider = Provider<BookingRepository>(
 
 final bookingSetupRepositoryProvider = Provider<BookingSetupRepository>(
   (ref) => ApiBookingSetupRepository(ref.watch(apiClientProvider)),
+);
+
+final tableServiceRepositoryProvider = Provider<TableServiceRepository>(
+  (ref) => ApiTableServiceRepository(ref.watch(apiClientProvider)),
 );
 
 final reviewRepositoryProvider = Provider<ReviewRepository>((ref) => ApiReviewRepository(ref.watch(apiClientProvider)));

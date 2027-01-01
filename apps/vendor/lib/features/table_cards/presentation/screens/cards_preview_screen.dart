@@ -7,12 +7,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/widgets/action_button.dart';
 import '../../../../core/widgets/muted_note.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../../account/presentation/vendor_account_provider.dart';
 import '../../data/card_size.dart';
 import '../../data/document_printer.dart';
 import '../../data/table_card.dart';
-import '../providers/cards_document_builder_provider.dart';
+import '../cards_document_for.dart';
 import '../providers/document_printer_provider.dart';
+import '../save_cards.dart';
 import '../widgets/page_picture.dart';
 
 class CardsPreviewScreen extends ConsumerStatefulWidget {
@@ -26,15 +26,13 @@ class CardsPreviewScreen extends ConsumerStatefulWidget {
 }
 
 class _CardsPreviewScreenState extends ConsumerState<CardsPreviewScreen> {
-  late final Future<Uint8List> _document = _build();
+  late final Future<Uint8List> _document = cardsDocumentFor(ref, cards: widget.cards, size: widget.size);
+  bool _saving = false;
 
-  Future<Uint8List> _build() async {
-    final account = await ref.read(vendorAccountProvider.future);
-    return ref.read(cardsDocumentBuilderProvider)(
-      restaurant: account.businessName,
-      cards: widget.cards,
-      size: widget.size,
-    );
+  Future<void> _save(String name, int pages) async {
+    setState(() => _saving = true);
+    await saveCards(context, ref, document: _document, name: name, pages: pages);
+    if (mounted) setState(() => _saving = false);
   }
 
   Future<void> _send(Future<void> Function(DocumentPrinter printer, Uint8List document, String name) send) async {
@@ -54,20 +52,31 @@ class _CardsPreviewScreenState extends ConsumerState<CardsPreviewScreen> {
       backgroundColor: AmansiColors.surfaceMuted,
       appBar: AmansiAppBar(title: l10n.cardsPreviewTitle),
       bottomNavigationBar: AmansiBottomBar(
-        child: Row(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           spacing: AmansiSpacing.s,
           children: [
-            Expanded(
-              child: ActionButton.secondary(
-                label: l10n.sharePdfAction,
-                onPressed: () => _send((printer, document, name) => printer.share(document, name)),
-              ),
+            ActionButton(
+              label: l10n.saveCodesAction,
+              loading: _saving,
+              onPressed: () => _save(l10n.cardsFileName, pages),
             ),
-            Expanded(
-              child: ActionButton(
-                label: l10n.printAction,
-                onPressed: () => _send((printer, document, name) => printer.print(document, name)),
-              ),
+            Row(
+              spacing: AmansiSpacing.s,
+              children: [
+                Expanded(
+                  child: ActionButton.secondary(
+                    label: l10n.sharePdfAction,
+                    onPressed: () => _send((printer, document, name) => printer.share(document, name)),
+                  ),
+                ),
+                Expanded(
+                  child: ActionButton.secondary(
+                    label: l10n.printAction,
+                    onPressed: () => _send((printer, document, name) => printer.print(document, name)),
+                  ),
+                ),
+              ],
             ),
           ],
         ),

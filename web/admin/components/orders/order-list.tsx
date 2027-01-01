@@ -4,13 +4,11 @@ import { useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ShoppingCart } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DateRangeFilter } from "@/components/filters/date-range-filter";
 import { FilterBar } from "@/components/filters/filter-bar";
 import { ALL_OPTIONS, FilterSelect } from "@/components/filters/filter-select";
 import { SearchField } from "@/components/filters/search-field";
-import { PageHeader } from "@/components/layout/page-header";
 import { PaginationBar } from "@/components/navigation/pagination-bar";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { EmptyState } from "@/components/feedback/empty-state";
@@ -28,6 +26,7 @@ import type { AdminOrderPage } from "@/lib/orders/admin-order-page";
 import type { OrderStatus } from "@/lib/orders/order-status";
 import { ApiError } from "@/types/api-error";
 import { OrderDetailSheet } from "./order-detail-sheet";
+import { OrderListSkeleton } from "./order-list-skeleton";
 
 export function OrderList() {
   const [status, setStatus] = useState<OrderStatus | typeof ALL_OPTIONS>(ALL_OPTIONS);
@@ -63,8 +62,6 @@ export function OrderList() {
 
   return (
     <div className="flex flex-1 flex-col gap-5">
-      <PageHeader title="Orders" description="Every order placed on Naddina, across all restaurants." />
-
       <FilterBar
         search={
           <SearchField
@@ -104,13 +101,7 @@ export function OrderList() {
         />
       </FilterBar>
 
-      {isLoading ? (
-        <div className="flex flex-col gap-2">
-          <Skeleton className="h-10 w-full rounded-xl" />
-          <Skeleton className="h-10 w-full rounded-xl" />
-          <Skeleton className="h-10 w-full rounded-xl" />
-        </div>
-      ) : null}
+      {isLoading ? <OrderListSkeleton /> : null}
 
       {isError ? (
         <ErrorState message={error instanceof ApiError ? error.message : undefined} onRetry={() => void refetch()} />

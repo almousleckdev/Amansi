@@ -1,5 +1,5 @@
 export 'src/booking_date_badge.dart';
-export 'src/booking_day_strip.dart';
+export 'src/booking_day_row.dart';
 export 'src/booking_dish_line.dart';
 export 'src/booking_dishes_card.dart';
 export 'src/booking_dto.dart';
@@ -12,8 +12,8 @@ export 'src/booking_table.dart';
 export 'src/booking_table_list.dart';
 export 'src/booking_moment_row.dart';
 export 'src/booking_summary.dart';
-export 'src/booking_time_slot_chip.dart';
-export 'src/booking_time_slot_grid.dart';
+export 'src/booking_hour_row.dart';
+export 'src/pick_booking_day.dart';
 export 'src/occasion.dart';
 export 'src/seat_stepper_row.dart';
 export 'src/slot_dto.dart';

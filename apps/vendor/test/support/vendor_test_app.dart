@@ -40,6 +40,7 @@ import 'fake_order_repository.dart';
 import 'fake_order_rider_repository.dart';
 import 'fake_registration_repository.dart';
 import 'fake_review_repository.dart';
+import 'fake_table_service_repository.dart';
 import 'fake_team_repository.dart';
 import 'fake_vendor_account_repository.dart';
 import 'fake_vendor_auth_repository.dart';
@@ -64,6 +65,7 @@ class VendorTestApp {
   final FakeMoneyRepository money = FakeMoneyRepository();
   final FakeBookingRepository bookings = FakeBookingRepository();
   final FakeBookingSetupRepository bookingSetup = FakeBookingSetupRepository();
+  final FakeTableServiceRepository tables = FakeTableServiceRepository();
   final FakeDocumentPrinter printer = FakeDocumentPrinter();
   final FakeReviewRepository reviews = FakeReviewRepository();
   final FakeOfferRepository offers = FakeOfferRepository();
@@ -103,6 +105,7 @@ class VendorTestApp {
           moneyRepositoryProvider.overrideWithValue(money),
           bookingRepositoryProvider.overrideWithValue(bookings),
           bookingSetupRepositoryProvider.overrideWithValue(bookingSetup),
+          tableServiceRepositoryProvider.overrideWithValue(tables),
           documentPrinterProvider.overrideWithValue(printer),
           cardsDocumentBuilderProvider.overrideWithValue(printer.build),
           reviewRepositoryProvider.overrideWithValue(reviews),

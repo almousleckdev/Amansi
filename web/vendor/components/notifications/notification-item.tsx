@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bell, Bike, CalendarCheck, CalendarX, CircleAlert, PackageCheck, ShoppingBag, Star, Store, Tag, Wallet } from "lucide-react";
+import { Bell, Bike, CalendarCheck, CalendarX, CircleAlert, PackageCheck, ShoppingBag, Star, Store, Tag, Utensils, Wallet } from "lucide-react";
 import { describeNotification, formatNotificationTime } from "@/lib/notifications/presentation";
 import type { VendorNotification } from "@/lib/notifications/vendor-notification";
 import { cn } from "@/lib/utils";
@@ -18,6 +18,9 @@ const ICONS: Record<string, typeof Bell> = {
   ORDER_RIDER_LEFT: CircleAlert,
   ORDER_RIDER_NOT_FOUND: CircleAlert,
   ORDER_UNANSWERED: CircleAlert,
+  NEW_TABLE_ORDER: Utensils,
+  TABLE_ORDER_CANCELLED_BY_CUSTOMER: CircleAlert,
+  TABLE_ORDER_UNANSWERED: CircleAlert,
   BOOKING_CHANGED_BY_CUSTOMER: CalendarCheck,
   BOOKING_CANCELLED_BY_CUSTOMER: CalendarX,
   BOOKING_STILL_WAITING: CalendarCheck,

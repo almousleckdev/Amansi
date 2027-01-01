@@ -22,15 +22,16 @@ class AmansiFeatureSection extends StatelessWidget {
       children: [
         Text(title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
         const SizedBox(height: AmansiSpacing.m),
-        GridView.count(
-          crossAxisCount: _columns,
-          shrinkWrap: true,
-          padding: EdgeInsets.zero,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: AmansiSpacing.m,
-          childAspectRatio: 0.85,
-          children: tiles,
-        ),
+        for (var start = 0; start < tiles.length; start += _columns) ...[
+          if (start > 0) const SizedBox(height: AmansiSpacing.m),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var place = start; place < start + _columns; place++)
+                Expanded(child: place < tiles.length ? tiles[place] : const SizedBox.shrink()),
+            ],
+          ),
+        ],
       ],
     ),
   );

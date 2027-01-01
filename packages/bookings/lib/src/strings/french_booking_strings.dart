@@ -66,6 +66,15 @@ class FrenchBookingStrings extends BookingStrings {
   String get guestsLabel => 'Personnes';
 
   @override
+  String get doneLabel => 'OK';
+
+  @override
+  String get chooseHour => 'Choisir une heure';
+
+  @override
+  String get fullDay => 'Complet ce jour-là';
+
+  @override
   String get payOnSite => 'À payer sur place';
 
   @override

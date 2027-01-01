@@ -1,4 +1,5 @@
 import 'package:amansi_network/amansi_network.dart';
+import 'package:vendor_app/features/money/data/cash_report.dart';
 import 'package:vendor_app/features/money/data/earnings_report.dart';
 import 'package:vendor_app/features/money/data/money_repository.dart';
 import 'package:vendor_app/features/money/data/order_payment.dart';
@@ -14,6 +15,13 @@ import 'test_orders.dart';
 class FakeMoneyRepository implements MoneyRepository {
   SalesReport salesReport = testSales();
   EarningsReport earningsReport = testEarnings();
+  CashReport cashReport = CashReport(
+    kept: cfa(0),
+    reversed: cfa(0),
+    collections: 0,
+    leftUnpaid: cfa(0),
+    visitsLeftUnpaid: 0,
+  );
   List<OrderPayment> payments = [];
   Subscription currentSubscription = testSubscription();
   ApiException? failure;
@@ -33,6 +41,9 @@ class FakeMoneyRepository implements MoneyRepository {
 
   @override
   Future<EarningsReport> earnings(ReportPeriod period) => _answer(() => earningsReport);
+
+  @override
+  Future<CashReport> cash(ReportPeriod period) => _answer(() => cashReport);
 
   @override
   Future<ApiPage<OrderPayment>> orderPayments(

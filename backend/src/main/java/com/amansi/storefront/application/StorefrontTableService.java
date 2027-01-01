@@ -25,7 +25,7 @@ public class StorefrontTableService {
         return tables.find(code)
             .flatMap(table -> locations.find(table.locationId(), null)
                 .map(location -> new StorefrontTable(
-                    table.number(), table.seats(), storefront.described(List.of(location)).getFirst())))
+                    table.number(), table.seats(), table.takesOrders(), storefront.described(List.of(location)).getFirst())))
             .orElseThrow(() -> new ResourceNotFoundException("this table code does not work"));
     }
 }

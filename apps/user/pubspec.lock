@@ -121,6 +121,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  amansi_table_orders:
+    dependency: "direct main"
+    description:
+      path: "../../packages/table_orders"
+      relative: true
+    source: path
+    version: "0.1.0"
   archive:
     dependency: transitive
     description:
@@ -686,7 +693,7 @@ packages:
     source: hosted
     version: "3.1.0"
   gal:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: gal
       sha256: f71e79840fe023a21f2f949771375444b6efcd34b9e625d5f4f5504971380a77

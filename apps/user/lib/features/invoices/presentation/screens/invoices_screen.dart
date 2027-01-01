@@ -6,8 +6,11 @@ import '../../../../core/widgets/async_value_when_keeping_data.dart';
 import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../core/widgets/refresh_or_explain.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../table_visit/data/table_visit.dart';
+import '../../../table_visit/presentation/providers/table_receipts_provider.dart';
 import '../providers/invoice_orders_provider.dart';
 import '../widgets/invoice_tile.dart';
+import '../widgets/table_receipt_tile.dart';
 import 'invoice_screen.dart';
 
 class InvoicesScreen extends ConsumerWidget {
@@ -25,7 +28,8 @@ class InvoicesScreen extends ConsumerWidget {
             loading: () => const ShimmerListView(),
             error: (error, _) => ErrorRetryView(error: error, onRetry: () => ref.invalidate(invoiceSourceProvider)),
             data: (orders) {
-              if (orders.isEmpty) {
+              final visits = ref.watch(tableReceiptsProvider).valueOrNull ?? const <TableVisit>[];
+              if (orders.isEmpty && visits.isEmpty) {
                 return Center(
                   child: AmansiEmptyState(
                     icon: AmansiIcons.orders,
@@ -38,10 +42,16 @@ class InvoicesScreen extends ConsumerWidget {
                 onRefresh: () => refreshOrExplain(context, () async {
                   ref.invalidate(invoiceSourceProvider);
                   ref.invalidate(invoiceOrdersProvider);
+                  ref.invalidate(tableReceiptsProvider);
                   await ref.read(invoiceOrdersProvider.future);
                 }),
                 padding: const EdgeInsets.all(AmansiSpacing.m),
                 children: [
+                  for (final visit in visits)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AmansiSpacing.s + AmansiSpacing.xs),
+                      child: TableReceiptTile(visit: visit),
+                    ),
                   for (final order in orders)
                     Padding(
                       padding: const EdgeInsets.only(bottom: AmansiSpacing.s + AmansiSpacing.xs),

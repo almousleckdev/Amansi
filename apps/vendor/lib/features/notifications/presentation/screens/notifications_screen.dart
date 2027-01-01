@@ -30,7 +30,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> with 
       unawaited(run(() => openOrderById(context, ref, orderId)));
       return;
     }
-    final destination = notificationDestination(notification.type, ref.read(vendorAccountProvider).valueOrNull);
+    final destination = notificationDestination(
+      notification.type,
+      ref.read(vendorAccountProvider).valueOrNull,
+      visitId: notification.params['visitId'],
+    );
     Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => destination ?? NotificationDetailScreen(notification: notification)),
     );

@@ -23,6 +23,7 @@ class NotificationContent {
       return date == null ? '' : amansiMomentLabel(context, date, now);
     }
 
+    final tableNumber = params['tableNumber'] ?? '';
     final guests = BookingStrings.of(context).guests(int.tryParse(params['partySize'] ?? '') ?? 0);
     final (icon, color, title, body) = switch (notification.type) {
       NotificationType.newOrder => (
@@ -77,6 +78,24 @@ class NotificationContent {
         AmansiIcons.cancelled,
         AmansiColors.danger,
         l10n.notificationOrderUnansweredTitle,
+        l10n.notificationOrderUnansweredMessage(params['orderReference'] ?? ''),
+      ),
+      NotificationType.newTableOrder => (
+        AmansiIcons.table,
+        AmansiColors.primary,
+        l10n.notificationNewTableOrderTitle(tableNumber),
+        l10n.notificationNewOrderMessage(params['orderReference'] ?? ''),
+      ),
+      NotificationType.tableOrderCancelled => (
+        AmansiIcons.cancelled,
+        AmansiColors.danger,
+        l10n.notificationTableOrderCancelledTitle(tableNumber),
+        l10n.notificationOrderCancelledByCustomerMessage(params['orderReference'] ?? ''),
+      ),
+      NotificationType.tableOrderUnanswered => (
+        AmansiIcons.cancelled,
+        AmansiColors.danger,
+        l10n.notificationTableOrderUnansweredTitle(tableNumber),
         l10n.notificationOrderUnansweredMessage(params['orderReference'] ?? ''),
       ),
       NotificationType.bookingRequested => (

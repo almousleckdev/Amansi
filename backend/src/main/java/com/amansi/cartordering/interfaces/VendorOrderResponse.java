@@ -44,7 +44,7 @@ public record VendorOrderResponse(
         return new VendorOrderResponse(
             order.id(), order.reference(), order.status().name(), order.statusReason(),
             new VendorOrderLocationResponse(order.locationId(), order.locationName()),
-            detail.customer() == null ? null : new VendorOrderCustomerResponse(detail.customer().name(), detail.customer().avatarUrl()),
+            VendorOrderCustomerResponse.from(detail.customer()),
             new VendorOrderDeliveryResponse(
                 delivery.label(), delivery.recipientName(), delivery.recipientPhone(), delivery.landmark(), delivery.street(),
                 delivery.neighborhood(), delivery.city(), delivery.buildingDetails(), delivery.note()),

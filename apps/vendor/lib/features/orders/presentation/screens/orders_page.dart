@@ -13,8 +13,10 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../notifications/presentation/open_notifications.dart';
 import '../../../notifications/presentation/providers/unread_count_provider.dart';
 import '../../../account/presentation/vendor_account_provider.dart';
+import '../../../restaurant/presentation/providers/current_location_provider.dart';
 import '../../../restaurant/presentation/short_restaurant_name.dart';
 import '../../../restaurant/presentation/widgets/online_button.dart';
+import '../../../table_service/presentation/widgets/dining_room_view.dart';
 import '../providers/order_board.dart';
 import '../providers/order_board_provider.dart';
 import '../widgets/order_board_list.dart';
@@ -30,7 +32,9 @@ class OrdersPage extends ConsumerStatefulWidget {
 }
 
 class _OrdersPageState extends ConsumerState<OrdersPage> with PeriodicRefresh {
-  OrdersTab _tab = OrdersTab.waiting;
+  static final _roomIndex = OrdersTab.values.length;
+
+  int _selected = OrdersTab.waiting.index;
 
   @override
   Duration get refreshInterval => const Duration(seconds: 5);
@@ -49,24 +53,34 @@ class _OrdersPageState extends ConsumerState<OrdersPage> with PeriodicRefresh {
 
   Widget _board(OrderBoard board) {
     final l10n = AppLocalizations.of(context);
+    final locationId = ref.watch(currentLocationProvider)?.id;
+    final inRoom = _selected == _roomIndex && locationId != null;
+    final tab = OrdersTab.values.elementAtOrNull(_selected) ?? OrdersTab.waiting;
     final notificationsBlocked = ref.watch(pushPermissionProvider).valueOrNull == PushPermissionStatus.denied;
     return Column(
       children: [
         if (!board.upToDate) OrdersWarning(message: l10n.ordersOutdatedMessage),
         if (notificationsBlocked) OrdersWarning(message: l10n.notificationsBlockedMessage),
         PageTabs(
-          labels: [l10n.newOrdersTab, l10n.kitchenTab(board.kitchen.length), l10n.readyTab(board.ready.length)],
+          labels: [
+            l10n.newOrdersTab,
+            l10n.kitchenTab(board.kitchen.length),
+            l10n.readyTab(board.ready.length),
+            if (locationId != null) l10n.roomTitle,
+          ],
           badgeCounts: {OrdersTab.waiting.index: board.waiting.length},
-          selectedIndex: _tab.index,
-          onChanged: (index) => setState(() => _tab = OrdersTab.values[index]),
+          selectedIndex: inRoom ? _roomIndex : tab.index,
+          onChanged: (index) => setState(() => _selected = index),
         ),
         Expanded(
-          child: OrderBoardList(
-            board: board,
-            tab: _tab,
-            onRefresh: _refresh,
-            onOpenKitchen: () => setState(() => _tab = OrdersTab.kitchen),
-          ),
+          child: inRoom
+              ? DiningRoomView(locationId: locationId)
+              : OrderBoardList(
+                  board: board,
+                  tab: tab,
+                  onRefresh: _refresh,
+                  onOpenKitchen: () => setState(() => _selected = OrdersTab.kitchen.index),
+                ),
         ),
       ],
     );

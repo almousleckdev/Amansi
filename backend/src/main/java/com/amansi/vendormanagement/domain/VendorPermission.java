@@ -14,6 +14,7 @@ public enum VendorPermission {
     ORDER_UPDATE,
     BOOKING_READ,
     BOOKING_UPDATE,
+    CASH_COLLECT,
     FINANCE_READ,
     REVIEW_READ,
     REVIEW_RESPOND,

@@ -1,7 +1,7 @@
 import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:user_app/features/booking/application/draft_dish.dart';
+import 'package:user_app/features/restaurant/application/draft_dish.dart';
 import 'package:user_app/features/booking/application/booking_draft.dart';
 import 'package:user_app/features/restaurant/application/item_selection.dart';
 import 'package:user_app/features/restaurant/data/menu_product_dto.dart';
