@@ -44,7 +44,7 @@ void main() {
   testWidgets('large letters fit a small phone', (tester) async {
     tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1;
-    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     const amount = MoneyDto(amountMinorUnits: 1250000, currency: 'XOF');

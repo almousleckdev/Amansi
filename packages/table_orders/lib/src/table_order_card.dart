@@ -37,14 +37,13 @@ class TableOrderCard extends StatelessWidget {
           const SizedBox(height: AmansiSpacing.s),
           TableDishes(dishes: order.dishes),
           const AmansiDivider(spacing: AmansiSpacing.m),
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AmansiSpacing.s,
+            runSpacing: AmansiSpacing.xs,
             children: [
-              Expanded(
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: order.status.isClosedWithoutMeal ? null : TablePaymentPill(order: order),
-                ),
-              ),
+              if (order.status.isClosedWithoutMeal) const SizedBox.shrink() else TablePaymentPill(order: order),
               Text(order.total.format(strings.languageCode), style: _title),
             ],
           ),
