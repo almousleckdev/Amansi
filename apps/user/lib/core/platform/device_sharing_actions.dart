@@ -1,6 +1,5 @@
 import 'package:amansi_external_links/amansi_external_links.dart';
 import 'package:flutter/foundation.dart';
-import 'package:gal/gal.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'sharing_actions.dart';
@@ -25,12 +24,6 @@ class DeviceSharingActions extends DeviceExternalActions implements SharingActio
   }
 
   @override
-  Future<bool> saveImage({required Uint8List bytes, required String fileName}) async {
-    try {
-      await Gal.putImageBytes(bytes, name: fileName);
-      return true;
-    } on Object {
-      return false;
-    }
-  }
+  Future<bool> saveImage({required Uint8List bytes, required String fileName}) =>
+      savePhoto(bytes: bytes, name: fileName);
 }

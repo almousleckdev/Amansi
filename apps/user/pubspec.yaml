@@ -38,6 +38,8 @@ dependencies:
   cupertino_icons: ^1.0.8
   amansi_bookings:
     path: ../../packages/bookings
+  amansi_table_orders:
+    path: ../../packages/table_orders
   amansi_design_system:
     path: ../../packages/design_system
   amansi_reviews:
@@ -87,7 +89,6 @@ dependencies:
   firebase_messaging: ^16.7.0
   mobile_scanner: ^7.4.2
   audioplayers: ^6.8.1
-  gal: ^2.3.3
   flutter_svg: ^2.3.0
 dev_dependencies:
   fake_async: ^1.3.3

@@ -1,24 +1,25 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter/material.dart';
-import '../../../../l10n/generated/app_localizations.dart';
-import '../../../orders/data/order_dto.dart';
 
-Future<void> showPaymentSuccessSheet(BuildContext context, {required OrderDto order, required String methodName}) {
+import '../../../../l10n/generated/app_localizations.dart';
+
+Future<void> showPaymentSuccessSheet(BuildContext context, {required MoneyDto total, required String methodName}) {
   return showAmansiModalSheet<void>(
     context: context,
     backgroundColor: AmansiColors.surfaceMuted,
     topRadius: PaymentSuccessSheet.topRadius,
-    builder: (_) => PaymentSuccessSheet(order: order, methodName: methodName),
+    builder: (_) => PaymentSuccessSheet(total: total, methodName: methodName),
   );
 }
 
 class PaymentSuccessSheet extends StatelessWidget {
-  const PaymentSuccessSheet({super.key, required this.order, required this.methodName});
+  const PaymentSuccessSheet({super.key, required this.total, required this.methodName});
 
   static const topRadius = 28.0;
   static const _heightFactor = 0.6;
 
-  final OrderDto order;
+  final MoneyDto total;
   final String methodName;
 
   @override
@@ -36,7 +37,7 @@ class PaymentSuccessSheet extends StatelessWidget {
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  '${l10n.paymentSuccessTitle} ${order.total.format(localeName)}',
+                  '${l10n.paymentSuccessTitle} ${total.format(localeName)}',
                   maxLines: 1,
                   style: const TextStyle(color: AmansiColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w600),
                 ),

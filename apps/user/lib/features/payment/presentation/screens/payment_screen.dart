@@ -1,27 +1,36 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_network/amansi_network.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../core/network/api_error_localizer.dart';
 import '../../../../core/providers/network_providers.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../../orders/data/order_dto.dart';
-import '../../../orders/presentation/providers/active_order_id_provider.dart';
-import '../../../orders/presentation/screens/order_preparing_screen.dart';
-import '../../../orders/presentation/widgets/order_details_dialog.dart';
 import '../../data/card_payment_outcome.dart';
-import '../../data/payment_status.dart';
 import '../../data/payment_method.dart';
+import '../../data/payment_status.dart';
 import '../providers/payment_providers.dart';
-import '../widgets/payment_countdown.dart';
 import '../widgets/payment_amount.dart';
+import '../widgets/payment_countdown.dart';
 import '../widgets/payment_methods_card.dart';
 import '../widgets/payment_success_sheet.dart';
 
 class PaymentScreen extends ConsumerStatefulWidget {
-  const PaymentScreen({super.key, required this.order});
+  const PaymentScreen({
+    super.key,
+    required this.orderId,
+    required this.total,
+    required this.onPaid,
+    this.deadline,
+    this.onShowDetails,
+  });
 
-  final OrderDto order;
+  final String orderId;
+  final MoneyDto total;
+  final DateTime? deadline;
+  final void Function(BuildContext context, WidgetRef ref) onPaid;
+  final void Function(BuildContext context)? onShowDetails;
 
   @override
   ConsumerState<PaymentScreen> createState() => _PaymentScreenState();
@@ -42,7 +51,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
       _errorText = null;
     });
     try {
-      final started = await ref.read(paymentRepositoryProvider).start(widget.order.id);
+      final started = await ref.read(paymentRepositoryProvider).start(widget.orderId);
       final publishableKey = started.publishableKey;
       if (publishableKey == null) {
         _fail(l10n.paymentUnavailable);
@@ -70,7 +79,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
 
   Future<void> _awaitConfirmation(AppLocalizations l10n) async {
     for (var attempt = 0; attempt < _confirmationAttempts; attempt++) {
-      final status = await ref.read(paymentRepositoryProvider).confirm(widget.order.id);
+      final status = await ref.read(paymentRepositoryProvider).confirm(widget.orderId);
       if (!mounted) return;
       if (status.status == PaymentStatus.captured) {
         _stop();
@@ -87,12 +96,9 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
   }
 
   Future<void> _showSuccess(AppLocalizations l10n) async {
-    await showPaymentSuccessSheet(context, order: widget.order, methodName: methodName(l10n, _method));
+    await showPaymentSuccessSheet(context, total: widget.total, methodName: methodName(l10n, _method));
     if (!mounted) return;
-    ref.invalidate(activeOrderIdProvider);
-    await Navigator.of(
-      context,
-    ).pushReplacement(MaterialPageRoute<void>(builder: (_) => OrderPreparingScreen(order: widget.order)));
+    widget.onPaid(context, ref);
   }
 
   void _select(PaymentMethod method) {
@@ -130,18 +136,20 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final localeName = Localizations.localeOf(context).languageCode;
-    final deadline = widget.order.paymentDeadline;
+    final deadline = widget.deadline;
+    final showDetails = widget.onShowDetails;
     return Scaffold(
       backgroundColor: AmansiColors.surface,
       appBar: AmansiAppBar(
         title: l10n.paymentTitle,
         backgroundColor: AmansiColors.surfaceMuted,
         actions: [
-          AmansiTextButton(
-            label: l10n.paymentOrderDetails,
-            color: AmansiColors.textPrimary,
-            onPressed: () => showOrderDetailsDialog(context, widget.order),
-          ),
+          if (showDetails != null)
+            AmansiTextButton(
+              label: l10n.paymentOrderDetails,
+              color: AmansiColors.textPrimary,
+              onPressed: () => showDetails(context),
+            ),
         ],
       ),
       body: Column(
@@ -156,7 +164,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                     child: PaymentCountdown(deadline: deadline, onExpired: _expired),
                   ),
                 const SizedBox(height: AmansiSpacing.xs),
-                PaymentAmount(money: widget.order.total, localeName: localeName),
+                PaymentAmount(money: widget.total, localeName: localeName),
                 const SizedBox(height: AmansiSpacing.l),
                 Text(l10n.paymentMethodsTitle, style: const TextStyle(color: AmansiColors.textMuted, fontSize: 14)),
                 const SizedBox(height: AmansiSpacing.s),

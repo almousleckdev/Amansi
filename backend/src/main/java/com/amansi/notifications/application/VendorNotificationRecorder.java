@@ -40,7 +40,8 @@ class VendorNotificationRecorder {
 
     @ApplicationModuleListener
     void on(OrderPaid event) {
-        rings.announce(event);
+        rings.announce(
+            event.businessId(), event.orderId(), NotificationType.NEW_ORDER, Map.of("orderReference", event.reference()));
     }
 
     @ApplicationModuleListener

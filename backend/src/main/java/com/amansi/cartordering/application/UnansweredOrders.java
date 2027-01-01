@@ -27,8 +27,8 @@ public class UnansweredOrders {
 
     public Map<UUID, Instant> answerDeadlinesOf(Set<UUID> orderIds) {
         var now = clock.instant();
-        return system.paymentTimesOfUnanswered(orderIds).entrySet().stream()
-            .map(paid -> Map.entry(paid.getKey(), paid.getValue().plus(window.duration())))
+        return system.waitingSince(orderIds).entrySet().stream()
+            .map(waiting -> Map.entry(waiting.getKey(), waiting.getValue().plus(window.duration())))
             .filter(deadline -> deadline.getValue().isAfter(now))
             .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }

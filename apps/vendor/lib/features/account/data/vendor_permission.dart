@@ -10,6 +10,7 @@ enum VendorPermission {
   staffManage('STAFF_MANAGE'),
   staffRoleAssign('STAFF_ROLE_ASSIGN'),
   financeRead('FINANCE_READ'),
+  cashCollect('CASH_COLLECT'),
   bookingRead('BOOKING_READ'),
   bookingUpdate('BOOKING_UPDATE'),
   reviewRead('REVIEW_READ'),

@@ -1,5 +1,6 @@
 package com.amansi.notifications.infrastructure;
 
+import com.amansi.notifications.domain.NotificationType;
 import com.amansi.notifications.domain.OrderRing;
 import com.amansi.notifications.domain.OrderRingRepository;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -22,10 +23,10 @@ class JdbcOrderRingRepository implements OrderRingRepository {
     @Override
     public void start(OrderRing ring, Instant nextRingAt) {
         jdbc.update("""
-            insert into notifications.order_ring (order_id, business_id, notification_id, next_ring_at)
-            values (?, ?, ?, ?)
+            insert into notifications.order_ring (order_id, business_id, notification_id, type, next_ring_at)
+            values (?, ?, ?, ?, ?)
             on conflict (order_id) do nothing
-            """, ring.orderId(), ring.businessId(), ring.notificationId(), Timestamp.from(nextRingAt));
+            """, ring.orderId(), ring.businessId(), ring.notificationId(), ring.type().name(), Timestamp.from(nextRingAt));
     }
 
     @Override
@@ -40,11 +41,11 @@ class JdbcOrderRingRepository implements OrderRingRepository {
             )
             update notifications.order_ring ring set next_ring_at = ?
             from due where ring.order_id = due.order_id
-            returning ring.order_id, ring.business_id, ring.notification_id
+            returning ring.order_id, ring.business_id, ring.notification_id, ring.type
             """,
             (rs, rowNum) -> new OrderRing(
                 rs.getObject("order_id", UUID.class), rs.getObject("business_id", UUID.class),
-                rs.getObject("notification_id", UUID.class)),
+                rs.getObject("notification_id", UUID.class), NotificationType.valueOf(rs.getString("type"))),
             Timestamp.from(now), limit, Timestamp.from(nextRingAt));
     }
 

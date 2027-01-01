@@ -66,6 +66,15 @@ class EnglishBookingStrings extends BookingStrings {
   String get guestsLabel => 'Guests';
 
   @override
+  String get doneLabel => 'OK';
+
+  @override
+  String get chooseHour => 'Choose a time';
+
+  @override
+  String get fullDay => 'Full that day';
+
+  @override
   String get payOnSite => 'To pay at the restaurant';
 
   @override

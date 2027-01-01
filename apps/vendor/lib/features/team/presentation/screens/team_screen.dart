@@ -7,6 +7,7 @@ import '../../../../core/network/api_error_retry.dart';
 import '../../../../core/widgets/action_button.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../account/presentation/vendor_account_provider.dart';
+import '../../../table_service/presentation/widgets/staff_cash_card.dart';
 import '../../data/team_authority.dart';
 import '../../data/team_member.dart';
 import '../../data/team_repository.dart';
@@ -71,6 +72,11 @@ class _TeamScreenState extends ConsumerState<TeamScreen> with ApiActionRunner {
     return AmansiRefreshableList(
       onRefresh: ref.read(teamProvider.notifier).refreshQuietly,
       children: [
+        if (authority.canAssignRoles)
+          const Padding(
+            padding: EdgeInsets.fromLTRB(AmansiSpacing.m, AmansiSpacing.m, AmansiSpacing.m, AmansiSpacing.s),
+            child: StaffCashCard(),
+          ),
         if (members.isEmpty)
           AmansiEmptyState(icon: AmansiIcons.guests, title: l10n.teamEmptyTitle, message: l10n.teamEmptyMessage),
         for (final member in members)

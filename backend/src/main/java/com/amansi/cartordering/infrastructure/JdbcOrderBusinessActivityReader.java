@@ -19,7 +19,11 @@ class JdbcOrderBusinessActivityReader implements OrderBusinessActivityReader {
     @Override
     public boolean hasOpenWork(UUID businessId) {
         return Boolean.TRUE.equals(jdbc.queryForObject(
-            "select exists (select 1 from cartordering.orders where business_id = ? and status not in ('DELIVERED', 'REJECTED', 'CANCELLED'))",
-            Boolean.class, businessId));
+            """
+            select exists (select 1 from cartordering.orders
+                           where business_id = ? and status not in ('DELIVERED', 'SERVED', 'REJECTED', 'CANCELLED'))
+                or exists (select 1 from cartordering.table_visit where business_id = ? and closed_at is null)
+            """,
+            Boolean.class, businessId, businessId));
     }
 }

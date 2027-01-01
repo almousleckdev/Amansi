@@ -1,5 +1,5 @@
 name: amansi_external_links
-description: Phone, WhatsApp, e-mail and website links for the Amansi Flutter apps.
+description: Phone, WhatsApp, e-mail and website links, and saving pictures, for the Amansi Flutter apps.
 publish_to: 'none'
 version: 0.1.0
 
@@ -10,6 +10,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  gal: ^2.3.3
   geolocator: ^14.0.2
   url_launcher: ^6.3.3
 

@@ -2,8 +2,10 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../data/cash_report.dart';
 import '../../data/earnings_report.dart';
 import '../providers/report_providers.dart';
+import '../widgets/cash_report_card.dart';
 import '../widgets/daily_sales_card.dart';
 import '../widgets/headline_amount.dart';
 import '../../../../core/widgets/muted_note.dart';
@@ -14,7 +16,7 @@ import '../widgets/sales_change.dart';
 class EarningsScreen extends StatelessWidget {
   const EarningsScreen({super.key});
 
-  List<Widget> _sections(AppLocalizations l10n, EarningsReport report) {
+  List<Widget> _sections(AppLocalizations l10n, EarningsReport report, CashReport cash) {
     final current = report.current;
     final lifetime = report.lifetime;
     final locale = l10n.localeName;
@@ -32,6 +34,7 @@ class EarningsScreen extends StatelessWidget {
           ],
         ),
       ),
+      if (!cash.isEmpty) CashReportCard(report: cash),
       if (current.orders > 0) DailySalesCard(days: report.daily),
       if (report.locations.length > 1)
         RankedSalesCard(title: l10n.byLocationTitle, entries: report.locations, countLabel: l10n.ordersCount),
@@ -57,7 +60,7 @@ class EarningsScreen extends StatelessWidget {
     return ReportView(
       title: l10n.earningsTitle,
       reports: earningsReportProviders,
-      sections: (report) => _sections(l10n, report),
+      sections: (reports) => _sections(l10n, reports.earnings, reports.cash),
     );
   }
 }

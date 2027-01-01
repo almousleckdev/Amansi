@@ -1,5 +1,6 @@
 import 'package:amansi_network/amansi_network.dart';
 
+import 'cash_report.dart';
 import 'earnings_report.dart';
 import 'money_repository.dart';
 import 'order_payment.dart';
@@ -27,6 +28,10 @@ class ApiMoneyRepository implements MoneyRepository {
   @override
   Future<EarningsReport> earnings(ReportPeriod period) async =>
       EarningsReport.fromJson(await _read('$_root/finance/earnings', period.toQuery()));
+
+  @override
+  Future<CashReport> cash(ReportPeriod period) async =>
+      CashReport.fromJson(await _read('$_root/finance/cash', period.toQuery()));
 
   @override
   Future<ApiPage<OrderPayment>> orderPayments(

@@ -7,6 +7,7 @@ import com.amansi.booking.application.BookingUnanswered;
 import com.amansi.booking.domain.BookingReminder;
 import com.amansi.cartordering.application.OrderPartiesQuery;
 import com.amansi.cartordering.application.OrderStatusChanged;
+import com.amansi.cartordering.application.TableVisitQuery;
 import com.amansi.cartordering.application.OrderUnanswered;
 import com.amansi.customeridentity.application.CustomerBlocked;
 import com.amansi.customeridentity.application.CustomerUnblocked;
@@ -37,9 +38,11 @@ class CustomerNotificationRecorder {
 
     private final NotificationPublisher notifications;
     private final OrderPartiesQuery orders;
+    private final TableVisitQuery tables;
     private final Clock clock;
 
-    CustomerNotificationRecorder(NotificationPublisher notifications, OrderPartiesQuery orders, Clock clock) {
+    CustomerNotificationRecorder(NotificationPublisher notifications, OrderPartiesQuery orders, TableVisitQuery tables, Clock clock) {
+        this.tables = tables;
         this.notifications = notifications;
         this.orders = orders;
         this.clock = clock;
@@ -110,8 +113,9 @@ class CustomerNotificationRecorder {
 
     @ApplicationModuleListener
     void on(PaymentRefunded event) {
+        var visitId = tables.visitOf(event.orderId());
         record(event.customerId(), NotificationType.ORDER_REFUNDED, Map.of(
-            "orderId", event.orderId().toString(),
+            visitId.isPresent() ? "visitId" : "orderId", visitId.orElse(event.orderId()).toString(),
             "amountMinorUnits", Long.toString(event.amount().amountMinorUnits()),
             "currency", event.amount().currency().name()));
     }

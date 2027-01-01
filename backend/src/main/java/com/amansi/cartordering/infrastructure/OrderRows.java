@@ -6,8 +6,6 @@ import com.amansi.cartordering.domain.Order;
 import com.amansi.cartordering.domain.OrderDiscount;
 import com.amansi.cartordering.domain.OrderDiscountSource;
 import com.amansi.cartordering.domain.OrderDiscountTarget;
-import com.amansi.cartordering.domain.OrderLine;
-import com.amansi.cartordering.domain.OrderLineOption;
 import com.amansi.cartordering.domain.OrderQuote;
 import com.amansi.cartordering.domain.OrderStatus;
 import com.amansi.sharedkernel.CurrencyCode;
@@ -25,8 +23,8 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 final class OrderRows {
 
@@ -53,7 +51,7 @@ final class OrderRows {
         return reason == null ? null : reason.name();
     }
 
-    private static @Nullable Instant instantOf(@Nullable Timestamp timestamp) {
+    static @Nullable Instant instantOf(@Nullable Timestamp timestamp) {
         return timestamp == null ? null : timestamp.toInstant();
     }
 
@@ -94,50 +92,8 @@ final class OrderRows {
             return List.of();
         }
         var ids = rows.stream().map(OrderRow::id).toList();
-        var currencies = new HashMap<UUID, CurrencyCode>();
-        rows.forEach(row -> currencies.put(row.id(), row.currency()));
-        var optionsByLine = new HashMap<UUID, List<OrderLineOption>>();
-        var lineCurrency = new HashMap<UUID, CurrencyCode>();
-        var linesByOrder = new HashMap<UUID, List<OrderLine>>();
-        named.query("""
-            select id, order_id from cartordering.order_line where order_id in (:ids)
-            """,
-            new MapSqlParameterSource("ids", ids),
-            (RowCallbackHandler) rs -> lineCurrency.put(
-                (UUID) rs.getObject("id"), currencies.get((UUID) rs.getObject("order_id"))));
-        named.query("""
-            select o.order_line_id, o.option_id, o.option_name, o.price_delta_minor_units
-            from cartordering.order_line_option o
-            join cartordering.order_line l on l.id = o.order_line_id
-            where l.order_id in (:ids)
-            order by o.option_name, o.id
-            """,
-            new MapSqlParameterSource("ids", ids),
-            (RowCallbackHandler) rs -> {
-                var lineId = (UUID) rs.getObject("order_line_id");
-                optionsByLine.computeIfAbsent(lineId, key -> new ArrayList<>()).add(new OrderLineOption(
-                    (UUID) rs.getObject("option_id"), rs.getString("option_name"),
-                    Money.of(rs.getLong("price_delta_minor_units"), lineCurrency.get(lineId))));
-            });
-        named.query("""
-            select id, order_id, product_id, product_name, unit_price_minor_units, quantity, line_total_minor_units,
-                   image_url, discount_minor_units, promotion_id
-            from cartordering.order_line
-            where order_id in (:ids)
-            order by position, id
-            """,
-            new MapSqlParameterSource("ids", ids),
-            (RowCallbackHandler) rs -> {
-                var lineId = (UUID) rs.getObject("id");
-                var orderId = (UUID) rs.getObject("order_id");
-                var currency = currencies.get(orderId);
-                linesByOrder.computeIfAbsent(orderId, key -> new ArrayList<>()).add(new OrderLine(
-                    lineId, (UUID) rs.getObject("product_id"), rs.getString("product_name"),
-                    Money.of(rs.getLong("unit_price_minor_units"), currency), rs.getInt("quantity"),
-                    Money.of(rs.getLong("line_total_minor_units"), currency),
-                    optionsByLine.getOrDefault(lineId, List.of()), rs.getString("image_url"),
-                    Money.of(rs.getLong("discount_minor_units"), currency), (UUID) rs.getObject("promotion_id")));
-            });
+        var currencies = rows.stream().collect(Collectors.toMap(OrderRow::id, OrderRow::currency));
+        var lines = OrderLineRows.linesOf(named, currencies);
         var discountsByOrder = new HashMap<UUID, List<OrderDiscount>>();
         named.query("""
             select order_id, source_type, source_id, source_label, target, amount_minor_units,
@@ -157,7 +113,6 @@ final class OrderRows {
                     Money.of(rs.getLong("platform_funded_minor_units"), currency),
                     Money.of(rs.getLong("vendor_funded_minor_units"), currency)));
             });
-        Map<UUID, List<OrderLine>> lines = linesByOrder;
         return rows.stream()
             .map(row -> Order.reconstitute(
                 row.id(), row.customerId(), row.businessId(), row.locationId(), row.businessDisplayName(),

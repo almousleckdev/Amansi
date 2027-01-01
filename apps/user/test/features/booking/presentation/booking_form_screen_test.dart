@@ -77,7 +77,9 @@ Finder _sendButton(WidgetTester tester, {bool editing = false}) {
 bool _enabled(WidgetTester tester, Finder button) => tester.widget<AmansiButton>(button).onPressed != null;
 
 Future<void> _chooseSlot(WidgetTester tester, {String time = '19:00'}) async {
-  await tester.tap(find.text(time));
+  await tester.tap(find.byType(BookingHourRow));
+  await tester.pumpAndSettle();
+  await tester.tap(find.widgetWithText(ListTile, time));
   await tester.pumpAndSettle();
 }
 
@@ -89,14 +91,14 @@ Future<void> _changeMoment(WidgetTester tester) async {
 Future<void> _addWater(WidgetTester tester) async {
   await tester.tap(find.text(_l10n(tester).bookingAddDishAction));
   await tester.pumpAndSettle();
-  await tester.tap(find.byKey(const ValueKey('booking-dish-p-2')));
+  await tester.tap(find.byKey(const ValueKey('dish-p-2')));
   await tester.pumpAndSettle();
   await tester.tap(find.widgetWithText(AmansiButton, 'Ajouter à la réservation'));
   await tester.pumpAndSettle();
 }
 
-bool _selected(WidgetTester tester, String time) =>
-    tester.widget<BookingTimeSlotChip>(find.widgetWithText(BookingTimeSlotChip, time)).selected;
+bool _selected(String time) =>
+    find.descendant(of: find.byType(BookingHourRow), matching: find.text(time)).evaluate().isNotEmpty;
 
 void main() {
   testWidgets('does not show the country code on the contact phone', (tester) async {
@@ -144,7 +146,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repository.requestedPartySizes.last, 3);
-    expect(_selected(tester, '19:00'), isTrue);
+    expect(_selected('19:00'), isTrue);
     expect(_enabled(tester, _sendButton(tester)), isTrue);
     expect(find.text(_l10n(tester).bookingMissingTime), findsNothing);
   });
@@ -157,19 +159,18 @@ void main() {
     await _pump(tester, repository);
     await _chooseSlot(tester);
     await _changeMoment(tester);
-    expect(_selected(tester, '19:00'), isTrue);
+    expect(_selected('19:00'), isTrue);
 
     await tester.tap(find.byKey(AmansiQuantityStepper.incrementKey));
     await tester.pumpAndSettle();
 
     final l10n = _l10n(tester);
     expect(find.text(l10n.bookingTimeUnavailableForGuests(3)), findsOneWidget);
-    expect(_selected(tester, '19:00'), isFalse);
+    expect(_selected('19:00'), isFalse);
     expect(_enabled(tester, _sendButton(tester)), isFalse);
     expect(find.text(l10n.bookingMissingTime), findsOneWidget);
 
-    await tester.tap(find.text('12:00'));
-    await tester.pumpAndSettle();
+    await _chooseSlot(tester, time: '12:00');
     expect(find.text(l10n.bookingTimeUnavailableForGuests(3)), findsNothing);
     expect(_enabled(tester, _sendButton(tester)), isTrue);
   });
@@ -203,7 +204,7 @@ void main() {
     await tester.tap(find.byKey(AmansiQuantityStepper.decrementKey));
     await tester.pumpAndSettle();
 
-    expect(_selected(tester, '19:00'), isTrue);
+    expect(_selected('19:00'), isTrue);
     expect(_enabled(tester, _sendButton(tester)), isTrue);
   });
 
@@ -345,8 +346,7 @@ void main() {
       await _changeMoment(tester);
       await tester.tap(find.byKey(AmansiQuantityStepper.incrementKey));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('12:00'));
-      await tester.pumpAndSettle();
+      await _chooseSlot(tester, time: '12:00');
       await tester.enterText(find.byType(TextField).first, 'Une chaise bébé');
       await tester.pumpAndSettle();
       await _addWater(tester);

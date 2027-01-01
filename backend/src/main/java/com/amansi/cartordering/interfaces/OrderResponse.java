@@ -62,14 +62,7 @@ public record OrderResponse(
                 delivery.pin().latitude(), delivery.pin().longitude(), delivery.landmark(), delivery.label(),
                 delivery.note(), quote.distanceMeters(), delivery.recipientName(), delivery.recipientPhone(),
                 delivery.street(), delivery.neighborhood(), delivery.city(), delivery.buildingDetails()),
-            order.lines().stream()
-                .map(line -> new OrderLineResponse(
-                    line.id(), line.productId(), line.productName(), line.imageUrl(),
-                    line.options().stream()
-                        .map(option -> new OrderOptionResponse(option.optionId(), option.optionName(), CartPriceResponse.from(option.priceDelta())))
-                        .toList(),
-                    line.quantity(), CartPriceResponse.from(line.unitPrice()), CartPriceResponse.from(line.lineTotal())))
-                .toList(),
+            OrderLineResponse.listOf(order.lines()),
             CartPriceResponse.from(quote.subtotal()), CartPriceResponse.from(quote.deliveryFee()), CartPriceResponse.from(quote.commission()),
             CartPriceResponse.from(quote.discount()), order.discounts().stream().map(OrderDiscountResponse::from).toList(),
             CartPriceResponse.from(quote.total()), order.placedAt(), order.paidAt(),

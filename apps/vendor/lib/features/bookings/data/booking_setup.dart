@@ -11,6 +11,14 @@ class BookingSetup {
 
   List<DiningTable> get inUse => _byNumber(_inUse);
 
+  Map<String?, List<DiningTable>> get inUseByArea {
+    final areas = <String?, List<DiningTable>>{};
+    for (final table in inUse) {
+      areas.putIfAbsent(table.table.area, () => []).add(table);
+    }
+    return areas;
+  }
+
   List<DiningTable> get unused => _byNumber(tables.where((table) => !table.active));
 
   Set<int> get numbersInUse => {for (final table in _inUse) table.table.number};

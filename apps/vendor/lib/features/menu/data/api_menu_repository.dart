@@ -47,7 +47,7 @@ class ApiMenuRepository implements MenuRepository {
         'categoryId': details.categoryId,
         'name': details.name,
         'description': details.description,
-        'basePrice': _money(details.price),
+        'basePrice': details.price.toJson(),
       },
     );
     return Dish.fromJson(response.data as Map<String, dynamic>);
@@ -61,7 +61,7 @@ class ApiMenuRepository implements MenuRepository {
     if (details.description != before.description) {
       await _client.put('$root/description', data: {'description': details.description});
     }
-    if (details.price != before.price) await _client.put('$root/price', data: {'price': _money(details.price)});
+    if (details.price != before.price) await _client.put('$root/price', data: {'price': details.price.toJson()});
     if (details.categoryId != before.categoryId) {
       await _client.put('$root/category', data: {'categoryId': details.categoryId});
     }
@@ -88,7 +88,7 @@ class ApiMenuRepository implements MenuRepository {
       'displayOrder': choice.displayOrder,
       'options': [
         for (final (index, option) in choice.options.indexed)
-          {'name': option.name, 'priceDelta': _money(option.extraPrice), 'displayOrder': index},
+          {'name': option.name, 'priceDelta': option.extraPrice.toJson(), 'displayOrder': index},
       ],
     };
     final id = choice.id;
@@ -105,9 +105,4 @@ class ApiMenuRepository implements MenuRepository {
   @override
   Future<void> removeFromSection(String sectionId, String dishId) =>
       _client.delete('$_sections/$sectionId/products/$dishId');
-
-  Map<String, dynamic> _money(MoneyDto money) => {
-    'amountMinorUnits': money.amountMinorUnits,
-    'currency': money.currency,
-  };
 }

@@ -1,7 +1,7 @@
 package com.amansi.cartordering.infrastructure;
 
-import com.amansi.cartordering.domain.OrderStatus;
 import com.amansi.cartordering.domain.PlacedOrderIdentity;
+import com.amansi.cartordering.domain.OrderStatus;
 import com.amansi.cartordering.domain.OrderSystemRepository;
 import com.amansi.cartordering.domain.PreparationEstimate;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -50,15 +50,21 @@ class OrderSystemRepositoryImpl implements OrderSystemRepository {
     @Override
     public Optional<OrderStatus> statusOf(UUID orderId) {
         return adminJdbc.query(
-                "select status from cartordering.orders where id = ?",
+                "select status from cartordering.orders where id = ? and kind = 'DELIVERY'",
                 (rs, rowNum) -> OrderStatus.valueOf(rs.getString("status")), orderId)
             .stream().findFirst();
     }
 
     @Override
+    public boolean isWaitingForAnswer(UUID orderId) {
+        return Boolean.TRUE.equals(adminJdbc.queryForObject(
+            "select exists (select 1 from cartordering.orders where id = ? and status = 'PLACED')", Boolean.class, orderId));
+    }
+
+    @Override
     public Optional<PlacedOrderIdentity> identityOf(UUID orderId) {
         return adminJdbc.query(
-                "select business_id, customer_id, business_display_name, reference from cartordering.orders where id = ?",
+                "select business_id, customer_id, business_display_name, reference from cartordering.orders where id = ? and kind = 'DELIVERY'",
                 (rs, rowNum) -> new PlacedOrderIdentity(
                     (UUID) rs.getObject("business_id"), (UUID) rs.getObject("customer_id"),
                     rs.getString("business_display_name"), rs.getString("reference")), orderId)
@@ -92,20 +98,20 @@ class OrderSystemRepositoryImpl implements OrderSystemRepository {
         return adminJdbc.queryForList("""
             update cartordering.orders
             set status = 'CANCELLED', cancelled_at = ?, cancel_reason = 'VENDOR_NO_RESPONSE', updated_at = ?
-            where status = 'PLACED' and paid_at < ?
+            where kind = 'DELIVERY' and status = 'PLACED' and paid_at < ?
             returning id
             """, UUID.class, Timestamp.from(now), Timestamp.from(now), Timestamp.from(paidBefore));
     }
 
     @Override
-    public Map<UUID, Instant> paymentTimesOfUnanswered(Set<UUID> orderIds) {
+    public Map<UUID, Instant> waitingSince(Set<UUID> orderIds) {
         if (orderIds.isEmpty()) {
             return Map.of();
         }
         return namedAdminJdbc.query(
-                "select id, paid_at from cartordering.orders where status = 'PLACED' and paid_at is not null and id in (:ids)",
+                "select id, coalesce(paid_at, placed_at) as waiting_since from cartordering.orders where status = 'PLACED' and id in (:ids)",
                 new MapSqlParameterSource("ids", orderIds),
-                (rs, rowNum) -> Map.entry(rs.getObject("id", UUID.class), rs.getTimestamp("paid_at").toInstant()))
+                (rs, rowNum) -> Map.entry(rs.getObject("id", UUID.class), rs.getTimestamp("waiting_since").toInstant()))
             .stream().collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 

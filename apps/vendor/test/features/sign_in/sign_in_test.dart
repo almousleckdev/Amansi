@@ -48,7 +48,7 @@ void main() {
   testWidgets('a signed-out phone opens on the restaurant login, without terms to tick', (tester) async {
     await app.open(tester);
 
-    expect(find.text('Naddina Restaurant'), findsOneWidget);
+    expect(find.text('Naddina Vendor'), findsOneWidget);
     expect(find.text('Votre cuisine, dans votre poche'), findsOneWidget);
     expect(find.byType(Checkbox), findsNothing);
     expect(app.account.fetches, 0);

@@ -1,4 +1,5 @@
 import 'package:amansi_network/amansi_network.dart';
+import 'cash_report.dart';
 import 'earnings_report.dart';
 import 'order_payment.dart';
 import 'payment_filter.dart';
@@ -11,6 +12,8 @@ abstract interface class MoneyRepository {
   Future<SalesReport> sales(ReportPeriod period);
 
   Future<EarningsReport> earnings(ReportPeriod period);
+
+  Future<CashReport> cash(ReportPeriod period);
 
   Future<ApiPage<OrderPayment>> orderPayments(
     PaymentFilter filter,

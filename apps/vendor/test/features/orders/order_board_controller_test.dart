@@ -4,6 +4,7 @@ import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vendor_app/core/providers/network_providers.dart';
+import 'package:vendor_app/features/orders/data/board_order.dart';
 import 'package:vendor_app/features/orders/data/order_status.dart';
 import 'package:vendor_app/features/orders/data/vendor_order.dart';
 import 'package:vendor_app/features/orders/presentation/providers/order_board.dart';
@@ -11,6 +12,7 @@ import 'package:vendor_app/features/orders/presentation/providers/order_board_co
 import 'package:vendor_app/features/orders/presentation/providers/order_board_provider.dart';
 
 import '../../support/fake_order_repository.dart';
+import '../../support/fake_table_service_repository.dart';
 import '../../support/test_orders.dart';
 
 void main() {
@@ -19,7 +21,12 @@ void main() {
 
   setUp(() {
     orders = FakeOrderRepository();
-    container = ProviderContainer(overrides: [orderRepositoryProvider.overrideWithValue(orders)]);
+    container = ProviderContainer(
+      overrides: [
+        orderRepositoryProvider.overrideWithValue(orders),
+        tableServiceRepositoryProvider.overrideWithValue(FakeTableServiceRepository()),
+      ],
+    );
     addTearDown(container.dispose);
   });
 
@@ -30,7 +37,7 @@ void main() {
 
   OrderBoardController controller() => container.read(orderBoardProvider.notifier);
   OrderBoard board() => container.read(orderBoardProvider).requireValue;
-  List<String> codes(List<VendorOrder> list) => [for (final order in list) order.shortCode];
+  List<String> codes(List<BoardOrder> list) => [for (final order in list.cast<VendorOrder>()) order.shortCode];
 
   test('open orders are sorted by what to do next', () async {
     orders.orders = [

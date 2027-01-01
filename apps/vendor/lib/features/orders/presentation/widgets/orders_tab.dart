@@ -1,5 +1,5 @@
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../data/vendor_order.dart';
+import '../../data/board_order.dart';
 import '../providers/order_board.dart';
 
 enum OrdersTab {
@@ -7,7 +7,7 @@ enum OrdersTab {
   kitchen,
   ready;
 
-  List<VendorOrder> ordersOf(OrderBoard board) => switch (this) {
+  List<BoardOrder> ordersOf(OrderBoard board) => switch (this) {
     waiting => board.waiting,
     kitchen => board.kitchen,
     ready => board.ready,

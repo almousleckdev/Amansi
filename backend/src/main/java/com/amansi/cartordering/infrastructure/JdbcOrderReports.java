@@ -25,14 +25,15 @@ abstract class JdbcOrderReports implements OrderReportRepository {
 
     static final String OPEN = "o.status not in ('CANCELLED', 'REJECTED')";
     static final String CLOSED = "o.status in ('CANCELLED', 'REJECTED')";
-    static final String PAID_IN_PERIOD = "o.paid_at >= :start and o.paid_at < :end";
+    static final String PAID_IN_APP = "o.payment_method = 'APP' and o.paid_at is not null";
+    static final String PAID_IN_PERIOD = PAID_IN_APP + " and o.paid_at >= :start and o.paid_at < :end";
     private static final String UTC_DAY = "(o.paid_at at time zone 'UTC')::date";
     private static final String FIRST_ORDERS = """
         select o.customer_id, min(o.paid_at) as first_at
         from cartordering.orders o
-        where o.paid_at is not null and %s
+        where %s and %s
         group by o.customer_id
-        """.formatted(OPEN);
+        """.formatted(PAID_IN_APP, OPEN);
     private static final List<String> FREQUENCY_LABELS = List.of("1", "2", "3-4", "5+");
 
     final NamedParameterJdbcTemplate jdbc;

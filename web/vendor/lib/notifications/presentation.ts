@@ -57,6 +57,12 @@ export function describeNotification({ type, params }: Pick<VendorNotification, 
       return { title: "No rider found", body: `Order ${params.orderReference} is waiting for a rider. The platform team has been told.`, href: "/orders/active" };
     case "ORDER_UNANSWERED":
       return { title: "Order cancelled without an answer", body: `Order ${params.orderReference} got no answer in time and was cancelled.`, href: "/orders/history" };
+    case "NEW_TABLE_ORDER":
+      return { title: `New order at table ${params.tableNumber}`, body: `Answer order ${params.orderReference} in the Naddina restaurant app.`, href: "/dashboard" };
+    case "TABLE_ORDER_CANCELLED_BY_CUSTOMER":
+      return { title: `Order cancelled at table ${params.tableNumber}`, body: `The customer cancelled order ${params.orderReference}.`, href: "/dashboard" };
+    case "TABLE_ORDER_UNANSWERED":
+      return { title: `Order closed at table ${params.tableNumber}`, body: `Order ${params.orderReference} got no answer in time and was cancelled.`, href: "/dashboard" };
     case "BOOKING_CHANGED_BY_CUSTOMER":
       return { title: "Booking changed", body: `The customer now asks for ${describeTable(params)}`, href: "/bookings" };
     case "BOOKING_CANCELLED_BY_CUSTOMER":

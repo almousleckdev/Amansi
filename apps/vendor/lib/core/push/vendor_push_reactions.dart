@@ -9,6 +9,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/return_to_first_screen.dart';
 import '../../app/vendor_tab.dart';
 import '../../app/vendor_tab_provider.dart';
+import '../../features/table_service/presentation/providers/dining_room_provider.dart';
+import '../../features/table_service/presentation/providers/table_visit_provider.dart';
 import '../../features/account/data/business_status.dart';
 import '../../features/account/presentation/vendor_account_provider.dart';
 import '../../features/money/presentation/providers/subscription_provider.dart';
@@ -33,7 +35,7 @@ class VendorPushReactions {
   bool get _isWorking => ref.read(vendorAccountProvider).valueOrNull?.status == BusinessStatus.active;
 
   bool shouldDisplay(PushTap push) {
-    if (push.type == RingStyle.newOrderType) return false;
+    if (RingStyle.isNewOrder(push.type)) return false;
     final conversationId = push.conversationId;
     if (conversationId == null) return true;
     return !ref.read(chatSocketProvider).isConnected && !ref.exists(conversationProvider(conversationId));
@@ -50,6 +52,11 @@ class VendorPushReactions {
     if (type == null) return;
     if (type.changesTheAccount) unawaited(ref.read(vendorAccountProvider.notifier).refreshQuietly());
     if (type.isAboutAnOrder && _isWorking) unawaited(ref.read(orderBoardProvider.notifier).refresh());
+    if (type.isAboutATable && _isWorking) {
+      unawaited(ref.read(orderBoardProvider.notifier).refresh());
+      ref.invalidate(tableVisitProvider);
+      ref.invalidate(diningRoomProvider);
+    }
     if (type.isAboutABooking) unawaited(refreshBookings(ref));
     if (type == NotificationType.reviewReceived) unawaited(refreshReviews(ref));
     if (type.isAboutAnOffer) unawaited(refreshOffers(ref));
@@ -73,9 +80,11 @@ class VendorPushReactions {
     } else if (notificationDestination(
           NotificationType.tryParse(push.type),
           ref.read(vendorAccountProvider).valueOrNull,
+          visitId: push.visitId,
         )
         case final destination?) {
-      _show(VendorTab.restaurant);
+      final isForOrders = NotificationType.tryParse(push.type)?.isAboutATable ?? false;
+      _show(isForOrders ? VendorTab.orders : VendorTab.restaurant);
       unawaited(Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => destination)));
     } else {
       openNotifications(context);

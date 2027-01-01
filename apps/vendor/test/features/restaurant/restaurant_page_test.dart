@@ -8,7 +8,9 @@ import 'package:vendor_app/core/widgets/action_button.dart';
 import 'package:vendor_app/features/account/data/business_status.dart';
 import 'package:vendor_app/features/account/data/vendor_account.dart';
 import 'package:vendor_app/features/account/data/vendor_permission.dart';
+import 'package:vendor_app/features/bookings/presentation/screens/dining_tables_screen.dart';
 import 'package:vendor_app/features/orders/data/order_status.dart';
+import 'package:vendor_app/features/orders/presentation/screens/order_history_screen.dart';
 import 'package:vendor_app/features/restaurant/data/location_status.dart';
 
 import '../../support/test_money.dart';
@@ -123,6 +125,35 @@ void main() {
     expect(app.locations.changes, ['closed aci']);
   }, variant: bothPlatforms);
 
+  testWidgets('the tables and their QR codes are one tap away', (tester) async {
+    await open(tester);
+    await tap(tester, find.text('Tables et QR codes'));
+
+    expect(find.byType(DiningTablesScreen), findsOneWidget);
+    expect(find.text('Imprimer les QR codes'), findsOneWidget);
+  }, variant: bothPlatforms);
+
+  testWidgets('the past orders are one tap away', (tester) async {
+    await open(tester);
+    await tap(tester, find.text('Historique des commandes'));
+
+    expect(find.byType(OrderHistoryScreen), findsOneWidget);
+  });
+
+  testWidgets('every label stays whole on a small phone with large letters', (tester) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(320, 568);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.8;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await open(tester);
+    await tester.drag(find.byType(AmansiRefreshableList), const Offset(0, -400));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('staff see the state, and neither figures nor settings', (tester) async {
     app.account.account = const VendorAccount(
       staffId: 'fanta',
@@ -135,7 +166,15 @@ void main() {
     expect(find.text('Ouvert aux commandes'), findsOneWidget);
     expect(find.text('Changer'), findsNothing);
     expect(find.text('Ventes du jour'), findsNothing);
-    for (final setting in ['Profil', 'Horaires', 'Équipe', 'Réservations', 'Adresses', 'Livraisons']) {
+    for (final setting in [
+      'Profil',
+      'Horaires',
+      'Équipe',
+      'Réservations',
+      'Adresses',
+      'Livraisons',
+      'Tables et QR codes',
+    ]) {
       expect(find.text(setting), findsNothing);
     }
     expect(find.text('Avis'), findsOneWidget);

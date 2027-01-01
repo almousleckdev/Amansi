@@ -2,7 +2,7 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:user_app/features/booking/application/dish_selection.dart';
+import 'package:user_app/features/restaurant/application/dish_selection.dart';
 import 'package:user_app/features/booking/presentation/screens/booking_dishes_screen.dart';
 import 'package:user_app/features/restaurant/presentation/widgets/choose_options_dialog.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
@@ -40,7 +40,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Finder action(String productId) => find.byKey(ValueKey('booking-dish-$productId'));
+  Finder action(String productId) => find.byKey(ValueKey('dish-$productId'));
   final confirm = find.widgetWithText(AmansiButton, 'Ajouter à la réservation');
 
   Future<void> tap(WidgetTester tester, Finder finder) async {

@@ -23,7 +23,7 @@ import java.util.UUID;
 @Repository
 class VendorOrderRepositoryImpl implements VendorOrderRepository {
 
-    private static final String NOT_UNPAID = "status <> 'PENDING_PAYMENT'";
+    private static final String NOT_UNPAID = "kind = 'DELIVERY' and status <> 'PENDING_PAYMENT'";
 
     private final JdbcTemplate jdbc;
     private final NamedParameterJdbcTemplate named;

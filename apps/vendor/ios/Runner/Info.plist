@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Naddina Restaurant</string>
+	<string>Naddina Vendor</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -15,7 +15,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Naddina Restaurant</string>
+	<string>Naddina Vendor</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>UIBackgroundModes</key>
@@ -87,6 +87,8 @@
 	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>Naddina uses your camera to photograph your documents and to take the photos you send in a chat.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Naddina saves the QR codes of your tables to your photos when you ask for it.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Naddina needs access to your photos so you can choose your documents, your dishes or a photo to send in a chat.</string>
 	<key>NSMicrophoneUsageDescription</key>

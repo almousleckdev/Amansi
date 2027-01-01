@@ -30,14 +30,12 @@ void main() {
     addTearDown(tester.view.reset);
     await app.open(tester);
     await tap(tester, find.text('Restaurant'));
-    await tap(tester, find.text('Réservations'));
-    await tap(tester, find.byIcon(AmansiIcons.tune.icon));
     await tap(tester, find.text('Tables et QR codes'));
   }
 
   Future<void> openAdd(WidgetTester tester) async {
     await openTables(tester);
-    await tap(tester, find.byIcon(AmansiIcons.add.icon));
+    await tap(tester, find.text('Ajouter des tables'));
   }
 
   Future<void> numbers(WidgetTester tester, String first, String last) async {
@@ -121,6 +119,38 @@ void main() {
     expect(app.printer.sent, ['print QR codes des tables', 'share QR codes des tables']);
   }, variant: phones);
 
+  testWidgets('the pages are saved in the photos of the phone, and a refusal is explained', (tester) async {
+    await openTables(tester);
+    await tap(tester, find.text('Imprimer les QR codes'));
+    await tap(tester, find.text('Voir les 2 pages'));
+    await tester.tap(find.text('Enregistrer dans mes photos'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(app.printer.sent, ['save QR codes des tables']);
+    expect(find.text('2 images enregistrées dans vos photos.'), findsOneWidget);
+    await letMessageGo(tester);
+
+    app.printer.photosAllowed = false;
+    await tester.tap(find.text('Enregistrer dans mes photos'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.textContaining("Autorisez l'accès aux photos"), findsOneWidget);
+    await letMessageGo(tester);
+  }, variant: phones);
+
+  testWidgets('the code of one table is saved in one tap', (tester) async {
+    await openTables(tester);
+    await tap(tester, find.byKey(const ValueKey('table-1')));
+    await tester.tap(find.text('Enregistrer dans mes photos'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+
+    expect(app.printer.sent, ['save Table 1']);
+    expect(app.printer.cards.single.link, 'https://naddinaexpress.com/t/code1');
+    expect(app.printer.size, CardSize.large);
+    await letMessageGo(tester);
+  }, variant: phones);
+
   testWidgets('a printer that fails is explained', (tester) async {
     app.printer.failure = Exception('no printer');
     await openTables(tester);
@@ -135,19 +165,19 @@ void main() {
 
   testWidgets('the code of a table is replaced only after a confirmation', (tester) async {
     await openTables(tester);
-    await tap(tester, find.byIcon(AmansiIcons.qrCode.icon).first);
+    await tap(tester, find.byKey(const ValueKey('table-1')));
     await tap(tester, find.text('Changer le QR code'));
     expect(find.text('Changer le QR code de la table 1 ?'), findsOneWidget);
     await tap(tester, find.text('Annuler'));
     expect(app.bookingSetup.changes, isEmpty);
 
-    await tap(tester, find.byIcon(AmansiIcons.qrCode.icon).first);
+    await tap(tester, find.byKey(const ValueKey('table-1')));
     await tap(tester, find.text('Changer le QR code'));
     await tap(tester, find.text('Changer'));
     expect(app.bookingSetup.changes, ['replace table-1']);
     await letMessageGo(tester);
 
-    await tap(tester, find.byIcon(AmansiIcons.qrCode.icon).first);
+    await tap(tester, find.byKey(const ValueKey('table-1')));
     await tap(tester, find.text('Imprimer la carte'));
     await tap(tester, find.text('Voir la page'));
     expect(app.printer.cards.single.link, 'https://naddinaexpress.com/t/code1new');
@@ -159,7 +189,7 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 1.8;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await tester.pumpAndSettle();
-    await tap(tester, find.byIcon(AmansiIcons.add.icon));
+    await tap(tester, find.text('Ajouter des tables'));
     await numbers(tester, '7', '9');
     await tester.drag(find.byType(ListView).last, const Offset(0, -900));
     await tester.pumpAndSettle();

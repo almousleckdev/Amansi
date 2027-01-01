@@ -63,7 +63,7 @@ class PlatformOrderReportsImpl extends JdbcOrderReports implements PlatformOrder
         jdbc.query("""
             select o.status, count(*) as total
             from cartordering.orders o
-            where o.status in ('PENDING_PAYMENT', 'PLACED', 'ACCEPTED', 'PREPARING', 'READY_FOR_PICKUP')
+            where o.kind = 'DELIVERY' and o.status in ('PENDING_PAYMENT', 'PLACED', 'ACCEPTED', 'PREPARING', 'READY_FOR_PICKUP')
             group by o.status
             """,
             new MapSqlParameterSource(),
@@ -84,7 +84,7 @@ class PlatformOrderReportsImpl extends JdbcOrderReports implements PlatformOrder
                    coalesce(sum((o.subtotal_minor_units - o.vendor_funded_discount_minor_units)) filter (where %2$s), 0) as refunded,
                    max(o.paid_at) as last_sale_at
             from cartordering.orders o
-            where o.paid_at is not null
+            where o.payment_method = 'APP' and o.paid_at is not null
             group by o.business_id
             order by (coalesce(sum((o.subtotal_minor_units - o.vendor_funded_discount_minor_units)), 0)
                       - coalesce(sum((o.subtotal_minor_units - o.vendor_funded_discount_minor_units)) filter (where %2$s), 0)) desc, name
@@ -95,12 +95,12 @@ class PlatformOrderReportsImpl extends JdbcOrderReports implements PlatformOrder
                 (UUID) rs.getObject("business_id"), rs.getString("name"), rs.getLong("orders"), rs.getLong("gross"),
                 rs.getLong("refunded"), rs.getTimestamp("last_sale_at").toInstant()));
         var total = jdbc.queryForObject(
-            "select count(distinct o.business_id) from cartordering.orders o where o.paid_at is not null",
+            "select count(distinct o.business_id) from cartordering.orders o where o.payment_method = 'APP' and o.paid_at is not null",
             new MapSqlParameterSource(), Long.class);
         var awaiting = jdbc.queryForObject("""
             select coalesce(sum((o.subtotal_minor_units - o.vendor_funded_discount_minor_units)) filter (where %s), 0)
             from cartordering.orders o
-            where o.paid_at is not null
+            where o.payment_method = 'APP' and o.paid_at is not null
             """.formatted(OPEN),
             new MapSqlParameterSource(), Long.class);
         return new BalancePage(
@@ -117,7 +117,7 @@ class PlatformOrderReportsImpl extends JdbcOrderReports implements PlatformOrder
                    coalesce(sum((o.subtotal_minor_units - o.vendor_funded_discount_minor_units)) filter (where %2$s), 0) as refunded,
                    max(o.paid_at) as last_sale_at
             from cartordering.orders o
-            where o.paid_at is not null and o.business_id = :businessId
+            where o.payment_method = 'APP' and o.paid_at is not null and o.business_id = :businessId
             group by o.business_id
             """.formatted(OPEN, CLOSED),
             parameters,
@@ -133,7 +133,7 @@ class PlatformOrderReportsImpl extends JdbcOrderReports implements PlatformOrder
                    coalesce(sum((o.subtotal_minor_units - o.vendor_funded_discount_minor_units)), 0) as gross,
                    coalesce(sum((o.subtotal_minor_units - o.vendor_funded_discount_minor_units)) filter (where %2$s), 0) as refunded
             from cartordering.orders o
-            where o.paid_at is not null and o.business_id = :businessId
+            where o.payment_method = 'APP' and o.paid_at is not null and o.business_id = :businessId
             group by o.location_id
             order by (coalesce(sum((o.subtotal_minor_units - o.vendor_funded_discount_minor_units)), 0)
                       - coalesce(sum((o.subtotal_minor_units - o.vendor_funded_discount_minor_units)) filter (where %2$s), 0)) desc, name
@@ -153,17 +153,17 @@ class PlatformOrderReportsImpl extends JdbcOrderReports implements PlatformOrder
         var items = jdbc.query("""
             select o.id, o.reference, o.location_name, o.status, (o.subtotal_minor_units - o.vendor_funded_discount_minor_units) as earned, o.paid_at
             from cartordering.orders o
-            where o.paid_at is not null and o.business_id = :businessId
+            where o.payment_method = 'APP' and o.paid_at is not null and o.business_id = :businessId
             order by o.paid_at desc, o.id
             limit :limit offset :offset
             """,
             parameters,
             (rs, rowNum) -> new PayoutOrder(
                 (UUID) rs.getObject("id"), rs.getString("reference"), rs.getString("location_name"),
-                OrderStatus.valueOf(rs.getString("status")), rs.getLong("earned"),
+                rs.getString("status"), rs.getLong("earned"),
                 rs.getTimestamp("paid_at").toInstant()));
         var total = jdbc.queryForObject(
-            "select count(*) from cartordering.orders o where o.paid_at is not null and o.business_id = :businessId",
+            "select count(*) from cartordering.orders o where o.payment_method = 'APP' and o.paid_at is not null and o.business_id = :businessId",
             parameters, Long.class);
         return new PayoutOrderPage(items, pageRequest.page(), pageRequest.size(), total == null ? 0 : total);
     }

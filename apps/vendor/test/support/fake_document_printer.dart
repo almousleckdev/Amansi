@@ -13,6 +13,7 @@ class FakeDocumentPrinter implements DocumentPrinter {
   final List<String> sent = [];
   final Set<int> pagesDrawn = {};
   Exception? failure;
+  bool photosAllowed = true;
   String? restaurant;
   List<TableCard> cards = const [];
   CardSize? size;
@@ -37,6 +38,12 @@ class FakeDocumentPrinter implements DocumentPrinter {
 
   @override
   Future<void> print(Uint8List document, String name) async => _send('print', name);
+
+  @override
+  Future<bool> save(Uint8List document, String name) async {
+    if (photosAllowed) _send('save', name);
+    return photosAllowed;
+  }
 
   @override
   Future<void> share(Uint8List document, String name) async => _send('share', name);

@@ -5,6 +5,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/order_status.dart';
 import '../../data/vendor_order.dart';
 import '../formatting/order_timing.dart';
+import 'timing_circle.dart';
 
 class OrderStatusCircle extends StatelessWidget {
   const OrderStatusCircle({
@@ -37,18 +38,11 @@ class OrderStatusCircle extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final timing = OrderTiming.of(order, now);
     if (timing == null) return _icon;
-    return AmansiTimerCircle(
-      size: size,
-      fraction: timing.fraction,
-      label: timing.label,
+    return TimingCircle(
+      timing: timing,
       caption: order.status == OrderStatus.placed ? l10n.timeLeftCaption : l10n.minutesCaption,
-      color: timing.isAlert
-          ? AmansiColors.danger
-          : onDark
-          ? AmansiColors.accent
-          : AmansiColors.primarySoft,
-      trackColor: onDark ? AmansiColors.primarySoft : AmansiColors.shimmerBase,
-      textColor: onDark ? AmansiColors.surface : null,
+      size: size,
+      onDark: onDark,
     );
   }
 }

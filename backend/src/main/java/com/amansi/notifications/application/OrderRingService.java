@@ -1,6 +1,5 @@
 package com.amansi.notifications.application;
 
-import com.amansi.cartordering.application.OrderPaid;
 import com.amansi.cartordering.application.UnansweredOrders;
 import com.amansi.notifications.domain.Notification;
 import com.amansi.notifications.domain.NotificationType;
@@ -16,6 +15,7 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -42,15 +42,15 @@ class OrderRingService {
         this.interval = interval;
     }
 
-    void announce(OrderPaid order) {
+    void announce(UUID businessId, UUID orderId, NotificationType type, Map<String, String> details) {
         var now = clock.instant();
-        var answerBy = unanswered.answerDeadlinesOf(Set.of(order.orderId())).get(order.orderId());
-        var params = new HashMap<>(ringParams(order.orderId().toString(), answerBy, now));
-        params.put("orderReference", order.reference());
-        var notification = Notification.create(order.businessId(), NotificationType.NEW_ORDER, params, now);
+        var answerBy = unanswered.answerDeadlinesOf(Set.of(orderId)).get(orderId);
+        var params = new HashMap<>(ringParams(orderId.toString(), answerBy, now));
+        params.putAll(details);
+        var notification = Notification.create(businessId, type, params, now);
         notifications.publish(notification);
         if (answerBy != null) {
-            rings.start(new OrderRing(order.orderId(), order.businessId(), notification.id()), now.plus(interval));
+            rings.start(new OrderRing(orderId, businessId, notification.id(), type), now.plus(interval));
         }
     }
 
@@ -70,7 +70,7 @@ class OrderRingService {
             return;
         }
         push.pushToPhones(new Notification(
-            ring.notificationId(), ring.businessId(), NotificationType.NEW_ORDER,
+            ring.notificationId(), ring.businessId(), ring.type(),
             ringParams(ring.orderId().toString(), answerBy, now), now, null));
     }
 

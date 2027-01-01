@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:vendor_app/features/bookings/presentation/screens/booking_setup_screen.dart';
+import 'package:vendor_app/features/bookings/presentation/screens/dining_tables_screen.dart';
 import 'package:vendor_app/features/bookings/presentation/widgets/bookings_start.dart';
 
 import '../../support/test_bookings.dart';
@@ -34,7 +35,7 @@ void main() {
 
   Future<void> openSetup(WidgetTester tester) async {
     await openBookings(tester);
-    await tap(tester, find.byIcon(AmansiIcons.tune.icon));
+    await tap(tester, find.text('Réglages'));
     expect(find.byType(BookingSetupScreen), findsOneWidget);
   }
 
@@ -142,49 +143,67 @@ void main() {
     app.bookingSetup.failure = null;
   }
 
-  Finder switchOf(int number) =>
-      find.descendant(of: find.byKey(ValueKey('table-$number')), matching: find.byType(AmansiSwitch));
+  Finder tile(int number) => find.byKey(ValueKey('table-$number'));
 
-  testWidgets('the tables are listed, those not in use apart and without their QR code', (tester) async {
+  testWidgets('the tables are shown by area, those not in use apart and without their QR code', (tester) async {
     app.bookingSetup.tables = [
       testDiningTable(1, seats: 2),
       testDiningTable(2, area: 'Terrasse'),
       testDiningTable(4, seats: 6, active: false),
     ];
     await openRow(tester, 'Tables et QR codes');
-    expect(find.text('2 tables, 6 places'), findsOneWidget);
-    expect(find.text('4 places, Terrasse'), findsOneWidget);
+    expect(find.text('1 table, 2 places'), findsOneWidget);
+    expect(find.text('Terrasse'), findsOneWidget);
+    expect(find.text('1 table, 4 places'), findsOneWidget);
     expect(find.text('Non utilisées'), findsOneWidget);
-    expect(find.byIcon(AmansiIcons.qrCode.icon), findsNWidgets(2));
+    await tap(tester, tile(2));
+    expect(find.byType(AmansiQrCode), findsOneWidget);
+    await tap(tester, find.text('Modifier la table'));
+    await tap(tester, find.byType(AmansiBackButton).last);
+    await tap(tester, tile(4));
+    expect(find.byType(AmansiQrCode), findsNothing);
+    expect(find.text('Utiliser cette table'), findsOneWidget);
   }, variant: phones);
+
+  testWidgets('a hundred tables stay a short page', (tester) async {
+    app.bookingSetup.tables = [for (var number = 1; number <= 100; number++) testDiningTable(number)];
+    await openRow(tester, 'Tables et QR codes');
+    final page = find.descendant(of: find.byType(DiningTablesScreen), matching: find.byType(Scrollable)).first;
+    expect(tester.state<ScrollableState>(page).position.maxScrollExtent, lessThan(800));
+  });
 
   testWidgets('a table with bookings cannot be stopped, a free one can, and comes back', (tester) async {
     await openRow(tester, 'Tables et QR codes');
-    await fail(tester, 'TABLE_HAS_BOOKINGS', switchOf(1), 'Cette table a des réservations à venir');
-    await tap(tester, switchOf(1));
-    expect(find.text('0 table, 0 place'), findsOneWidget);
-    await tap(tester, switchOf(2));
+    await tap(tester, tile(1));
+    await fail(tester, 'TABLE_HAS_BOOKINGS', find.text('Ne plus utiliser'), 'Cette table a des réservations à venir');
+    await tap(tester, tile(1));
+    await tap(tester, find.text('Ne plus utiliser'));
+    expect(find.text('0 table, 0 place'), findsNothing);
+    await tap(tester, tile(2));
+    await tap(tester, find.text('Utiliser cette table'));
 
     expect(app.bookingSetup.changes, ['stop table-1', 'use table-2']);
-    expect(find.text('1 table, 2 places'), findsOneWidget);
   }, variant: phones);
 
   testWidgets('a table is changed, and a number already used is explained', (tester) async {
     await openRow(tester, 'Tables et QR codes');
-    await tap(tester, find.text('4 places, Terrasse'));
+    await tap(tester, tile(1));
+    expect(find.text('4 places, Terrasse'), findsOneWidget);
+    await tap(tester, find.text('Modifier la table'));
     await tester.enterText(find.byType(EditableText).first, '9');
     await tester.pumpAndSettle();
     await fail(tester, 'TABLE_NUMBER_TAKEN', find.text('Enregistrer'), 'Une autre table porte déjà ce numéro.');
     await tap(tester, find.text('Enregistrer'));
 
     expect(app.bookingSetup.changes, ['change table-1 9 4 Terrasse']);
-    expect(find.text('Table 9'), findsOneWidget);
+    expect(find.descendant(of: tile(1), matching: find.text('9')), findsOneWidget);
     await letMessageGo(tester);
   });
 
   testWidgets('the view of a customer shows the times customers get', (tester) async {
     app.bookings.clientTimes = [SlotDto(startsAt: DateTime.utc(2026, 12, 29, 19), available: true, remainingSeats: 8)];
     await openRow(tester, 'Voir comme un client');
+    await tap(tester, find.byType(BookingHourRow));
     expect(find.text('19:00'), findsOneWidget);
     expect(app.bookings.clientTimesAsked.single, endsWith(' 2'));
     expect(app.bookings.timesAsked, isEmpty);

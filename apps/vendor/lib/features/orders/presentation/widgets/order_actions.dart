@@ -14,7 +14,8 @@ import '../order_refusal.dart';
 import '../providers/order_board_provider.dart';
 import '../screens/accept_order_screen.dart';
 import '../show_refusal_sheet.dart';
-import '../../../../core/widgets/action_button.dart';
+import 'answer_buttons.dart';
+import 'step_buttons.dart';
 
 class OrderActions extends ConsumerStatefulWidget {
   const OrderActions({super.key, required this.order, this.canCancel = false});
@@ -55,43 +56,17 @@ class _OrderActionsState extends ConsumerState<OrderActions> {
     if (!allowed) return const SizedBox.shrink();
     final id = widget.order.id;
     return switch (widget.order.status) {
-      OrderStatus.placed => Row(
-        children: [
-          Expanded(
-            child: ActionButton.secondary(label: l10n.refuseAction, onPressed: () => _refuse(OrderRefusal.reject)),
-          ),
-          const SizedBox(width: AmansiSpacing.s),
-          Expanded(
-            flex: 2,
-            child: ActionButton(label: l10n.acceptAction, onPressed: _accept),
-          ),
-        ],
+      OrderStatus.placed => AnswerButtons(onRefuse: () => _refuse(OrderRefusal.reject), onAccept: _accept),
+      OrderStatus.accepted => StepButtons(
+        label: l10n.startAction,
+        busy: _busy,
+        onPressed: () => _advance((orders) => orders.startPreparing(id), l10n.orderStartedMessage),
+        onCancel: widget.canCancel ? () => _refuse(OrderRefusal.cancel) : null,
       ),
-      OrderStatus.accepted => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ActionButton(
-            label: l10n.startAction,
-            loading: _busy,
-            onPressed: () => _advance((orders) => orders.startPreparing(id), l10n.orderStartedMessage),
-          ),
-          if (widget.canCancel) ...[
-            const SizedBox(height: AmansiSpacing.s),
-            ActionButton.secondary(
-              label: l10n.cancelOrderAction,
-              onPressed: _busy ? null : () => _refuse(OrderRefusal.cancel),
-            ),
-          ],
-        ],
-      ),
-      OrderStatus.preparing => SizedBox(
-        width: double.infinity,
-        child: ActionButton(
-          label: l10n.markReadyAction,
-          loading: _busy,
-          onPressed: () => _advance((orders) => orders.markReady(id), l10n.orderReadyMessage),
-        ),
+      OrderStatus.preparing => StepButtons(
+        label: l10n.markReadyAction,
+        busy: _busy,
+        onPressed: () => _advance((orders) => orders.markReady(id), l10n.orderReadyMessage),
       ),
       _ => const SizedBox.shrink(),
     };

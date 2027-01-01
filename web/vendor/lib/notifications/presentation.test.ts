@@ -49,6 +49,14 @@ describe("describeNotification", () => {
     expect(describeNotification({ type, params: { orderReference: "AMS-1", orderId: "1" } })).toMatchObject({ body, href });
   });
 
+  it.each([
+    ["NEW_TABLE_ORDER", "New order at table 6", "Answer order AMS-1 in the Naddina restaurant app."],
+    ["TABLE_ORDER_CANCELLED_BY_CUSTOMER", "Order cancelled at table 6", "The customer cancelled order AMS-1."],
+    ["TABLE_ORDER_UNANSWERED", "Order closed at table 6", "Order AMS-1 got no answer in time and was cancelled."],
+  ])("names the table of a table order: %s", (type, title, body) => {
+    expect(describeNotification({ type, params: { orderReference: "AMS-1", tableNumber: "6" } })).toMatchObject({ title, body });
+  });
+
   it("says until when an overdue subscription can be paid", () => {
     expect(describeNotification({ type: "SUBSCRIPTION_OVERDUE", params: { suspendedAt: "2026-10-10T18:00:00Z" } })).toMatchObject({
       body: "Pay before 10 Oct, 18:00 to avoid being suspended.",

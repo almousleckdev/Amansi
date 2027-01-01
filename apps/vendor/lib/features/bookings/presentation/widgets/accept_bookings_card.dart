@@ -1,7 +1,6 @@
-import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../../../core/widgets/muted_note.dart';
+import '../../../../core/widgets/switch_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/booking_readiness.dart';
 import '../booking_words.dart';
@@ -16,24 +15,11 @@ class AcceptBookingsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AmansiSectionCard(
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.acceptBookingsLabel, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                MutedNote(readiness.reason(l10n)),
-              ],
-            ),
-          ),
-          Semantics(
-            label: l10n.acceptBookingsLabel,
-            child: AmansiSwitch(value: accepts, onChanged: onChanged),
-          ),
-        ],
-      ),
+    return SwitchCard(
+      label: l10n.acceptBookingsLabel,
+      note: readiness.reason(l10n),
+      value: accepts,
+      onChanged: onChanged,
     );
   }
 }

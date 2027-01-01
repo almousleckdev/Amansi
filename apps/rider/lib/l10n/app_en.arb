@@ -265,7 +265,6 @@
   "saveAction": "Save",
   "payoutTestModeNote": "Test mode: no real payment is made.",
   "noPayoutAccount": "No payout account",
-  "profileTitle": "My profile",
   "myVehicle": "My vehicle",
   "vehicleSummary": "{type} • Plate {plate}",
   "vehicleBicycle": "Bicycle",
@@ -603,5 +602,8 @@
   "notificationAccountDeactivatedTitle": "Account deactivated",
   "notificationSupportResolvedTitle": "Help request answered",
   "notificationSupportResolvedBody": "Your help request was dealt with.",
-  "errorRequestAlreadyUsed": "Your first request is already recorded. Check your withdrawals."
+  "errorRequestAlreadyUsed": "Your first request is already recorded. Check your withdrawals.",
+  "myAccountSection": "My account",
+  "helpAndSettingsSection": "Help and settings",
+  "myDocumentsTile": "My documents"
 }

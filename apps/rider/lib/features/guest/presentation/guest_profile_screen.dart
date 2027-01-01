@@ -1,13 +1,9 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
-import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
-import 'package:amansi_sign_in/amansi_sign_in.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/providers/app_links_provider.dart';
-import '../../../core/widgets/rider_page.dart';
+import '../../../core/widgets/settings_tiles.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../../../core/providers/locale_provider.dart';
 import 'open_rider_sign_in.dart';
 
 class GuestProfileScreen extends ConsumerWidget {
@@ -16,36 +12,14 @@ class GuestProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final language = AppLanguage.of(ref.watch(localeProvider).valueOrNull);
-    return RiderPage(
-      title: l10n.profileTitle,
-      body: ListView(
-        padding: const EdgeInsets.all(AmansiSpacing.m),
-        children: [
-          Text(l10n.guestProfileTitle, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
-          const SizedBox(height: AmansiSpacing.xs),
-          Text(l10n.guestProfileMessage, style: const TextStyle(color: AmansiColors.textMuted)),
-          const SizedBox(height: AmansiSpacing.m),
-          AmansiButton(label: l10n.guestSignInAction, onPressed: () => openRiderSignIn(context)),
-          const AmansiDivider(spacing: AmansiSpacing.m),
-          AmansiMenuRow(
-            icon: AmansiIcons.language,
-            title: l10n.languageTitle,
-            trailingText: language.label,
-            onTap: () => pickLanguage(context, onChosen: ref.read(localeProvider.notifier).choose),
-          ),
-          AmansiMenuRow(
-            icon: AmansiIcons.document,
-            title: l10n.termsTitle,
-            onTap: () => ref.read(appLinksProvider).openPage(context, '/legal/terms'),
-          ),
-          AmansiMenuRow(
-            icon: AmansiIcons.document,
-            title: l10n.privacyPolicy,
-            onTap: () => ref.read(appLinksProvider).openPage(context, '/legal/privacy'),
-          ),
-        ],
+    return AmansiProfilePage(
+      header: AmansiProfileHeader(
+        title: l10n.guestProfileTitle,
+        subtitle: Text(l10n.guestProfileMessage, style: const TextStyle(fontSize: 13, color: AmansiColors.textMuted)),
+        onTap: () => openRiderSignIn(context),
       ),
+      sections: [AmansiFeatureSection(title: l10n.helpAndSettingsSection, tiles: settingsTiles(context, ref))],
+      footer: AmansiButton(label: l10n.guestSignInAction, onPressed: () => openRiderSignIn(context)),
     );
   }
 }

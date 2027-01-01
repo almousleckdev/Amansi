@@ -5,4 +5,5 @@ export 'src/location_permission_status.dart';
 export 'src/map_destination.dart';
 export 'src/map_uris.dart';
 export 'src/open_external_link.dart';
+export 'src/save_photo.dart';
 export 'src/website_page_uri.dart';

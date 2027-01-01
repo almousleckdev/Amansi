@@ -5,6 +5,7 @@ class PushTap {
     this.conversationId,
     this.orderId,
     this.bookingId,
+    this.visitId,
     this.title,
     this.body,
     this.ringFor = Duration.zero,
@@ -17,6 +18,7 @@ class PushTap {
     conversationId: data['conversationId'] as String?,
     orderId: data['orderId'] as String?,
     bookingId: data['bookingId'] as String?,
+    visitId: data['visitId'] as String?,
     title: title ?? data['title'] as String?,
     body: body ?? data['body'] as String?,
     ringFor: Duration(seconds: int.tryParse(data['ringSeconds'] as String? ?? '') ?? 0),
@@ -32,6 +34,7 @@ class PushTap {
   final String? conversationId;
   final String? orderId;
   final String? bookingId;
+  final String? visitId;
   final String? title;
   final String? body;
   final Duration ringFor;

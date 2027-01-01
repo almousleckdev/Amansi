@@ -5,5 +5,7 @@ abstract interface class DocumentPrinter {
 
   Future<void> print(Uint8List document, String name);
 
+  Future<bool> save(Uint8List document, String name);
+
   Future<void> share(Uint8List document, String name);
 }

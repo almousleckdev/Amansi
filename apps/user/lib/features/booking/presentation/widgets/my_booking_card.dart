@@ -53,34 +53,25 @@ class MyBookingCard extends ConsumerWidget {
       ),
   ];
 
-  Widget _contact(BuildContext context, WidgetRef ref, AppLocalizations l10n, StorefrontLocationDto? place) => Row(
-    spacing: AmansiSpacing.s,
-    children: [
-      Expanded(
-        child: AmansiButton(
-          label: l10n.bookingMessageAction,
-          secondary: true,
-          pill: true,
-          onPressed: () => BookingActions(context, ref, locationId: booking.locationId).openChat(booking),
-        ),
-      ),
-      Expanded(
-        child: AmansiButton(
-          label: l10n.infoDirectionsAction,
-          secondary: true,
-          pill: true,
-          onPressed: place == null
-              ? null
-              : () => reportFailedOpening(
-                  context,
-                  ref
-                      .read(externalActionsProvider)
-                      .openDirections(MapDestination(latitude: place.latitude, longitude: place.longitude)),
-                ),
-        ),
-      ),
-    ],
-  );
+  List<Widget> _contact(BuildContext context, WidgetRef ref, AppLocalizations l10n, StorefrontLocationDto? place) => [
+    AmansiContactButton(
+      icon: AmansiIcons.chat,
+      label: l10n.bookingMessageAction,
+      onPressed: () => BookingActions(context, ref, locationId: booking.locationId).openChat(booking),
+    ),
+    AmansiContactButton(
+      icon: AmansiIcons.directions,
+      label: l10n.infoDirectionsAction,
+      onPressed: place == null
+          ? null
+          : () => reportFailedOpening(
+              context,
+              ref
+                  .read(externalActionsProvider)
+                  .openDirections(MapDestination(latitude: place.latitude, longitude: place.longitude)),
+            ),
+    ),
+  ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -92,7 +83,14 @@ class MyBookingCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _heading(strings),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: AmansiSpacing.s,
+            children: [
+              Expanded(child: _heading(strings)),
+              if (booking.isComingAt(now)) ..._contact(context, ref, l10n, place),
+            ],
+          ),
           gap,
           BookingFactTiles(facts: _facts(l10n, strings)),
           gap,
@@ -104,7 +102,6 @@ class MyBookingCard extends ConsumerWidget {
             Text(strings.reason(reason), style: const TextStyle(fontSize: 13, color: AmansiColors.danger)),
           if (booking.confirmedByCustomer && booking.isOpenAt(now))
             Text(l10n.bookingComingConfirmed, style: const TextStyle(fontSize: 13, color: AmansiColors.success)),
-          if (booking.isComingAt(now)) ...[gap, _contact(context, ref, l10n, place)],
           if (booking.canBeConfirmedAt(now)) ...[
             const SizedBox(height: AmansiSpacing.s),
             AmansiButton(

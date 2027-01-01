@@ -111,6 +111,7 @@ Every line is an in-app notification and a push. The lock screen never shows a n
 | Rider found, at the restaurant, order collected, order delivered | Rider gave the order up, another is being looked for | Withdrawal paid or refused |
 | Rider gave the order up, no rider found | Refund sent | Application accepted or refused |
 | Booking asked, changed or cancelled by the customer, or still waiting after one hour; confirmed by the customer, morning summary, one hour before, attendance to record | Booking accepted, declined, cancelled by the restaurant, or closed without an answer; given another table (`BOOKING_TABLE_CHANGED`); your table tomorrow | Account suspended, reactivated, deactivated |
+| New order at a table (rings), cancelled by the customer, closed without an answer | Order at the table accepted, served, refused, closed without an answer, refunded; a tap opens the table (`visitId`) | |
 | New review | Reply to a review | Help request dealt with |
 | Subscription due soon, due, unpaid, paid | Invitation unlocked, joined, rewarded | Set offline |
 | Application accepted or refused; restaurant suspended, reactivated, deactivated | Account blocked, unblocked; a promotion or a new restaurant near you | |

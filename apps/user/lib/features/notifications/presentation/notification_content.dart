@@ -81,6 +81,30 @@ class NotificationContent {
         l10n.notificationOrderCancelledTitle,
         l10n.notificationReasonBody(restaurant, params['reason'] ?? ''),
       ),
+      NotificationType.tableOrderAccepted => (
+        AmansiIcons.restaurant,
+        AmansiColors.success,
+        l10n.notificationOrderAcceptedTitle,
+        l10n.notificationOrderAcceptedBody(restaurant, reference),
+      ),
+      NotificationType.tableOrderServed => (
+        AmansiIcons.table,
+        AmansiColors.success,
+        l10n.notificationTableServedTitle,
+        l10n.notificationTableServedBody(restaurant),
+      ),
+      NotificationType.tableOrderRefused => (
+        AmansiIcons.cancelled,
+        AmansiColors.danger,
+        l10n.notificationOrderRejectedTitle,
+        l10n.notificationReasonBody(restaurant, params['reason'] ?? ''),
+      ),
+      NotificationType.tableOrderNoAnswer => (
+        AmansiIcons.cancelled,
+        AmansiColors.danger,
+        l10n.notificationOrderNoAnswerTitle,
+        l10n.notificationOrderNoAnswerBody(restaurant, reference),
+      ),
       NotificationType.bookingAccepted => (
         AmansiIcons.calendar,
         AmansiColors.success,

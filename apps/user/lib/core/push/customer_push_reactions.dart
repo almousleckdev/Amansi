@@ -7,9 +7,6 @@ import 'package:amansi_push/amansi_push.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../order_progress/current_bookings_provider.dart';
-import '../order_progress/order_progress_display_provider.dart';
-import '../providers/network_providers.dart';
 import '../../features/booking/presentation/screens/booking_screen.dart';
 import '../../features/notifications/presentation/providers/notifications_provider.dart';
 import '../../features/notifications/presentation/providers/unread_count_provider.dart';
@@ -19,11 +16,17 @@ import '../../features/orders/presentation/providers/announced_arrivals_provider
 import '../../features/orders/presentation/providers/order_history_provider.dart';
 import '../../features/orders/presentation/providers/order_tracking_provider.dart';
 import '../../features/orders/presentation/screens/order_tracking_screen.dart';
+import '../../features/promotions/presentation/providers/customer_coupons_provider.dart';
 import '../../features/referrals/presentation/providers/invitation_overview_controller.dart';
 import '../../features/referrals/presentation/providers/referral_rewards_provider.dart';
-import '../../features/promotions/presentation/providers/customer_coupons_provider.dart';
 import '../../features/referrals/presentation/screens/invite_friends_screen.dart';
 import '../../features/restaurant/presentation/open_restaurant.dart';
+import '../../features/table_visit/presentation/open_table_visit.dart';
+import '../../features/table_visit/presentation/providers/open_table_visits_provider.dart';
+import '../../features/table_visit/presentation/providers/table_visit_provider.dart';
+import '../order_progress/current_bookings_provider.dart';
+import '../order_progress/order_progress_display_provider.dart';
+import '../providers/network_providers.dart';
 import 'customer_push_types.dart';
 
 class CustomerPushReactions {
@@ -49,6 +52,8 @@ class CustomerPushReactions {
     ref.invalidate(unreadCountProvider);
     ref.invalidate(notificationsProvider);
     ref.invalidate(activeOrderIdProvider);
+    ref.invalidate(openTableVisitsProvider);
+    ref.invalidate(tableVisitProvider);
     ref.invalidate(currentBookingsProvider);
     ref.invalidate(orderTrackingProvider);
     ref.invalidate(orderHistoryProvider);
@@ -77,6 +82,10 @@ class CustomerPushReactions {
     final conversationId = push.conversationId;
     if (CustomerPushTypes.isAboutAConversation(push.type) && conversationId != null) {
       ChatNavigation.openConversation(context, conversationId);
+      return;
+    }
+    if (push.visitId case final visitId?) {
+      openTableVisit(context, visitId);
       return;
     }
     final orderId = push.orderId;

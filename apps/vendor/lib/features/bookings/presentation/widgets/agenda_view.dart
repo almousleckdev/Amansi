@@ -8,7 +8,7 @@ import '../../data/booking_agenda.dart';
 import '../providers/agenda_provider.dart';
 import '../refresh_bookings.dart';
 import 'agenda_booking_row.dart';
-import 'agenda_day_strip.dart';
+import 'agenda_day_bar.dart';
 import 'busy_hours_card.dart';
 
 class AgendaView extends ConsumerWidget {
@@ -65,8 +65,7 @@ class AgendaView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => AmansiRefreshableList(
     onRefresh: () => refreshBookings(ref),
     children: [
-      const SizedBox(height: AmansiSpacing.s),
-      const AgendaDayStrip(),
+      const AgendaDayBar(),
       ...notices,
       Padding(
         padding: const EdgeInsets.all(AmansiSpacing.m),

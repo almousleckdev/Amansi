@@ -2,6 +2,9 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../table_service/data/table_ticket.dart';
+import '../../../table_service/presentation/widgets/table_ticket_card.dart';
+import '../../data/vendor_order.dart';
 import '../providers/order_board.dart';
 import 'day_summary_card.dart';
 import 'delivered_today_section.dart';
@@ -41,7 +44,11 @@ class OrderBoardList extends StatelessWidget {
           Padding(
             key: ValueKey(order.id),
             padding: const EdgeInsets.only(bottom: AmansiSpacing.m),
-            child: OrderTicket(order: order, showLocation: board.hasSeveralLocations),
+            child: switch (order) {
+              final VendorOrder delivery => OrderTicket(order: delivery, showLocation: board.hasSeveralLocations),
+              final TableTicket ticket => TableTicketCard(ticket: ticket, showLocation: board.hasSeveralLocations),
+              _ => null,
+            },
           ),
         if (tab == OrdersTab.ready) ...[
           const DaySummaryCard(),

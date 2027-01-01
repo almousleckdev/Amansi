@@ -18,7 +18,6 @@ class FreeTimesCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     return AmansiSectionCard(
-      title: l10n.bookingHourLabel,
       child: ref
           .watch(times)
           .when(
@@ -26,10 +25,10 @@ class FreeTimesCard extends ConsumerWidget {
             error: (error, _) => ApiErrorRetry(error: error, onRetry: () => ref.invalidate(times)),
             data: (slots) => slots.isEmpty
                 ? MutedNote(l10n.noBookingHours)
-                : BookingTimeSlotGrid(
+                : BookingHourRow(
                     slots: slots,
                     selectedStart: draft.startsAt,
-                    onChoose: (slot) => draft.chooseTime(slot.startsAt),
+                    onChosen: (slot) => draft.chooseTime(slot.startsAt),
                   ),
           ),
     );

@@ -2,6 +2,7 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../core/network/api_error_localizer.dart';
 import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -12,7 +13,7 @@ import '../../../checkout/presentation/widgets/checkout_coupon_row.dart';
 import '../../../checkout/presentation/widgets/checkout_note_row.dart';
 import '../../../checkout/presentation/widgets/checkout_summary.dart';
 import '../../../home/data/storefront_status.dart';
-import '../../../payment/presentation/screens/payment_screen.dart';
+import '../../../payment/presentation/order_payment_screen.dart';
 import '../../data/cart_dto.dart';
 import '../providers/cart_provider.dart';
 import '../widgets/cart_address_card.dart';
@@ -50,7 +51,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     try {
       final order = await placeOrder(ref, quote);
       if (!mounted) return;
-      await Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => PaymentScreen(order: order)));
+      await Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => orderPaymentScreen(order)));
     } on ApiException catch (error) {
       if (!mounted) return;
       if (error.code == 'TOTAL_CHANGED') {

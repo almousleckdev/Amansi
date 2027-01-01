@@ -3,17 +3,18 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../core/providers/network_providers.dart';
+import '../../../../core/widgets/bottom_action_bar.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../restaurant/application/dish_selection.dart';
 import '../../../restaurant/data/restaurant_menu_dto.dart';
+import '../../../restaurant/presentation/widgets/chosen_dishes_section.dart';
 import '../../application/booking_draft.dart';
 import '../booking_error_message.dart';
-import '../widgets/booking_dishes_section.dart';
 import '../widgets/booking_field_tag.dart';
-import '../widgets/booking_occasion_section.dart';
-import '../../../../core/widgets/bottom_action_bar.dart';
-import '../../application/dish_selection.dart';
 import '../widgets/booking_moment_picker.dart';
+import '../widgets/booking_occasion_section.dart';
 import 'booking_dishes_screen.dart';
 
 class BookingFormScreen extends ConsumerStatefulWidget {
@@ -151,7 +152,9 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
             onChanged: (occasion) => _edit(() => _draft.occasion = occasion),
           ),
           const SizedBox(height: AmansiSpacing.m),
-          BookingDishesSection(
+          ChosenDishesSection(
+            title: l10n.bookingDishesTitle,
+            subtitle: l10n.bookingDishesHint,
             dishes: _draft.dishes,
             onAdd: _chooseDishes,
             onRemove: (index) => _edit(() => _draft.dishes.removeAt(index)),

@@ -5,6 +5,7 @@ import com.amansi.platform.tenancy.TenantContext;
 import com.amansi.sharedkernel.PhoneNumber;
 import com.amansi.sharedkernel.TenantId;
 import com.amansi.vendormanagement.application.BusinessAdminService;
+import com.amansi.vendormanagement.application.CashPolicyService;
 import com.amansi.vendormanagement.application.VendorStaffService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -19,8 +20,10 @@ public class VendorStaffController {
 
     private final VendorStaffService service;
     private final BusinessAdminService businessAdminService;
+    private final CashPolicyService cash;
 
-    public VendorStaffController(VendorStaffService service, BusinessAdminService businessAdminService) {
+    public VendorStaffController(VendorStaffService service, BusinessAdminService businessAdminService, CashPolicyService cash) {
+        this.cash = cash;
         this.service = service;
         this.businessAdminService = businessAdminService;
     }
@@ -29,7 +32,7 @@ public class VendorStaffController {
     public VendorStaffSelfResponse me() {
         var account = service.getCurrentStaffAccount();
         var business = businessAdminService.getCurrentBusiness();
-        return VendorStaffSelfResponse.from(account, business);
+        return VendorStaffSelfResponse.from(account, business, cash.grantedTo(account));
     }
 
     @PostMapping

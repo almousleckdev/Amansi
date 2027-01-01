@@ -7,12 +7,16 @@ import '../../bookings/presentation/screens/booking_list_screen.dart';
 import '../../bookings/presentation/screens/bookings_screen.dart';
 import '../../money/presentation/screens/subscription_screen.dart';
 import '../../reviews/presentation/screens/reviews_screen.dart';
+import '../../table_service/presentation/screens/table_visit_screen.dart';
 import '../data/notification_type.dart';
 
-Widget? notificationDestination(NotificationType? type, VendorAccount? account) {
+Widget? notificationDestination(NotificationType? type, VendorAccount? account, {String? visitId}) {
   if (account == null) return null;
   if (type != null && type.isAboutTheSubscription && account.can(VendorPermission.financeRead)) {
     return const SubscriptionScreen();
+  }
+  if (type != null && type.isAboutATable && visitId != null && account.can(VendorPermission.orderRead)) {
+    return TableVisitScreen(visitId: visitId);
   }
   final canReadBookings = account.can(VendorPermission.bookingRead);
   return switch (type) {

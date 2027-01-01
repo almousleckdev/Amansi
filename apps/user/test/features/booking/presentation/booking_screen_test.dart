@@ -75,6 +75,9 @@ void main() {
 
   Finder button(String label) => find.widgetWithText(AmansiButton, label);
 
+  Finder contact(String label) =>
+      find.byWidgetPredicate((widget) => widget is AmansiContactButton && widget.label == label);
+
   testWidgets('the customer says they are coming, once', (tester) async {
     await open(tester);
     expect(find.text('Chez Fatou'), findsOneWidget);
@@ -149,11 +152,11 @@ void main() {
   testWidgets('the customer writes to the restaurant and finds the way', (tester) async {
     await open(tester);
 
-    await tester.tap(button('Itinéraire'));
+    await tester.tap(contact('Itinéraire'));
     await tester.pumpAndSettle();
     expect(external.directions, hasLength(1));
 
-    await tester.tap(button('Message'));
+    await tester.tap(contact('Message'));
     await tester.pumpAndSettle();
     expect(chat.calls, contains('booking:b-1'));
   });
@@ -293,7 +296,7 @@ void main() {
 
         expect(button('Supprimer'), findsOneWidget);
         expect(button('Modifier'), findsNothing);
-        expect(button('Message'), findsNothing);
+        expect(contact('Message'), findsNothing);
       });
     }
 

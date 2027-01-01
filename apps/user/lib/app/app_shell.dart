@@ -1,12 +1,13 @@
 import 'dart:async';
 
-import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_calls/amansi_calls.dart';
 import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_push/amansi_push.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../core/order_progress/current_bookings_provider.dart';
 import '../core/order_progress/order_progress_watcher.dart';
 import '../core/push/customer_push_reactions.dart';
@@ -14,17 +15,19 @@ import '../core/push/push_preference.dart';
 import '../core/push/push_registration_provider.dart';
 import '../features/addresses/presentation/providers/current_device_location_provider.dart';
 import '../features/explore/presentation/screens/explore_screen.dart';
-import '../features/notifications/presentation/providers/unread_count_provider.dart';
 import '../features/home/presentation/providers/nearby_storefront_list_provider.dart';
 import '../features/home/presentation/screens/home_screen.dart';
-import '../features/promotions/presentation/widgets/gift_of_the_day.dart';
+import '../features/notifications/presentation/providers/unread_count_provider.dart';
 import '../features/orders/presentation/providers/active_order_id_provider.dart';
 import '../features/orders/presentation/providers/order_history_provider.dart';
+import '../features/orders/presentation/screens/orders_screen.dart';
 import '../features/orders/presentation/widgets/active_order_banner.dart';
 import '../features/orders/presentation/widgets/arrival_alert.dart';
-import '../features/orders/presentation/screens/orders_screen.dart';
-import '../features/user_auth/presentation/providers/session_provider.dart';
 import '../features/profile/presentation/screens/profile_screen.dart';
+import '../features/promotions/presentation/widgets/gift_of_the_day.dart';
+import '../features/table_visit/presentation/providers/open_table_visits_provider.dart';
+import '../features/table_visit/presentation/widgets/open_table_banner.dart';
+import '../features/user_auth/presentation/providers/session_provider.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'floating_cart.dart';
 import 'shell_providers.dart';
@@ -48,6 +51,7 @@ class _AppShellState extends ConsumerState<AppShell> with PeriodicRefresh<AppShe
     unawaited(ref.read(currentDeviceLocationProvider.notifier).refresh());
     ref.invalidate(nearbyStorefrontListProvider);
     ref.invalidate(activeOrderIdProvider);
+    ref.invalidate(openTableVisitsProvider);
     ref.invalidate(currentBookingsProvider);
     ref.invalidate(unreadCountProvider);
     ref.invalidate(orderHistoryProvider);
@@ -101,6 +105,8 @@ class _AppShellState extends ConsumerState<AppShell> with PeriodicRefresh<AppShe
                         children: [
                           if (_tabsWithCart.contains(tab)) const FloatingCart(),
                           if (_tabsWithActiveOrder.contains(tab)) ...[
+                            const SizedBox(height: AmansiSpacing.s),
+                            const OpenTableBanner(),
                             const SizedBox(height: AmansiSpacing.s),
                             const ActiveOrderBanner(),
                           ],

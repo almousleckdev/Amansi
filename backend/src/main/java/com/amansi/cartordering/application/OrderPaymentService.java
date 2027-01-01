@@ -1,7 +1,7 @@
 package com.amansi.cartordering.application;
 
-import com.amansi.cartordering.domain.OrderStatus;
 import com.amansi.cartordering.domain.OrderSystemRepository;
+import com.amansi.cartordering.domain.TableOrderSystemRepository;
 import com.amansi.promotions.application.PromotionUsageService;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.modulith.NamedInterface;
@@ -17,12 +17,15 @@ import java.util.UUID;
 public class OrderPaymentService {
 
     private final OrderSystemRepository system;
+    private final TableOrderSystemRepository tables;
     private final ApplicationEventPublisher events;
     private final PromotionUsageService usage;
     private final Clock clock;
 
     public OrderPaymentService(
-            OrderSystemRepository system, ApplicationEventPublisher events, PromotionUsageService usage, Clock clock) {
+            OrderSystemRepository system, TableOrderSystemRepository tables, ApplicationEventPublisher events,
+            PromotionUsageService usage, Clock clock) {
+        this.tables = tables;
         this.system = system;
         this.usage = usage;
         this.events = events;
@@ -33,12 +36,10 @@ public class OrderPaymentService {
     public MarkPaidResult markPaid(UUID orderId) {
         if (system.markPaid(orderId, clock.instant())) {
             usage.consume(orderId);
+            tables.find(orderId).map(TableOrderPlaced::of).ifPresent(events::publishEvent);
             system.identityOf(orderId).ifPresent(order -> events.publishEvent(new OrderPaid(order.customerId(), order.businessId(), orderId, order.reference())));
             return MarkPaidResult.PLACED;
         }
-        return system.statusOf(orderId)
-            .filter(status -> status == OrderStatus.PLACED)
-            .map(status -> MarkPaidResult.ALREADY_PLACED)
-            .orElse(MarkPaidResult.NOT_PAYABLE);
+        return system.isWaitingForAnswer(orderId) ? MarkPaidResult.ALREADY_PLACED : MarkPaidResult.NOT_PAYABLE;
     }
 }

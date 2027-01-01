@@ -28,7 +28,7 @@ class AdminOrderRepositoryImpl implements AdminOrderRepository {
 
     @Override
     public Page<Order> search(AdminOrderFilter filter, PageRequest pageRequest) {
-        var conditions = new StringBuilder("true");
+        var conditions = new StringBuilder("kind = 'DELIVERY'");
         var parameters = new MapSqlParameterSource()
             .addValue("limit", pageRequest.size()).addValue("offset", pageRequest.offset());
         if (!filter.statuses().isEmpty()) {
@@ -46,7 +46,7 @@ class AdminOrderRepositoryImpl implements AdminOrderRepository {
         var text = filter.text();
         if (text != null && !text.isBlank()) {
             conditions.append(" and (reference ilike :text escape '\\' or business_display_name ilike :text escape '\\')");
-            parameters.addValue("text", "%" + escapeLike(text.trim()) + "%");
+            parameters.addValue("text", SearchText.containing(text));
         }
         var rows = named.query(
             "select " + OrderRows.COLUMNS + " from cartordering.orders where " + conditions
@@ -60,11 +60,7 @@ class AdminOrderRepositoryImpl implements AdminOrderRepository {
     @Override
     public Optional<Order> findById(UUID orderId) {
         var rows = adminJdbc.query(
-            "select " + OrderRows.COLUMNS + " from cartordering.orders where id = ?", OrderRows::map, orderId);
+            "select " + OrderRows.COLUMNS + " from cartordering.orders where id = ? and kind = 'DELIVERY'", OrderRows::map, orderId);
         return OrderRows.hydrate(named, rows).stream().findFirst();
-    }
-
-    private static String escapeLike(String text) {
-        return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
     }
 }

@@ -16,6 +16,8 @@ dependencies:
     path: ../../packages/application_form
   amansi_bookings:
     path: ../../packages/bookings
+  amansi_table_orders:
+    path: ../../packages/table_orders
   amansi_chat:
     path: ../../packages/chat
   amansi_design_system:

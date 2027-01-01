@@ -33,6 +33,9 @@ class BookingAgenda {
   final Set<DateTime> bookedDays;
   final List<VendorBooking> bookings;
 
+  DateTime? nextBookedDayAfter(DateTime day) =>
+      (bookedDays.where((booked) => booked.isAfter(day)).toList()..sort()).firstOrNull;
+
   int get guests => bookings.fold(0, (total, entry) => total + entry.booking.partySize);
 
   int get freeTables {

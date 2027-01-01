@@ -6,6 +6,7 @@ import com.amansi.identityinfrastructure.domain.TokenPurpose;
 import com.amansi.identityinfrastructure.infrastructure.AuthenticatedActorContext;
 import com.amansi.sharedkernel.PhoneNumber;
 import com.amansi.sharedkernel.TenantId;
+import com.amansi.vendormanagement.application.CashPolicyService;
 import com.amansi.vendormanagement.domain.AllLocations;
 import com.amansi.sharedkernel.BusinessType;
 import com.amansi.sharedkernel.Email;
@@ -27,6 +28,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 
 class VendorTenantContextFilterTests {
 
@@ -74,7 +76,7 @@ class VendorTenantContextFilterTests {
         var request = new MockHttpServletRequest(method, path);
         var response = new MockHttpServletResponse();
         var businesses = businessesWithStatus(status);
-        new VendorTenantContextFilter(repository, businesses).doFilter(request, response, new MockFilterChain());
+        new VendorTenantContextFilter(repository, businesses, mock(CashPolicyService.class)).doFilter(request, response, new MockFilterChain());
         return response;
     }
 

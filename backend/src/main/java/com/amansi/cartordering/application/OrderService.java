@@ -8,7 +8,6 @@ import com.amansi.cartordering.domain.OrderDiscountSource;
 import com.amansi.cartordering.domain.OrderDiscountTarget;
 import com.amansi.cartordering.domain.OrderDraft;
 import com.amansi.cartordering.domain.OrderLine;
-import com.amansi.cartordering.domain.OrderLineOption;
 import com.amansi.cartordering.domain.OrderPricing;
 import com.amansi.cartordering.domain.PricingConfig;
 import com.amansi.catalog.application.StorefrontMenuQueryService;
@@ -270,18 +269,9 @@ public class OrderService {
     }
 
     private static List<OrderLine> orderLinesOf(List<LineView> lines, PricedOrder promotions) {
-        var orderLines = new ArrayList<>(lines.stream().map(OrderService::orderLineOf).toList());
+        var orderLines = new ArrayList<>(lines.stream().map(OrderLines::of).toList());
         promotions.lineDiscounts().forEach(discount -> orderLines.set(
             discount.line(), orderLines.get(discount.line()).discountedBy(discount.promotionId(), discount.amount())));
         return orderLines;
-    }
-
-    private static OrderLine orderLineOf(LineView line) {
-        return OrderLine.of(
-            line.productId(), line.productName(), line.currentUnitPrice(), line.quantity(),
-            line.options().stream()
-                .map(option -> new OrderLineOption(option.id(), option.name(), option.priceDelta()))
-                .toList(),
-            line.imageUrl());
     }
 }

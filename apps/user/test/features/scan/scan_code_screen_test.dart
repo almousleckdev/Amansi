@@ -1,3 +1,4 @@
+import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +16,7 @@ import 'package:user_app/features/scan/presentation/providers/scan_sound_provide
 import 'package:user_app/features/scan/presentation/screens/scan_code_screen.dart';
 import 'package:user_app/features/referrals/presentation/widgets/attach_result_content.dart';
 import 'package:user_app/features/referrals/presentation/widgets/enter_code_sheet.dart';
+import 'package:user_app/features/scan/presentation/widgets/scan_frame.dart';
 import 'package:user_app/features/scan/presentation/widgets/scan_overlay.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
@@ -90,13 +92,29 @@ void main() {
     return AppLocalizations.of(tester.element(find.byType(ScanCodeScreen)));
   }
 
-  testWidgets('shows the scanner with a hint and a way to type the code instead', (tester) async {
-    final l10n = await pump(tester);
+  for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
+    testWidgets('only the back arrow, the frame, the light and the hint are shown on ${platform.name}', (tester) async {
+      final l10n = await pump(tester, platform: platform);
 
-    expect(find.byKey(const Key('fake_scanner')), findsOneWidget);
-    expect(find.text(l10n.scanHint), findsOneWidget);
-    expect(find.byKey(ScanCodeScreen.manualKey), findsOneWidget);
-  });
+      expect(find.byKey(const Key('fake_scanner')), findsOneWidget);
+      expect(find.text(l10n.scanHint), findsOneWidget);
+      expect(find.byType(AmansiAppBar), findsNothing);
+      expect(find.byKey(ScanCodeScreen.manualKey), findsNothing);
+      await tester.tap(find.byType(AmansiBackButton));
+      await tester.pumpAndSettle();
+      expect(find.byType(ScanCodeScreen), findsNothing);
+    });
+
+    testWidgets('the frame is in the middle of the ${platform.name} screen and the light well below it', (
+      tester,
+    ) async {
+      await pump(tester, platform: platform, size: const Size(390, 844));
+
+      final frame = tester.getRect(find.byType(ScanFrame));
+      expect(frame.center, const Offset(195, 422));
+      expect(tester.getRect(find.byKey(ScanOverlay.lightKey)).top - frame.bottom, greaterThanOrEqualTo(40));
+    });
+  }
 
   for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
     testWidgets('the light stays clear of the hint on a small ${platform.name} phone', (tester) async {
@@ -214,7 +232,8 @@ void main() {
     expect(repository.attachedTokens, [sampleToken]);
   });
 
-  testWidgets('the code can be typed or pasted instead', (tester) async {
+  testWidgets('without a camera the code can be typed or pasted instead', (tester) async {
+    cameraAvailable = false;
     final l10n = await pump(tester);
 
     await tester.tap(find.byKey(ScanCodeScreen.manualKey));
@@ -229,6 +248,7 @@ void main() {
   });
 
   testWidgets('a wrong code is explained inside the sheet so it can be corrected', (tester) async {
+    cameraAvailable = false;
     repository.attachFailure = referralRefusal('REFERRAL_EXPIRED');
     final l10n = await pump(tester);
 
@@ -244,6 +264,7 @@ void main() {
   });
 
   testWidgets('the join button waits for something to be typed', (tester) async {
+    cameraAvailable = false;
     await pump(tester);
 
     await tester.tap(find.byKey(ScanCodeScreen.manualKey));
@@ -345,8 +366,7 @@ void main() {
   testWidgets('speaks French', (tester) async {
     await pump(tester, locale: const Locale('fr'));
 
-    expect(find.text('Scanner un QR code'), findsOneWidget);
-    expect(find.text("Pointez la caméra vers le QR code de votre table ou l'invitation d'un ami"), findsOneWidget);
+    expect(find.text("QR code d'une table ou d'un ami"), findsOneWidget);
   });
 
   testWidgets('works with the iPhone style too', (tester) async {

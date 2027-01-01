@@ -51,8 +51,11 @@ Future<Uint8List> buildCardsDocument({
     final onPage = cards.skip(start).take(size.perPage);
     document.addPage(
       pw.Page(
-        pageFormat: page,
-        margin: const pw.EdgeInsets.all(margin),
+        pageTheme: pw.PageTheme(
+          pageFormat: page,
+          margin: const pw.EdgeInsets.all(margin),
+          buildBackground: (_) => pw.FullPage(ignoreMargins: true, child: pw.Container(color: PdfColors.white)),
+        ),
         build: (_) => pw.Wrap(children: [for (final card in onPage) drawn(card)]),
       ),
     );

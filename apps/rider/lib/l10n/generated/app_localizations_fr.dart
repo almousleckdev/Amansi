@@ -683,9 +683,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noPayoutAccount => 'Aucun compte de paiement';
 
   @override
-  String get profileTitle => 'Mon profil';
-
-  @override
   String get myVehicle => 'Mon véhicule';
 
   @override
@@ -1441,4 +1438,13 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get errorRequestAlreadyUsed =>
       'Votre première demande est déjà enregistrée. Vérifiez vos retraits.';
+
+  @override
+  String get myAccountSection => 'Mon compte';
+
+  @override
+  String get helpAndSettingsSection => 'Aide et réglages';
+
+  @override
+  String get myDocumentsTile => 'Mes documents';
 }
