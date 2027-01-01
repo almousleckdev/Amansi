@@ -18,5 +18,6 @@ public record ConversationResponse(
     @Nullable MessageResponse lastMessage,
     long unreadCount,
     long lastSequence,
-    @Nullable Instant lastMessageAt) {
+    @Nullable Instant lastMessageAt,
+    @Nullable ChatBookingResponse booking) {
 }

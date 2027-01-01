@@ -1,5 +1,5 @@
+import 'package:amansi_network/amansi_network.dart';
 import '../../../../core/providers/network_providers.dart';
-import '../../../../core/state/refreshable_controller.dart';
 import '../../data/team_member.dart';
 import '../../data/team_repository.dart';
 

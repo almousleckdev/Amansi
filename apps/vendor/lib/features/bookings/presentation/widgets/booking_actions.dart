@@ -14,10 +14,11 @@ import '../booking_refusal.dart';
 import '../refresh_bookings.dart';
 
 class BookingActions extends ConsumerStatefulWidget {
-  const BookingActions({super.key, required this.booking, this.tableIds, this.onDone});
+  const BookingActions({super.key, required this.booking, this.tables = const [], this.onDark = false, this.onDone});
 
   final BookingDto booking;
-  final List<String>? tableIds;
+  final List<BookingTable> tables;
+  final bool onDark;
   final VoidCallback? onDone;
 
   @override
@@ -32,9 +33,10 @@ class _BookingActionsState extends ConsumerState<BookingActions> with ApiActionR
   }
 
   Future<void> _accept() async {
+    final tables = [for (final table in widget.tables) table.id];
     final doneMessage = AppLocalizations.of(context).bookingAcceptedMessage;
     final accepted = await run(
-      () => ref.read(bookingRepositoryProvider).accept(widget.booking.id, tableIds: widget.tableIds),
+      () => ref.read(bookingRepositoryProvider).accept(widget.booking.id, tableIds: tables.isEmpty ? null : tables),
     );
     if (accepted && mounted) showAmansiMessage(context, doneMessage, tone: AmansiMessageTone.success);
     _finish(accepted);
@@ -66,7 +68,11 @@ class _BookingActionsState extends ConsumerState<BookingActions> with ApiActionR
     if (widget.booking.status == BookingStatus.accepted) {
       return SizedBox(
         width: double.infinity,
-        child: ActionButton.secondary(label: l10n.cancelBookingAction, onPressed: () => _refuse(BookingRefusal.cancel)),
+        child: ActionButton.secondary(
+          label: l10n.cancelBookingAction,
+          foregroundColor: AmansiColors.danger,
+          onPressed: () => _refuse(BookingRefusal.cancel),
+        ),
       );
     }
     return Row(
@@ -74,13 +80,20 @@ class _BookingActionsState extends ConsumerState<BookingActions> with ApiActionR
         Expanded(
           child: ActionButton.secondary(
             label: l10n.refuseAction,
+            foregroundColor: widget.onDark ? AmansiColors.surface : AmansiColors.textPrimary,
             onPressed: busy ? null : () => _refuse(BookingRefusal.decline),
           ),
         ),
         const SizedBox(width: AmansiSpacing.s),
         Expanded(
           flex: 2,
-          child: ActionButton(label: l10n.acceptAction, loading: busy, onPressed: _accept),
+          child: ActionButton(
+            label: widget.tables.isEmpty
+                ? l10n.acceptAction
+                : l10n.acceptAt(widget.tables.names(BookingStrings.of(context))),
+            loading: busy,
+            onPressed: _accept,
+          ),
         ),
       ],
     );

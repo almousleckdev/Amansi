@@ -4,7 +4,6 @@ import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/widgets/action_button.dart';
-import '../../../../core/widgets/bottom_action_bar.dart';
 import '../../../../core/widgets/filter_chip_bar.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../account/data/vendor_permission.dart';
@@ -21,7 +20,7 @@ import '../providers/waiting_bookings_provider.dart';
 import '../widgets/agenda_view.dart';
 import '../widgets/booking_readiness_card.dart';
 import '../widgets/bookings_start.dart';
-import '../widgets/requests_banner.dart';
+import '../widgets/answer_request_card.dart';
 import 'add_booking_screen.dart';
 import 'booking_list_screen.dart';
 import 'booking_setup_screen.dart';
@@ -63,7 +62,7 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with PeriodicRe
                         padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, AmansiSpacing.m, AmansiSpacing.m, 0),
                         child: BookingReadinessCard(location: location, setup: setup),
                       ),
-                    const RequestsBanner(),
+                    const AnswerRequestCard(),
                   ],
                 ),
         ),
@@ -100,7 +99,7 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with PeriodicRe
       ),
       body: _body(location, setup, mustStart: mustStart),
       bottomNavigationBar: can(VendorPermission.bookingUpdate) && location != null && !mustStart
-          ? BottomActionBar(
+          ? AmansiBottomBar(
               child: ActionButton(
                 label: l10n.addBookingAction,
                 onPressed: () => _open(AddBookingScreen(locationId: location.id)),

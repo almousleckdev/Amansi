@@ -115,10 +115,14 @@ class BookingTablesIntegrationTests extends PostgresRedisIntegrationTest {
     }
 
     private ResultActions book(String time, int partySize) throws Exception {
-        return send(post("/api/v1/customer/bookings"), customerToken(), """
+        return send(post("/api/v1/customer/bookings"), customerToken(), bookingBody(time, partySize));
+    }
+
+    private String bookingBody(String time, int partySize) {
+        return """
             {"locationId":"%s","date":"2026-10-10","time":"%s","partySize":%d,"occasion":"DINNER",
              "contactPhone":"+22370000001","items":[]}
-            """.formatted(location, time, partySize));
+            """.formatted(location, time, partySize);
     }
 
     private String booked(String time, int partySize) throws Exception {
@@ -296,6 +300,85 @@ class BookingTablesIntegrationTests extends PostgresRedisIntegrationTest {
             .andExpect(status().isConflict());
     }
 
+    private ResultActions move(String bookingId, String body) throws Exception {
+        return send(put("/api/v1/vendor/bookings/" + bookingId + "/tables"), ownerToken, body);
+    }
+
+    private ResultActions asCustomer(String bookingId, String token) throws Exception {
+        return mockMvc.perform(get("/api/v1/customer/bookings/" + bookingId).header("Authorization", token));
+    }
+
+    private String bookedBy(String token, String time) throws Exception {
+        return JsonPath.read(send(post("/api/v1/customer/bookings"), token, bookingBody(time, 2))
+            .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString(), "$.id");
+    }
+
+    @Test
+    void theCustomerSeesTheirTableOnlyOnceTheBookingIsAccepted() throws Exception {
+        send(post(tablesUrl()), ownerToken, table(6, 2, "Terrasse"));
+        var booking = bookedBy(awa, "19:00");
+        asCustomer(booking, awa).andExpect(status().isOk()).andExpect(jsonPath("$.tables", empty()));
+
+        accept(booking).andExpect(status().isOk());
+
+        asCustomer(booking, awa)
+            .andExpect(jsonPath("$.tables[*].number", contains(6))).andExpect(jsonPath("$.tables[0].area").value("Terrasse"))
+            .andExpect(jsonPath("$.endsAt").exists()).andExpect(jsonPath("$.tableChangedAt").doesNotExist());
+        mockMvc.perform(get("/api/v1/customer/bookings").header("Authorization", awa))
+            .andExpect(jsonPath("$.items[0].tables[*].number", contains(6)));
+        asCustomer(booking, customerToken()).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void aTableChangeIsShownToTheCustomerUntilTheBookingIsRevised() throws Exception {
+        start(3, 0, 0);
+        var tables = tableIds();
+        var booking = bookedBy(awa, "19:00");
+        acceptAt(booking, tables.get(0)).andExpect(status().isOk());
+
+        move(booking, tablesJson(tables.get(0))).andExpect(status().isOk());
+        asCustomer(booking, awa).andExpect(jsonPath("$.tableChangedAt").doesNotExist());
+
+        move(booking, "{\"tableIds\":[\"" + tables.get(2) + "\"],\"message\":\"Plus au calme\"}").andExpect(status().isOk());
+        asCustomer(booking, awa).andExpect(jsonPath("$.tables[*].number", contains(3)))
+            .andExpect(jsonPath("$.tableChangedAt").value(NOW.toString()));
+
+        send(put("/api/v1/customer/bookings/" + booking), awa, bookingBody("20:00", 2)).andExpect(status().isOk());
+        asCustomer(booking, awa).andExpect(jsonPath("$.tables", empty())).andExpect(jsonPath("$.tableChangedAt").doesNotExist());
+    }
+
+    @Test
+    void aTooLongWordIsRefusedAndNothingMoves() throws Exception {
+        start(2, 0, 0);
+        var tables = tableIds();
+        var booking = bookedBy(awa, "19:00");
+        acceptAt(booking, tables.get(0)).andExpect(status().isOk());
+
+        move(booking, "{\"tableIds\":[\"%s\"],\"message\":\"%s\"}".formatted(tables.get(1), "a".repeat(201)))
+            .andExpect(status().isBadRequest());
+
+        asCustomer(booking, awa).andExpect(jsonPath("$.tables[*].number", contains(1)));
+    }
+
+    @Test
+    void theRestaurantSeesHowManyTimesTheCustomerCameBeforeAndOnlyAtItsOwnTables() throws Exception {
+        start(3, 0, 0);
+        var customer = seed.customer("Awa Keita");
+        var token = "Bearer " + tokenService.issueAccessToken(
+            customer, ActorType.CUSTOMER, TokenPurpose.ACCESS, Duration.ofMinutes(15));
+        seed.pastVisit(customer, business, location, NOW.minus(Duration.ofDays(30)), "ARRIVED");
+        seed.pastVisit(customer, business, location, NOW.minus(Duration.ofDays(20)), "ARRIVED");
+        seed.pastVisit(customer, business, location, NOW.minus(Duration.ofDays(10)), "NO_SHOW");
+        var elsewhere = seed.business("Chez Bakary", "ACTIVE");
+        seed.pastVisit(
+            customer, elsewhere, seed.location(elsewhere, "Bakary", 12.64, -8.0, "OPEN", 5000),
+            NOW.minus(Duration.ofDays(5)), "ARRIVED");
+        var booking = bookedBy(token, "19:00");
+
+        mockMvc.perform(get("/api/v1/vendor/bookings/" + booking).header("Authorization", ownerToken))
+            .andExpect(jsonPath("$.customer.earlierVisits").value(2));
+    }
+
     @Test
     void twoAcceptancesOfOneTableAtTheSameMomentOnlyOneWins() throws Exception {
         start(1, 0, 0);
@@ -320,21 +403,6 @@ class BookingTablesIntegrationTests extends PostgresRedisIntegrationTest {
         assertThatThrownBy(() -> seed.holdTable(
                 UUID.fromString(second), business, table, "2026-10-10T20:00:00Z", "2026-10-10T22:00:00Z"))
             .hasMessageContaining("booking_table_once_at_a_time");
-    }
-
-    @Test
-    void aCustomerNeverSeesATable() throws Exception {
-        start(1, 0, 0);
-        var body = send(post("/api/v1/customer/bookings"), awa, """
-            {"locationId":"%s","date":"2026-10-10","time":"19:00","partySize":2,"occasion":"DINNER",
-             "contactPhone":"+22370000001","items":[]}
-            """.formatted(location)).andReturn().getResponse().getContentAsString();
-        String booking = JsonPath.read(body, "$.id");
-        accept(booking).andExpect(status().isOk());
-
-        mockMvc.perform(get("/api/v1/customer/bookings/" + booking).header("Authorization", awa))
-            .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("ACCEPTED"))
-            .andExpect(jsonPath("$.tables").doesNotExist());
     }
 
     @Test

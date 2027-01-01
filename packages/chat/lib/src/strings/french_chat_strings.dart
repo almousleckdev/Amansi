@@ -52,7 +52,7 @@ class FrenchChatStrings extends ChatStrings {
   @override
   String get sending => 'Envoi…';
   @override
-  String get endedNotice => 'Cette commande est terminée. Vous pouvez consulter l\'historique de la conversation.';
+  String get endedNotice => "L'échange est terminé. Vous pouvez relire la conversation.";
   @override
   String get riderNotAssignedNotice => 'Aucun livreur n\'a encore accepté cette commande.';
   @override
@@ -86,8 +86,6 @@ class FrenchChatStrings extends ChatStrings {
   @override
   String get deleteFailed => 'La conversation n\'a pas pu être supprimée. Réessayez.';
   @override
-  String get noOrderToChat => 'Passez une commande pour discuter avec ce restaurant.';
-  @override
   String get call => 'Appeler';
   @override
   String get callBack => 'Rappeler';
@@ -107,6 +105,16 @@ class FrenchChatStrings extends ChatStrings {
   String get callNoAnswer => 'Sans réponse';
   @override
   String get callFailed => 'Échec';
+  @override
+  String tableGiven(String tables) => 'Nouvelle table donnée : $tables';
+  @override
+  String newTable(String tables) => 'Votre nouvelle table : $tables';
+  @override
+  List<String> get bookingReplies => const [
+    'Votre table est prête.',
+    'Nous vous attendons.',
+    'Nous avons un peu de retard, merci de patienter.',
+  ];
   @override
   String unreadMessages(int count) => count == 1 ? '1 message non lu' : '$count messages non lus';
   @override

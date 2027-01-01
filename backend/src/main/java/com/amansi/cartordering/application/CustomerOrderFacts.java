@@ -1,5 +1,6 @@
 package com.amansi.cartordering.application;
 
+import java.util.Set;
 import com.amansi.cartordering.domain.CustomerOrderFactsReader;
 import org.springframework.modulith.NamedInterface;
 import org.springframework.stereotype.Service;
@@ -31,6 +32,11 @@ public class CustomerOrderFacts {
     @Transactional(readOnly = true)
     public boolean hasPaidOrderInProgress(UUID customerId) {
         return reader.hasPaidOrderInProgress(customerId);
+    }
+
+    @Transactional(readOnly = true)
+    public Set<UUID> restaurantsOrderedFrom(UUID customerId) {
+        return reader.businessesDeliveredFrom(customerId);
     }
 
     @Transactional(readOnly = true)

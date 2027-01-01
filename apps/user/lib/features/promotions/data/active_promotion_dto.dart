@@ -1,3 +1,5 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
+
 class ActivePromotionDto {
   const ActivePromotionDto({
     required this.id,
@@ -16,7 +18,7 @@ class ActivePromotionDto {
     name: json['name'] as String,
     description: json['description'] as String?,
     target: json['target'] as String,
-    kind: json['kind'] as String,
+    kind: DiscountKind.fromApi(json['kind'] as String),
     value: (json['value'] as num).toInt(),
     minimumOrder: (json['minimumOrder'] as num?)?.toInt(),
     newCustomersOnly: json['newCustomersOnly'] as bool,
@@ -27,13 +29,13 @@ class ActivePromotionDto {
   final String name;
   final String? description;
   final String target;
-  final String kind;
+  final DiscountKind kind;
   final int value;
   final int? minimumOrder;
   final bool newCustomersOnly;
   final DateTime? validUntil;
 
-  bool get isPercentage => kind == 'PERCENTAGE';
+  bool get isPercentage => kind == DiscountKind.percentage;
 
   bool get isFreeDelivery => target == 'DELIVERY_FEE' && isPercentage && value == 10000;
 }

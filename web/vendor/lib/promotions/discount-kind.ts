@@ -1,1 +1,1 @@
-export type DiscountKind = "PERCENTAGE" | "FIXED";
+export type DiscountKind = "PERCENTAGE" | "FIXED" | "ONE_FREE" | "SET_PRICE";

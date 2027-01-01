@@ -1,7 +1,7 @@
+import 'package:amansi_external_links/amansi_external_links.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../location/geo_position.dart';
-import '../location/location_permission_status.dart';
 import 'location_service_provider.dart';
 
 final currentDeviceLocationProvider = FutureProvider.autoDispose<GeoPosition?>((ref) async {

@@ -5,6 +5,9 @@ import 'package:user_app/features/restaurant/data/menu_product_dto.dart';
 import 'package:user_app/features/restaurant/data/option_group_dto.dart';
 import 'package:user_app/features/restaurant/data/option_dto.dart';
 
+import '../../promotions/support/fake_promotions_repository.dart';
+import '../support/fakes.dart';
+
 MoneyDto _xof(int amount) => MoneyDto(amountMinorUnits: amount, currency: 'XOF');
 
 OptionDto _option(String id, int delta) => OptionDto(id: id, name: id, priceDelta: _xof(delta));
@@ -112,5 +115,15 @@ void main() {
     }
 
     expect(selection.quantity, ItemSelection.maxQuantity);
+  });
+
+  test('a promotion is taken off once, so the amount shown is never below what is paid', () {
+    final selection = ItemSelection(
+      buildProduct(price: 6500, optionGroups: [buildSizeGroup()], promotion: buildDishPrice(price: 5200)),
+    )..toggle(buildSizeGroup(), 'large');
+
+    expect(selection.currentUnitPrice, xof(5700));
+    selection.incrementQuantity();
+    expect(selection.total, xof(12700));
   });
 }

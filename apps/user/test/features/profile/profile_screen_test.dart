@@ -22,7 +22,7 @@ import 'package:user_app/features/wishlist/presentation/screens/wishlist_screen.
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
 import '../home/support/fakes.dart' as home;
-import '../../core/platform/support/fake_external_actions.dart';
+import '../../core/platform/support/fake_sharing_actions.dart';
 import '../addresses/support/fakes.dart';
 import '../footprint/support/fake_footprint_repository.dart';
 import '../tips/support/fake_tip_repository.dart';
@@ -35,7 +35,7 @@ import '../../support/chat_test_overrides.dart';
 Widget _harness(
   FakeCustomerProfileRepository repository, {
   TargetPlatform platform = TargetPlatform.android,
-  FakeExternalActions? external,
+  FakeSharingActions? external,
 }) {
   return ProviderScope(
     overrides: [
@@ -66,7 +66,7 @@ Future<AppLocalizations> _pumpProfile(
   WidgetTester tester, {
   FakeCustomerProfileRepository? repository,
   TargetPlatform platform = TargetPlatform.android,
-  FakeExternalActions? external,
+  FakeSharingActions? external,
 }) async {
   tester.view.physicalSize = const Size(800, 3000);
   tester.view.devicePixelRatio = 1;
@@ -190,7 +190,7 @@ void main() {
   });
 
   testWidgets('Open shop, Join rider and Partner up open the matching Naddina website page', (tester) async {
-    final external = FakeExternalActions();
+    final external = FakeSharingActions();
     final l10n = await _pumpProfile(tester, external: external);
 
     for (final label in [l10n.openShopTitle, l10n.joinRiderTitle, l10n.partnerUpTitle]) {

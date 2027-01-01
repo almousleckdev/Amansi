@@ -8,7 +8,7 @@ import 'package:user_app/features/diagnostics/presentation/providers/network_dia
 import 'package:user_app/features/diagnostics/presentation/screens/network_diagnostics_screen.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
-import '../../core/platform/support/fake_external_actions.dart';
+import '../../core/platform/support/fake_sharing_actions.dart';
 import '../../support/push_test_overrides.dart';
 import 'support/fake_location_service.dart';
 import 'support/fake_server_probe.dart';
@@ -18,7 +18,7 @@ void main() {
     WidgetTester tester, {
     FakeServerProbe? probe,
     FakeLocationService? location,
-    FakeExternalActions? external,
+    FakeSharingActions? external,
   }) async {
     await tester.pumpWidget(
       ProviderScope(
@@ -26,7 +26,7 @@ void main() {
           ...pushTestOverrides(),
           serverProbeProvider.overrideWithValue(probe ?? FakeServerProbe()),
           locationServiceProvider.overrideWithValue(location ?? FakeLocationService()),
-          externalActionsProvider.overrideWithValue(external ?? FakeExternalActions()),
+          externalActionsProvider.overrideWithValue(external ?? FakeSharingActions()),
         ],
         child: const MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -70,7 +70,7 @@ void main() {
   });
 
   testWidgets('offers to open the phone settings', (tester) async {
-    final external = FakeExternalActions();
+    final external = FakeSharingActions();
     await pump(tester, external: external);
 
     await tester.tap(find.byKey(NetworkDiagnosticsScreen.settingsKey));

@@ -6,5 +6,6 @@ import org.jspecify.annotations.Nullable;
 
 public record StorefrontMenuProductResponse(
     UUID id, String name, @Nullable String description, StorefrontMenuPriceResponse price, StorefrontMenuCategoryResponse category,
-    List<String> images, List<OptionGroup> optionGroups) {
+    List<String> images, List<OptionGroup> optionGroups,
+    @Nullable DishPromotionPriceResponse promotion, boolean isNew) {
 }

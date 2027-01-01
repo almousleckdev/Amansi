@@ -24,6 +24,7 @@ class StorefrontLocationDto {
     required this.canOrder,
     this.cannotOrderReason,
     this.previewProducts = const [],
+    this.newSince,
   });
 
   final String id;
@@ -45,6 +46,7 @@ class StorefrontLocationDto {
   final bool canOrder;
   final String? cannotOrderReason;
   final List<PreviewProductDto> previewProducts;
+  final DateTime? newSince;
 
   factory StorefrontLocationDto.fromJson(Map<String, dynamic> json) {
     final business = json['business'] as Map<String, dynamic>;
@@ -72,6 +74,7 @@ class StorefrontLocationDto {
       previewProducts: json['previewProducts'] == null
           ? const []
           : readObjectList(json['previewProducts'], PreviewProductDto.fromJson),
+      newSince: json['newSince'] == null ? null : DateTime.parse(json['newSince'] as String),
     );
   }
 }

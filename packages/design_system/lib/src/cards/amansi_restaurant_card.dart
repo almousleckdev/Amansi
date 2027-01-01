@@ -4,7 +4,7 @@ import '../icons/amansi_icons.dart';
 import '../icons/amansi_icon.dart';
 import '../tokens/amansi_colors.dart';
 import '../tokens/amansi_spacing.dart';
-import 'amansi_image_tile.dart';
+import 'amansi_tagged_image.dart';
 import 'amansi_status_tone.dart';
 import 'amansi_status_pill.dart';
 
@@ -13,6 +13,7 @@ class AmansiRestaurantCard extends StatelessWidget {
     super.key,
     required this.name,
     this.imageUrl,
+    this.imageTag,
     this.rating,
     this.ratingCount = 0,
     required this.distanceKm,
@@ -34,6 +35,7 @@ class AmansiRestaurantCard extends StatelessWidget {
 
   final String name;
   final String? imageUrl;
+  final String? imageTag;
   final double? rating;
   final int ratingCount;
   final double? distanceKm;
@@ -63,7 +65,11 @@ class AmansiRestaurantCard extends StatelessWidget {
           color: AmansiColors.surface,
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
-            BoxShadow(color: AmansiColors.textPrimary.withValues(alpha: 0.05), blurRadius: 12, offset: const Offset(0, 3)),
+            BoxShadow(
+              color: AmansiColors.textPrimary.withValues(alpha: 0.05),
+              blurRadius: 12,
+              offset: const Offset(0, 3),
+            ),
           ],
         ),
         child: AmansiTappable(
@@ -75,7 +81,7 @@ class AmansiRestaurantCard extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    AmansiImageTile(url: imageUrl, size: imageSize),
+                    AmansiTaggedImage(url: imageUrl, size: imageSize, tag: imageTag),
                     const SizedBox(width: AmansiSpacing.m - 4),
                     Expanded(
                       child: Column(
@@ -187,7 +193,10 @@ class _MetaRow extends StatelessWidget {
             ],
           ),
         if (distance != null)
-          Text('${distance.toStringAsFixed(1)} km', style: const TextStyle(color: AmansiColors.textMuted, fontSize: 13)),
+          Text(
+            '${distance.toStringAsFixed(1)} km',
+            style: const TextStyle(color: AmansiColors.textMuted, fontSize: 13),
+          ),
       ],
     );
   }
@@ -207,7 +216,10 @@ class _Tag extends StatelessWidget {
         borderRadius: BorderRadius.circular(6),
         border: Border.all(color: AmansiColors.primary.withValues(alpha: 0.25)),
       ),
-      child: Text(label, style: const TextStyle(color: AmansiColors.primary, fontSize: 11, fontWeight: FontWeight.w600)),
+      child: Text(
+        label,
+        style: const TextStyle(color: AmansiColors.primary, fontSize: 11, fontWeight: FontWeight.w600),
+      ),
     );
   }
 }
@@ -226,7 +238,10 @@ class _OfferTag extends StatelessWidget {
         borderRadius: BorderRadius.circular(6),
         border: Border.all(color: AmansiColors.danger.withValues(alpha: 0.35)),
       ),
-      child: Text(label, style: const TextStyle(color: AmansiColors.danger, fontSize: 11, fontWeight: FontWeight.w600)),
+      child: Text(
+        label,
+        style: const TextStyle(color: AmansiColors.danger, fontSize: 11, fontWeight: FontWeight.w600),
+      ),
     );
   }
 }

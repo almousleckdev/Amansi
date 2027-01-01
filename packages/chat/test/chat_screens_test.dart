@@ -316,7 +316,7 @@ void main() {
 
       expect(find.text('Thanks for the order'), findsOneWidget);
       expect(find.byKey(ChatNoticeBanner.bannerKey), findsOneWidget);
-      expect(find.text('This order has ended. You can view the chat history.'), findsOneWidget);
+      expect(find.text('This exchange has ended. You can still read the conversation.'), findsOneWidget);
       expect(find.byKey(ChatComposer.inputKey), findsNothing);
       expect(find.byKey(ChatComposer.sendKey), findsNothing);
     });
@@ -325,7 +325,7 @@ void main() {
       harness.api.detail = chatConversation(ended: true, canSend: false, blockedCode: 'CHAT_ENDED');
       await pumpConversation(tester, locale: const Locale('fr'));
 
-      expect(find.textContaining("Cette commande est terminée"), findsOneWidget);
+      expect(find.textContaining("L'échange est terminé"), findsOneWidget);
     });
 
     testWidgets('explains that the rider has not accepted yet', (tester) async {
@@ -344,7 +344,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(ChatComposer.inputKey), findsNothing);
-      expect(find.text('This order has ended. You can view the chat history.'), findsOneWidget);
+      expect(find.text('This exchange has ended. You can still read the conversation.'), findsOneWidget);
     });
 
     testWidgets('shows a message that arrives while the chat is open', (tester) async {

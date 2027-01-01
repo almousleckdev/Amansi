@@ -1,5 +1,6 @@
 package com.amansi.promotions.infrastructure;
 
+import com.amansi.promotions.domain.GiftTerms;
 import com.amansi.promotions.domain.DiscountKind;
 import com.amansi.promotions.domain.DiscountTarget;
 import com.amansi.promotions.domain.DiscountTerms;
@@ -100,5 +101,10 @@ final class OfferColumns {
 
     static String escapeLike(String text) {
         return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+    }
+
+    static @Nullable GiftTerms giftTermsOf(ResultSet rs, String amountColumn, String minimumColumn) throws SQLException {
+        var amount = longOrNull(rs, amountColumn);
+        return amount == null ? null : new GiftTerms(amount, rs.getLong(minimumColumn));
     }
 }

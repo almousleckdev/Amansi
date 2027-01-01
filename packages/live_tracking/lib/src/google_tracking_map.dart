@@ -16,7 +16,6 @@ class GoogleTrackingMap extends StatefulWidget {
 }
 
 class _GoogleTrackingMapState extends State<GoogleTrackingMap> with SingleTickerProviderStateMixin {
-  static const _routeColor = Color(0xFF1B3B36);
   static const _routeWidth = 6;
   static const _boundsPadding = 90.0;
   static const _singlePointZoom = 15.0;
@@ -174,7 +173,7 @@ class _GoogleTrackingMapState extends State<GoogleTrackingMap> with SingleTicker
         if (route.length > 1)
           maps.Polyline(
             polylineId: const maps.PolylineId('route'),
-            color: _routeColor,
+            color: AmansiColors.primary,
             width: _routeWidth,
             jointType: maps.JointType.round,
             startCap: maps.Cap.roundCap,

@@ -7,7 +7,6 @@ import '../../../rider_tracking/presentation/order_rider_section.dart';
 import '../../data/order_status.dart';
 import '../../data/vendor_order.dart';
 import '../providers/order_provider.dart';
-import '../../../../core/widgets/bottom_action_bar.dart';
 import '../widgets/order_actions.dart';
 import '../widgets/order_customer_card.dart';
 import '../widgets/order_dishes.dart';
@@ -50,7 +49,7 @@ class OrderDetailsScreen extends ConsumerWidget {
         itemBuilder: (_, index) => sections[index],
       ),
       bottomNavigationBar: _answerable.contains(current.status)
-          ? BottomActionBar(child: OrderActions(order: current, canCancel: true))
+          ? AmansiBottomBar(child: OrderActions(order: current, canCancel: true))
           : null,
     );
   }

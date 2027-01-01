@@ -1,4 +1,4 @@
-import 'feedback_kind.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'support_category.dart';
 import 'support_contacts_dto.dart';
 

@@ -1,6 +1,5 @@
 import 'package:amansi_location_picker/amansi_location_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:geolocator/geolocator.dart';
 
 void main() {
   test('LatLng exposes the coordinates it was built with', () {
@@ -8,15 +7,5 @@ void main() {
 
     expect(point.latitude, 12.6392);
     expect(point.longitude, -8.0029);
-  });
-
-  test('GeolocatorLocationService maps every geolocator permission to LocationPermissionStatus', () {
-    final service = GeolocatorLocationService();
-
-    expect(service.mapPermissionForTest(LocationPermission.always), LocationPermissionStatus.granted);
-    expect(service.mapPermissionForTest(LocationPermission.whileInUse), LocationPermissionStatus.granted);
-    expect(service.mapPermissionForTest(LocationPermission.denied), LocationPermissionStatus.denied);
-    expect(service.mapPermissionForTest(LocationPermission.deniedForever), LocationPermissionStatus.deniedForever);
-    expect(service.mapPermissionForTest(LocationPermission.unableToDetermine), LocationPermissionStatus.notRequested);
   });
 }

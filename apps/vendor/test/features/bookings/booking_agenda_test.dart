@@ -17,9 +17,11 @@ void main() {
     leftAt: leftAt,
   );
 
+  BookingAgenda agendaOf(List<VendorBooking> bookings) =>
+      BookingAgenda(date: noon, seats: 40, tables: 3, bookedDays: const {}, bookings: bookings);
+
   List<(int, int)> loadOf(List<VendorBooking> bookings) => [
-    for (final hour in BookingAgenda(date: noon, seats: 40, bookedDays: const {}, bookings: bookings).hours)
-      (hour.startsAt.hour, hour.guests),
+    for (final hour in agendaOf(bookings).hours) (hour.startsAt.hour, hour.guests),
   ];
 
   test('each hour counts the most guests present at one moment', () {
@@ -41,4 +43,19 @@ void main() {
   });
 
   test('a day without bookings has no hours', () => expect(loadOf([]), isEmpty));
+
+  test('the evening starts at 17:00', () {
+    final agenda = agendaOf([at(0, 2), at(299, 3), at(300, 4)]);
+
+    expect(agenda.midday.map((entry) => entry.booking.partySize), [2, 3]);
+    expect(agenda.evening.map((entry) => entry.booking.partySize), [4]);
+    expect(agenda.guests, 9);
+  });
+
+  test('a table kept twice counts once, and a freed table is free again', () {
+    VendorBooking seated(int table, {DateTime? leftAt}) =>
+        testBooking('b$table', status: BookingStatus.accepted, tables: [testTable(table)], leftAt: leftAt);
+
+    expect(agendaOf([seated(1), seated(1), seated(2, leftAt: noon)]).freeTables, 2);
+  });
 }

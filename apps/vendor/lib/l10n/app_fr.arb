@@ -847,9 +847,7 @@
   "closedThatDayReason": "Nous serons fermés",
   "callCustomerAction": "Appeler le client",
   "bookingReceivedFact": "Demande reçue",
-  "bookingDishesTitle": "Plats choisis",
   "nothingPaidNotice": "Rien n'est payé d'avance.",
-  "estimatedTotalFact": "Total estimé",
   "bookingSlotFullMessage": "Il ne reste pas assez de places à cette heure.",
   "bookingPassedMessage": "L'heure de cette réservation est passée.",
   "reviewsTitle": "Avis",
@@ -1332,15 +1330,14 @@
   "stepDone": "Fait",
   "yourTablesStep": "Vos tables",
   "noTablesNoBookings": "Tant que vos tables ne sont pas enregistrées, les clients ne voient pas le bouton « Réserver ».",
-  "guestExpected": "Prévue",
-  "guestArrived": "Sur place",
-  "guestLeft": "Terminée",
+  "guestExpected": "Attendu",
+  "guestArrived": "À table",
+  "guestLeft": "Parti",
   "guestDidNotCome": "Pas venu",
   "guestArrivedAction": "Le client est arrivé",
-  "guestDidNotComeAction": "Le client n'est pas venu",
+  "guestDidNotComeAction": "Pas venu",
   "freeTableAction": "Libérer la table",
   "correctAttendanceAction": "Corriger",
-  "attendanceTitle": "Venue du client",
   "attendanceLater": "Vous pourrez noter l'arrivée à partir d'une heure avant.",
   "attendanceClosed": "La journée est terminée.",
   "chooseTablesTitle": "Choisir les tables",
@@ -1376,7 +1373,7 @@
   "@notificationBookingDayMessage": { "placeholders": { "count": { "type": "int" }, "when": { "type": "String" } } },
   "notificationBookingSoonTitle": "Réservation dans une heure",
   "notificationBookingAttendanceTitle": "Le client est-il arrivé ?",
-  "guestConfirmed": "Confirmée",
+  "guestConfirmed": "Confirmé",
   "notificationBookingStillWaitingTitle": "Une réservation attend votre réponse",
   "notificationBookingStillWaitingMessage": "Répondez au client avant que sa demande ne se ferme.",
   "addBookingAction": "Ajouter une réservation",
@@ -1427,14 +1424,8 @@
   "touchTableHint": "Touchez une table pour changer son numéro, ses places ou son emplacement.",
   "anotherTableSizeAction": "Une autre taille de table",
   "firstTablesSaved": "Vos tables sont enregistrées",
-  "requestsToAnswer": "{count, plural, =1{1 demande à répondre} other{{count} demandes à répondre}}",
-  "@requestsToAnswer": { "placeholders": { "count": { "type": "int" } } },
   "requestsCloseNote": "Sans réponse, une demande se ferme seule.",
-  "answerRequestsAction": "Répondre",
-  "seeRequestsAction": "Voir",
   "bookingRequestsTitle": "Demandes",
-  "dayBookings": "{count, plural, =1{1 réservation} other{{count} réservations}}, {guests}",
-  "@dayBookings": { "placeholders": { "count": { "type": "int" }, "guests": { "type": "String" } } },
   "soonOffersTitle": "Bientôt",
   "offlineOffersTitle": "Pas en ligne",
   "overOffersTitle": "Terminées",
@@ -1466,14 +1457,7 @@
   "occasionNewAddressHint": "L'annoncer au quartier",
   "occasionAnniversary": "Votre anniversaire",
   "occasionAnniversaryHint": "Un an de plus",
-  "occasionNewYear": "Nouvel An",
-  "occasionNewYearHint": "Bien commencer l'année",
-  "occasionRamadan": "Ramadan et Korité",
-  "occasionRamadanHint": "Rupture et fête",
-  "occasionTabaski": "Tabaski",
-  "occasionTabaskiHint": "La fête en famille",
-  "occasionIndependence": "Indépendance",
-  "occasionIndependenceHint": "La fête nationale",
+  "feastDateToConfirm": "Date à confirmer",
   "occasionOtherFeast": "Une autre fête",
   "occasionOtherFeastHint": "Noël, Maouloud, Saint-Valentin…",
   "occasionQuietHours": "Heures creuses",
@@ -1525,11 +1509,80 @@
   "untilHourLabel": "À",
   "sameHoursMessage": "Les deux heures doivent être différentes",
   "chooseADayMessage": "Choisissez au moins un jour.",
+  "oneFreeChoice": "1 acheté, 1 offert",
+  "setMenuChoice": "Menu à prix fixe",
+  "setMenuLabel": "Menu à {price}",
+  "@setMenuLabel": {"placeholders": {"price": {"type": "String"}}},
+  "setMenuPriceLabel": "Prix du menu",
+  "oneFreeNote": "Pour deux fois le même plat, le moins cher est offert, options comprises.",
+  "setMenuNote": "Un exemplaire de chaque plat choisi. Les options payantes restent à la charge du client.",
+  "twoOfDish": "2 × {dish}",
+  "@twoOfDish": {"placeholders": {"dish": {"type": "String"}}},
+  "setMenuDishMissingMessage": "Un plat de ce menu n'est plus à la carte.",
+  "setMenuNotCheaperMessage": "Le prix du menu doit être plus bas que celui des plats achetés séparément.",
   "discountTooHighMessage": "La remise ne peut pas dépasser 70 % du prix d'un plat.",
   "promotionWithoutDishMessage": "Il n'y a aucun plat dans cette promotion.",
   "priceRaisedRecentlyMessage": "Le prix d'un plat a augmenté il y a moins de 7 jours. Retirez-le ou attendez.",
   "dishInPromotionMessage": "Ce plat est en promotion. Terminez la promotion avant d'augmenter son prix.",
   "notificationOfferPausedTitle": "Offre mise en pause",
   "notificationOfferPausedMessage": "Naddina a mis en pause « {offer} ».",
-  "@notificationOfferPausedMessage": {"placeholders": {"offer": {"type": "String"}}}
+  "@notificationOfferPausedMessage": {"placeholders": {"offer": {"type": "String"}}},
+  "toAnswerTitle": "À répondre",
+  "firstOfRequests": "1 sur {count}",
+  "@firstOfRequests": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "acceptAt": "Accepter, {tables}",
+  "@acceptAt": {
+    "placeholders": {
+      "tables": {
+        "type": "String"
+      }
+    }
+  },
+  "freeTablesLabel": "Tables libres",
+  "middayTitle": "Midi",
+  "eveningTitle": "Soir",
+  "bookingsCount": "{count, plural, =1{1 réservation} other{{count} réservations}}",
+  "@bookingsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "visitNumber": "{visit, plural, =1{1re visite chez vous} other{{visit}e visite chez vous}}",
+  "@visitNumber": {
+    "placeholders": {
+      "visit": {
+        "type": "int"
+      }
+    }
+  },
+  "changeTableTitle": "Changer de table",
+  "currentTable": "Actuelle",
+  "otherTables": "Autres tables",
+  "guestToldOfChange": "Le client sera prévenu du changement.",
+  "wordForGuestHint": "Ajouter un mot (facultatif)",
+  "seatAt": "Mettre {tables}",
+  "@seatAt": {
+    "placeholders": {
+      "tables": {
+        "type": "String"
+      }
+    }
+  },
+  "dishesToPrepare": "À préparer pour {time}",
+  "@dishesToPrepare": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "collectOnSite": "À encaisser sur place"
 }

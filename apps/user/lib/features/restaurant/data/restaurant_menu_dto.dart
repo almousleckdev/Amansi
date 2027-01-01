@@ -17,4 +17,9 @@ class RestaurantMenuDto {
   final List<MenuProductDto> uncategorized;
 
   Iterable<MenuProductDto> get allProducts => [...menuGroups.expand((group) => group.products), ...uncategorized];
+
+  List<MenuProductDto> get promotedProducts => {
+    for (final product in allProducts)
+      if (product.promotion != null) product.id: product,
+  }.values.toList();
 }

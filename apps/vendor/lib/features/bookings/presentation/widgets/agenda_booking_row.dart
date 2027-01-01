@@ -6,7 +6,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/vendor_booking.dart';
 import '../attendance_words.dart';
 import '../screens/booking_details_screen.dart';
-import '../table_words.dart';
+import 'package:intl/intl.dart';
 
 class AgendaBookingRow extends StatelessWidget {
   const AgendaBookingRow({super.key, required this.entry});
@@ -29,7 +29,9 @@ class AgendaBookingRow extends StatelessWidget {
               formatOperatingTime(booking.startsAt),
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AmansiColors.textPrimary),
             ),
-            const SizedBox(width: AmansiSpacing.m),
+            const SizedBox(width: AmansiSpacing.s),
+            AmansiAvatar(imageUrl: entry.client?.avatarUrl, size: 40, backgroundColor: AmansiColors.surfaceMuted),
+            const SizedBox(width: AmansiSpacing.s),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -39,20 +41,30 @@ class AgendaBookingRow extends StatelessWidget {
                     style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AmansiColors.textPrimary),
                   ),
                   Text(
-                    '${strings.guests(booking.partySize)} · ${strings.purpose(booking)}',
+                    '${strings.guests(booking.partySize)}, ${strings.purpose(booking)}',
                     style: const TextStyle(fontSize: 13, color: AmansiColors.textMuted),
                   ),
-                  if (entry.tables.isNotEmpty)
-                    Text(
-                      entry.tables.summary(l10n),
-                      style: const TextStyle(fontSize: 13, color: AmansiColors.primarySoft),
-                    ),
                 ],
               ),
             ),
             const SizedBox(width: AmansiSpacing.s),
             AmansiRowTrailing(
-              child: AmansiStatusPill(label: entry.attendanceLabel(l10n), tone: entry.attendanceTone),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                spacing: AmansiSpacing.xs,
+                children: [
+                  if (entry.tables.isNotEmpty)
+                    Text(
+                      toBeginningOfSentenceCase(entry.tables.names(strings)),
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AmansiColors.primarySoft,
+                      ),
+                    ),
+                  AmansiStatusPill(label: entry.attendanceLabel(l10n), tone: entry.attendanceTone),
+                ],
+              ),
             ),
           ],
         ),

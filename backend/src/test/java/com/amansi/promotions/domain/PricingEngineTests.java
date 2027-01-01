@@ -130,8 +130,8 @@ class PricingEngineTests {
 
     @Test
     void aTieIsBrokenByPriorityThenByIdSoTheResultNeverChanges() {
-        var lowDetails = new PromotionDetails(null, "Low", null, PromotionScope.PLATFORM_WIDE, List.of(), PromotionAudience.EVERYONE, fixed(DiscountTarget.FOOD, 500), Funding.platform(), null, null, null, Offers.OPEN, 1, PromotionOccasion.OTHER, PromotionSelection.wholeMenu(), null);
-        var highDetails = new PromotionDetails(null, "High", null, PromotionScope.PLATFORM_WIDE, List.of(), PromotionAudience.EVERYONE, fixed(DiscountTarget.FOOD, 500), Funding.platform(), null, null, null, Offers.OPEN, 9, PromotionOccasion.OTHER, PromotionSelection.wholeMenu(), null);
+        var lowDetails = new PromotionDetails(null, "Low", null, PromotionScope.PLATFORM_WIDE, List.of(), PromotionAudience.EVERYONE, fixed(DiscountTarget.FOOD, 500), Funding.platform(), null, null, null, Offers.OPEN, 1, PromotionOccasion.OTHER, PromotionSelection.wholeMenu(), null, null);
+        var highDetails = new PromotionDetails(null, "High", null, PromotionScope.PLATFORM_WIDE, List.of(), PromotionAudience.EVERYONE, fixed(DiscountTarget.FOOD, 500), Funding.platform(), null, null, null, Offers.OPEN, 9, PromotionOccasion.OTHER, PromotionSelection.wholeMenu(), null, null);
         var low = Offers.with(lowDetails, PromotionOwner.PLATFORM);
         var high = Offers.with(highDetails, PromotionOwner.PLATFORM);
 
@@ -227,9 +227,9 @@ class PricingEngineTests {
 
     @Test
     void aPromotionOnlyAppliesInsideItsWindowScopeAudienceAndMinimum() {
-        var firstOrder = new PromotionDetails(null, "First", null, PromotionScope.PLATFORM_WIDE, List.of(), PromotionAudience.NEW_CUSTOMERS, fixed(DiscountTarget.FOOD, 500), Funding.platform(), null, null, null, Offers.OPEN, 0, PromotionOccasion.OTHER, PromotionSelection.wholeMenu(), null);
-        var atTwoLocations = new PromotionDetails(null, "Elsewhere", null, PromotionScope.LOCATIONS, List.of(UUID.randomUUID()), PromotionAudience.EVERYONE, fixed(DiscountTarget.FOOD, 500), Funding.vendor(), null, null, null, Offers.OPEN, 0, PromotionOccasion.OTHER, PromotionSelection.wholeMenu(), null);
-        var minimum = new PromotionDetails(null, "Big", null, PromotionScope.PLATFORM_WIDE, List.of(), PromotionAudience.EVERYONE, new DiscountTerms(DiscountTarget.FOOD, DiscountKind.FIXED, 500, null, 50_000L), Funding.platform(), null, null, null, Offers.OPEN, 0, PromotionOccasion.OTHER, PromotionSelection.wholeMenu(), null);
+        var firstOrder = new PromotionDetails(null, "First", null, PromotionScope.PLATFORM_WIDE, List.of(), PromotionAudience.NEW_CUSTOMERS, fixed(DiscountTarget.FOOD, 500), Funding.platform(), null, null, null, Offers.OPEN, 0, PromotionOccasion.OTHER, PromotionSelection.wholeMenu(), null, null);
+        var atTwoLocations = new PromotionDetails(null, "Elsewhere", null, PromotionScope.LOCATIONS, List.of(UUID.randomUUID()), PromotionAudience.EVERYONE, fixed(DiscountTarget.FOOD, 500), Funding.vendor(), null, null, null, Offers.OPEN, 0, PromotionOccasion.OTHER, PromotionSelection.wholeMenu(), null, null);
+        var minimum = new PromotionDetails(null, "Big", null, PromotionScope.PLATFORM_WIDE, List.of(), PromotionAudience.EVERYONE, new DiscountTerms(DiscountTarget.FOOD, DiscountKind.FIXED, 500, null, 50_000L), Funding.platform(), null, null, null, Offers.OPEN, 0, PromotionOccasion.OTHER, PromotionSelection.wholeMenu(), null, null);
         var promotions = List.of(
             Offers.with(firstOrder, PromotionOwner.PLATFORM),
             Offers.with(atTwoLocations, PromotionOwner.VENDOR),
@@ -258,7 +258,7 @@ class PricingEngineTests {
 
     @Test
     void promotionLimitsPerCustomerTotalAndBudget() {
-        var details = new PromotionDetails(null, "Limited", null, PromotionScope.PLATFORM_WIDE, List.of(), PromotionAudience.EVERYONE, fixed(DiscountTarget.FOOD, 1_000), Funding.platform(), 1, 100, 5_000L, Offers.OPEN, 0, PromotionOccasion.OTHER, PromotionSelection.wholeMenu(), null);
+        var details = new PromotionDetails(null, "Limited", null, PromotionScope.PLATFORM_WIDE, List.of(), PromotionAudience.EVERYONE, fixed(DiscountTarget.FOOD, 1_000), Funding.platform(), 1, 100, 5_000L, Offers.OPEN, 0, PromotionOccasion.OTHER, PromotionSelection.wholeMenu(), null, null);
         var promotion = Offers.with(details, PromotionOwner.PLATFORM);
         var context = order(10_000, 0, 0);
 

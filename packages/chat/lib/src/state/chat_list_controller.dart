@@ -6,7 +6,6 @@ import '../models/chat_conversation.dart';
 import '../models/chat_event.dart';
 import '../models/chat_event_type.dart';
 import '../models/chat_message.dart';
-import '../models/chat_message_kind.dart';
 import 'chat_api_provider.dart';
 import 'chat_socket_provider.dart';
 
@@ -98,7 +97,7 @@ class ChatListController extends AutoDisposeAsyncNotifier<List<ChatConversation>
 
   int _unreadAfter(ChatMessage message, int unread) {
     if (message.needsAttention) return unread + 1;
-    return message.kind == ChatMessageKind.call ? unread : 0;
+    return message.kind.isNote ? unread : 0;
   }
 
   void _promoteToTop(String id) {

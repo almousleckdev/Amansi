@@ -15,7 +15,14 @@ import '../../../addresses/presentation/screens/address_list_screen.dart';
 import '../../application/restaurant_filter.dart';
 import '../../data/category_icon.dart';
 import '../../../promotions/presentation/providers/active_promotions_provider.dart';
-import '../widgets/offers_section.dart';
+import '../../../promotions/data/campaign_dto.dart';
+import '../../../promotions/presentation/providers/nearby_campaigns_provider.dart';
+import '../../../promotions/presentation/providers/nearby_promotions_provider.dart';
+import '../../../promotions/presentation/providers/new_restaurants_provider.dart';
+import '../../../promotions/presentation/screens/campaign_screen.dart';
+import '../../../promotions/presentation/widgets/campaign_banner.dart';
+import '../../../promotions/presentation/widgets/nearby_promotions_section.dart';
+import '../../../promotions/presentation/widgets/new_restaurants_row.dart';
 import '../providers/category_list_provider.dart';
 import '../providers/nearby_storefront_list_provider.dart';
 import '../providers/no_restaurant_nearby_provider.dart';
@@ -60,9 +67,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ref.read(shellTabProvider.notifier).state = ShellTab.explore;
   }
 
+  void _openCampaign(CampaignDto campaign) {
+    final places = ref.read(nearbyStorefrontListProvider).valueOrNull ?? const [];
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (campaignContext) => CampaignScreen(
+          campaign: campaign,
+          onBookTable: places.any((place) => place.acceptsBookings)
+              ? () {
+                  Navigator.of(campaignContext).pop();
+                  ref.read(exploreBookingRequestProvider.notifier).state++;
+                  ref.read(shellTabProvider.notifier).state = ShellTab.explore;
+                }
+              : null,
+        ),
+      ),
+    );
+  }
+
   Future<void> _refresh() async {
     await ref.read(currentDeviceLocationProvider.notifier).refresh();
     ref.invalidate(nearbyOffersProvider);
+    ref.invalidate(nearbyPromotionsProvider);
+    ref.invalidate(newRestaurantsProvider);
+    ref.invalidate(nearbyCampaignsProvider);
     ref.invalidate(addressListProvider);
     ref.invalidate(categoryListProvider);
     ref.invalidate(nearbyStorefrontListProvider);
@@ -85,6 +113,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final noRestaurant = ref.watch(noRestaurantNearbyProvider);
+    final campaign = ref.watch(nearbyCampaignsProvider).valueOrNull?.firstOrNull;
     final results = RestaurantResults(
       filter: _filter,
       onClearFilters: () => setState(() => _filter = const RestaurantFilter()),
@@ -122,7 +151,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         child: noRestaurant ? results : _Categories(),
                       ),
                       if (!noRestaurant) ...[
-                        OffersSection(onSeeAll: _openOffers),
+                        if (campaign != null)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m),
+                            child: CampaignBanner(campaign: campaign, onTap: () => _openCampaign(campaign)),
+                          ),
+                        NearbyPromotionsSection(onSeeAll: _openOffers),
+                        const NewRestaurantsRow(),
                         const SizedBox(height: AmansiSpacing.m - 4),
                         RestaurantFilterBar(filter: _filter, onChanged: (filter) => setState(() => _filter = filter)),
                         Padding(

@@ -8,16 +8,20 @@ class DiningTableTile extends StatelessWidget {
     required this.filled,
     required this.onTap,
     required this.child,
+    this.selected = false,
   });
 
   final String label;
   final bool filled;
   final VoidCallback? onTap;
   final Widget child;
+  final bool selected;
 
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
+    selected: selected,
+    enabled: onTap != null,
     label: label,
     excludeSemantics: true,
     onTap: onTap,
@@ -26,9 +30,13 @@ class DiningTableTile extends StatelessWidget {
       child: Container(
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: filled ? AmansiColors.primary.withValues(alpha: 0.1) : AmansiColors.surface,
+          color: selected
+              ? AmansiColors.primary
+              : filled
+              ? AmansiColors.primary.withValues(alpha: 0.1)
+              : AmansiColors.surface,
           borderRadius: BorderRadius.circular(12),
-          border: filled ? null : Border.all(color: AmansiColors.primarySoft),
+          border: filled || selected ? null : Border.all(color: AmansiColors.primarySoft),
         ),
         child: child,
       ),

@@ -1,41 +1,19 @@
 import 'package:amansi_network/amansi_network.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'inbox_list_state.dart';
+import 'inbox_notification.dart';
+import 'inbox_page.dart';
 import 'notification_inbox.dart';
 
-abstract class InboxListController<T> extends AutoDisposeAsyncNotifier<InboxListState<T>> {
-  static const pageSize = 20;
-
+abstract class InboxListController<T> extends PagedListController<InboxNotification<T>> {
   NotificationInbox<T> get inbox;
 
   void onAllRead();
 
   @override
-  Future<InboxListState<T>> build() async {
-    final page = await inbox.page(size: pageSize);
-    return InboxListState(items: page.items, nextPage: 1, hasMore: page.hasMore);
-  }
+  Future<InboxPage<T>> loadPage(int page) => inbox.page(page: page, size: PagedListController.pageSize);
 
-  Future<void> loadMore() async {
-    final current = state.valueOrNull;
-    if (current == null || !current.hasMore || current.loadingMore) return;
-    state = AsyncData(current.copyWith(loadingMore: true));
-    try {
-      final page = await inbox.page(page: current.nextPage, size: pageSize);
-      state = AsyncData(
-        current.copyWith(
-          items: [...current.items, ...page.items],
-          nextPage: current.nextPage + 1,
-          hasMore: page.hasMore,
-          loadingMore: false,
-        ),
-      );
-    } on ApiException {
-      state = AsyncData(current.copyWith(loadingMore: false));
-      rethrow;
-    }
-  }
+  @override
+  Object idOf(InboxNotification<T> item) => item.id;
 
   Future<void> markAllRead() async {
     try {

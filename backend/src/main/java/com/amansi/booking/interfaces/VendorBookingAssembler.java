@@ -28,12 +28,15 @@ class VendorBookingAssembler {
     }
 
     List<VendorBookingResponse> describe(List<Booking> described) {
-        var tables = bookings.tablesOf(described.stream().map(Booking::id).toList());
+        var ids = described.stream().map(Booking::id).toList();
+        var tables = bookings.tablesOf(ids);
+        var visits = bookings.visitsBefore(ids);
         var clients = customers.summariesOf(described.stream().map(Booking::customerId).filter(Objects::nonNull).distinct().toList());
         var now = clock.instant();
         return described.stream()
             .map(booking -> VendorBookingResponse.from(
                 booking, tables.getOrDefault(booking.id(), List.of()), clients.get(booking.customerId()),
+                visits.getOrDefault(booking.id(), 0),
                 booking.attendanceActionsAt(now, BookingLocationQueryService.operatingZone())))
             .toList();
     }

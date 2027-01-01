@@ -67,7 +67,7 @@ class AmansiInput extends StatelessWidget {
           height: _search ? 1.2 : null,
           fontWeight: FontWeight.normal,
         )
-      : const TextStyle(color: Color(0xFFCCCCCC), fontSize: 14, fontWeight: FontWeight.normal);
+      : const TextStyle(color: AmansiColors.hint, fontSize: 14, fontWeight: FontWeight.normal);
 
   EdgeInsets get _padding =>
       _search ? EdgeInsets.zero : EdgeInsets.symmetric(vertical: _plain ? AmansiSpacing.s : AmansiSpacing.m);
@@ -79,7 +79,12 @@ class AmansiInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final field = isCupertinoPlatform(context) ? _cupertino() : _material();
-    return _search ? SizedBox(height: _searchLineHeight, child: Center(child: field)) : field;
+    return _search
+        ? SizedBox(
+            height: _searchLineHeight,
+            child: Center(child: field),
+          )
+        : field;
   }
 
   Widget _cupertino() {
@@ -154,9 +159,19 @@ class AmansiInput extends StatelessWidget {
         isCollapsed: _search,
         contentPadding: _padding,
         prefixIconConstraints: prefix != null ? const BoxConstraints(minWidth: 0, minHeight: 0) : null,
-        prefixIcon: prefix != null ? Padding(padding: const EdgeInsets.only(right: AmansiSpacing.s), child: prefix) : null,
+        prefixIcon: prefix != null
+            ? Padding(
+                padding: const EdgeInsets.only(right: AmansiSpacing.s),
+                child: prefix,
+              )
+            : null,
         suffixIconConstraints: suffix != null ? const BoxConstraints(minWidth: 0, minHeight: 0) : null,
-        suffixIcon: suffix != null ? Padding(padding: const EdgeInsets.only(right: AmansiSpacing.m - 4), child: suffix) : null,
+        suffixIcon: suffix != null
+            ? Padding(
+                padding: const EdgeInsets.only(right: AmansiSpacing.m - 4),
+                child: suffix,
+              )
+            : null,
         border: _plain ? InputBorder.none : null,
         enabledBorder: _plain
             ? InputBorder.none

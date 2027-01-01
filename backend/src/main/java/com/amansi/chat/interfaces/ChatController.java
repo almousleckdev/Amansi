@@ -69,6 +69,11 @@ public class ChatController {
         return mapper.conversation(conversations.openRestaurant(actors.current(), request.businessId()));
     }
 
+    @PostMapping("/conversations/bookings")
+    public ConversationResponse openBooking(@Valid @RequestBody OpenBookingConversationRequest request) {
+        return mapper.conversation(conversations.openBooking(actors.current(), request.bookingId()));
+    }
+
     @DeleteMapping("/conversations/{conversationId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable UUID conversationId) {

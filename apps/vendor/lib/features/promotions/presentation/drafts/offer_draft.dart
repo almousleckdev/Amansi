@@ -51,6 +51,12 @@ abstract class OfferDraft extends FormDraft {
   @override
   bool get isComplete => !endsTooEarly;
 
+  @protected
+  void changePeriod(OfferPeriod period) {
+    _start = period.start;
+    _end = period.end;
+  }
+
   void changeStart(DateTime start) {
     _start = start;
     notifyListeners();

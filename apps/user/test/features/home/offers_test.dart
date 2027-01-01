@@ -10,7 +10,6 @@ import 'package:user_app/features/checkout/presentation/providers/checkout_provi
 import 'package:user_app/features/explore/presentation/screens/explore_screen.dart';
 import 'package:user_app/features/home/application/restaurant_filter.dart';
 import 'package:user_app/features/home/presentation/screens/home_screen.dart';
-import 'package:user_app/features/home/presentation/widgets/offers_section.dart';
 import 'package:user_app/features/promotions/application/featured_offer.dart';
 import 'package:user_app/features/promotions/data/location_offers_dto.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
@@ -79,74 +78,15 @@ Future<ProviderContainer> _pump(WidgetTester tester, Widget screen, {Map<String,
 }
 
 void main() {
-  testWidgets('the offers section fits a narrow phone without overflowing', (tester) async {
-    tester.view.physicalSize = const Size(360, 780);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final container = ProviderContainer(
-      overrides: [
-        envConfigProvider.overrideWithValue(
-          const EnvConfig(apiBaseUrl: 'http://localhost:8080', environment: 'test', placesApiKey: 'k'),
-        ),
-        addressRepositoryProvider.overrideWithValue(FakeAddressRepository()),
-        selectedAddressStoreProvider.overrideWithValue(FakeSelectedAddressStore()),
-        categoryRepositoryProvider.overrideWithValue(FakeCategoryRepository()),
-        storefrontRepositoryProvider.overrideWithValue(FakeStorefrontRepository()..locations = _locations),
-        locationServiceProvider.overrideWithValue(FakeLocationService()),
-        cartRepositoryProvider.overrideWithValue(FakeCartRepository()),
-        promotionsRepositoryProvider.overrideWithValue(FakePromotionsRepository()..offers = _offers()),
-        notificationsRepositoryProvider.overrideWithValue(FakeNotificationsRepository()..unread = 0),
-      ],
-    );
-    addTearDown(container.dispose);
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: MaterialApp(
-          locale: const Locale('fr'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: SingleChildScrollView(child: OffersSection(onSeeAll: () {})),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(tester.takeException(), isNull);
-    expect(find.byKey(const Key('offers-section')), findsOneWidget);
-  });
-
-  testWidgets('home shows the best offers, the best one first and in the big card', (tester) async {
-    await _pump(tester, const HomeScreen());
-
-    expect(find.byKey(const Key('offers-section')), findsOneWidget);
-    expect(find.text('FLASH DEALS'), findsOneWidget);
-    final best = find.byKey(const Key('best-offer'));
-    expect(find.descendant(of: best, matching: find.text('Free delivery')), findsOneWidget);
-    expect(find.descendant(of: best, matching: find.text('Top deal')), findsOneWidget);
-    expect(find.descendant(of: best, matching: find.text('Chez Fatou')), findsOneWidget);
-    expect(find.descendant(of: best, matching: find.text('Order now')), findsOneWidget);
-    final section = find.byKey(const Key('offers-section'));
-    expect(find.descendant(of: section, matching: find.text('-20%')), findsOneWidget);
-    expect(find.descendant(of: section, matching: find.text('Chez Fatou')), findsWidgets);
-  });
-
   testWidgets('the restaurant cards show their offers as chips and a restaurant without one shows none', (
     tester,
   ) async {
     await _pump(tester, const HomeScreen());
 
-    expect(find.text('-20%'), findsNWidgets(2));
+    expect(find.text('-20%'), findsOneWidget);
+    expect(find.text('-20% on the whole menu'), findsOneWidget);
     expect(find.text('Code AWA10'), findsWidgets);
     expect(find.text('Free delivery'), findsWidgets);
-  });
-
-  testWidgets('home shows no offers section when nobody has an offer', (tester) async {
-    await _pump(tester, const HomeScreen(), offers: const {});
-
-    expect(find.byKey(const Key('offers-section')), findsNothing);
   });
 
   testWidgets('the Promotions and Free delivery filters keep only the matching restaurants', (tester) async {
@@ -176,7 +116,7 @@ void main() {
     await tester.tap(find.descendant(of: find.byKey(const Key('coupon-banner')), matching: find.text('Use')));
     await tester.pump();
 
-    expect(container.read(checkoutCouponProvider), 'AWA10');
+    expect(container.read(couponChoiceProvider), 'AWA10');
     await tester.pumpAndSettle(const Duration(seconds: 5));
   });
 
@@ -200,9 +140,9 @@ void main() {
     };
     final l10n = AppLocalizationsEn();
 
-    final featured = featuredOffers(l10n, [..._locations, closed], offers, 'en');
+    final featured = featuredOffers(l10n, [..._locations, closed], offers, 'en', limit: 3);
 
-    expect(featured.map((offer) => offer.location.id), ['b', 'a', 'a']);
+    expect(featured.map((offer) => offer.location.id), ['b', 'a']);
     expect(featured.first.label, 'Free delivery');
     expect(bestListedCoupon(offers)?.code, 'AWA10');
   });

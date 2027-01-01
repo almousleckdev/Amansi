@@ -1,9 +1,9 @@
+import 'package:amansi_network/amansi_network.dart';
 import 'dart:async';
 
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/widgets.dart';
 
-import 'inbox_list_state.dart';
 import 'inbox_notification.dart';
 
 class InboxList<T> extends StatefulWidget {
@@ -17,7 +17,7 @@ class InboxList<T> extends StatefulWidget {
     required this.onShown,
   });
 
-  final InboxListState<T> state;
+  final PagedList<InboxNotification<T>> state;
   final String emptyMessage;
   final Widget Function(InboxNotification<T> notification, {required bool unread, required VoidCallback onTap}) tileOf;
   final void Function(InboxNotification<T> notification) onOpen;

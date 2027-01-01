@@ -2,7 +2,6 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/widgets/action_button.dart';
-import '../../../../core/widgets/bottom_action_bar.dart';
 import '../../../../core/widgets/step_bar.dart';
 
 class PromotionStepScaffold extends StatelessWidget {
@@ -43,7 +42,7 @@ class PromotionStepScaffold extends StatelessWidget {
         ),
       ],
     ),
-    bottomNavigationBar: BottomActionBar(
+    bottomNavigationBar: AmansiBottomBar(
       child: ActionButton(label: actionLabel, loading: busy, onPressed: onAction),
     ),
   );

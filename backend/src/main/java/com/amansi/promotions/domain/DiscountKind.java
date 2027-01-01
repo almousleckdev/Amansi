@@ -5,5 +5,7 @@ import org.springframework.modulith.NamedInterface;
 @NamedInterface
 public enum DiscountKind {
     PERCENTAGE,
-    FIXED
+    FIXED,
+    ONE_FREE,
+    SET_PRICE
 }

@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../forms/form_draft.dart';
 import 'action_button.dart';
-import 'bottom_action_bar.dart';
 import 'unsaved_changes_guard.dart';
 
 class SaveScaffold extends StatelessWidget {
@@ -38,7 +37,7 @@ class SaveScaffold extends StatelessWidget {
           absorbing: saving,
           child: ListView(padding: const EdgeInsets.all(AmansiSpacing.m), children: builder(context)),
         ),
-        bottomNavigationBar: BottomActionBar(
+        bottomNavigationBar: AmansiBottomBar(
           child: ActionButton(
             label: AppLocalizations.of(context).saveAction,
             loading: saving,

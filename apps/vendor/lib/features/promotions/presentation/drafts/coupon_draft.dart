@@ -1,8 +1,8 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../data/coupon.dart';
 import '../../data/coupon_details.dart';
-import '../../data/discount_kind.dart';
 import 'discount_draft.dart';
 import 'offer_draft.dart';
 

@@ -3,7 +3,7 @@ import 'package:amansi_realtime/testing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:user_app/core/config/env_config.dart';
-import 'package:user_app/core/platform/external_actions.dart';
+import 'package:user_app/core/platform/sharing_actions.dart';
 import 'package:user_app/core/providers/env_config_provider.dart';
 import 'package:user_app/core/providers/external_actions_provider.dart';
 import 'package:user_app/core/providers/network_providers.dart';
@@ -33,7 +33,7 @@ class OrdersHarness {
   final FakeOrderReviewRepository reviews;
   final FakePaymentRepository payments;
   final FakeCartRepository cart;
-  final ExternalActions? actions;
+  final SharingActions? actions;
   final RecordingTrackingMap map = RecordingTrackingMap();
   final Map<String, FakeTopicConnection> riderConnections = {};
 

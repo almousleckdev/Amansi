@@ -3,13 +3,10 @@ import 'package:amansi_bookings/amansi_bookings.dart';
 import 'attendance.dart';
 import 'attendance_action.dart';
 import 'booking_client.dart';
-import 'booking_table.dart';
 
 class VendorBooking {
   const VendorBooking({
     required this.booking,
-    required this.endsAt,
-    this.tables = const [],
     this.attendance,
     this.leftAt,
     this.client,
@@ -18,8 +15,6 @@ class VendorBooking {
 
   factory VendorBooking.fromJson(Map<String, dynamic> json) => VendorBooking(
     booking: BookingDto.fromJson(json),
-    endsAt: DateTime.parse(json['endsAt'] as String),
-    tables: [for (final table in json['tables'] as List<dynamic>) BookingTable.fromJson(table as Map<String, dynamic>)],
     attendance: Attendance.tryParse(json['attendance'] as String?),
     leftAt: switch (json['leftAt']) {
       final String moment => DateTime.parse(moment),
@@ -33,8 +28,6 @@ class VendorBooking {
   );
 
   final BookingDto booking;
-  final DateTime endsAt;
-  final List<BookingTable> tables;
   final Attendance? attendance;
   final DateTime? leftAt;
   final BookingClient? client;
@@ -42,9 +35,15 @@ class VendorBooking {
 
   String get id => booking.id;
 
+  List<BookingTable> get tables => booking.tables;
+
+  DateTime get endsAt => booking.endsAt ?? booking.startsAt;
+
   bool get detailsErased => booking.addedByRestaurant && client?.name == null;
 
   bool get isAccepted => booking.status == BookingStatus.accepted;
+
+  bool mayChatAt(DateTime now) => !booking.addedByRestaurant && booking.isComingAt(now) && keepsItsTable;
 
   bool get keepsItsTable => attendance != Attendance.noShow && leftAt == null;
 

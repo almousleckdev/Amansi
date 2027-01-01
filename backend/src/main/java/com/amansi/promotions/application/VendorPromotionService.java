@@ -36,16 +36,18 @@ public class VendorPromotionService {
     private final CampaignRepository campaigns;
     private final LocationOwnership locations;
     private final RestaurantDishes dishes;
+    private final FeastCalendarService feasts;
     private final Clock clock;
 
     public VendorPromotionService(
             @Qualifier("tenantPromotionRepository") PromotionRepository promotions,
             @Qualifier("tenantCampaignRepository") CampaignRepository campaigns, LocationOwnership locations,
-            RestaurantDishes dishes, Clock clock) {
+            RestaurantDishes dishes, FeastCalendarService feasts, Clock clock) {
         this.promotions = promotions;
         this.campaigns = campaigns;
         this.locations = locations;
         this.dishes = dishes;
+        this.feasts = feasts;
         this.clock = clock;
     }
 
@@ -130,6 +132,7 @@ public class VendorPromotionService {
             throw new DomainException("one of the locations does not belong to your restaurant");
         }
         dishes.requireOwn(businessId, details.selection());
+        feasts.requireKnown(details.feastId());
         if (details.campaignId() != null) {
             var campaign = campaigns.findById(details.campaignId()).orElseThrow(() -> new ResourceNotFoundException("campaign not found"));
             if (!businessId.equals(campaign.businessId())) {

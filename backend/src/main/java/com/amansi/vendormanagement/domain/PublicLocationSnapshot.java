@@ -1,5 +1,6 @@
 package com.amansi.vendormanagement.domain;
 
+import java.time.Instant;
 import com.amansi.sharedkernel.BusinessType;
 import org.jspecify.annotations.Nullable;
 
@@ -23,5 +24,6 @@ public record PublicLocationSnapshot(
     @Nullable String businessCoverImageUrl,
     BusinessType businessType,
     BusinessStatus businessStatus,
-    @Nullable Double distanceMeters) {
+    @Nullable Double distanceMeters,
+    @Nullable Instant approvedAt) {
 }

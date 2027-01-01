@@ -1,5 +1,7 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/widgets.dart';
+import '../../../../l10n/generated/app_localizations.dart';
+import '../../../promotions/presentation/promotion_label.dart';
 import '../../data/menu_product_dto.dart';
 
 class MenuProductTile extends StatelessWidget {
@@ -10,6 +12,8 @@ class MenuProductTile extends StatelessWidget {
     required this.onTap,
     this.action,
     this.inCart = false,
+    this.restaurantIsNew = false,
+    this.hint,
   });
 
   static const addButtonSize = 28.0;
@@ -19,19 +23,30 @@ class MenuProductTile extends StatelessWidget {
   final VoidCallback? onTap;
   final Widget? action;
   final bool inCart;
+  final bool restaurantIsNew;
+  final String? hint;
 
   @override
-  Widget build(BuildContext context) => Opacity(
-    opacity: onTap == null ? 0.5 : 1,
-    child: AmansiDishTile(
-      name: product.name,
-      note: product.description,
-      imageUrl: product.firstImageUrl,
-      amount: product.price.formatAmount(localeName),
-      symbol: product.price.symbol,
-      nameColor: inCart ? AmansiColors.messageWarning : AmansiColors.textPrimary,
-      onTap: onTap,
-      action: action ?? AmansiAddButton(accent: true, onPressed: onTap, diameter: addButtonSize, iconSize: 20),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final promotion = product.promotion;
+    return Opacity(
+      opacity: onTap == null ? 0.5 : 1,
+      child: AmansiDishTile(
+        name: product.name,
+        note: hint ?? product.description,
+        noteColor: hint == null ? AmansiColors.textMuted : AmansiColors.messageWarning,
+        imageUrl: product.firstImageUrl,
+        amount: product.currentPrice.formatAmount(localeName),
+        formerAmount: product.formerPrice?.formatAmount(localeName),
+        tag: promotion == null
+            ? (product.isNew && !restaurantIsNew ? l10n.newTag : null)
+            : discountLabel(l10n, kind: promotion.kind, value: promotion.value, localeName: localeName),
+        symbol: product.price.symbol,
+        nameColor: inCart ? AmansiColors.messageWarning : AmansiColors.textPrimary,
+        onTap: onTap,
+        action: action ?? AmansiAddButton(accent: true, onPressed: onTap, diameter: addButtonSize, iconSize: 20),
+      ),
+    );
+  }
 }

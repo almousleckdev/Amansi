@@ -15,6 +15,10 @@ class PromotionSelection {
 
   bool get isWholeMenu => kind == SelectionKind.menu;
 
+  static const _smallestSetMenu = 2;
+
+  bool get canBeASetMenu => kind == SelectionKind.dishes && itemIds.length >= _smallestSetMenu;
+
   bool get isEmpty => !isWholeMenu && itemIds.isEmpty;
 
   Map<String, dynamic> toJson() => {'selection': kind.apiName, 'itemIds': itemIds};

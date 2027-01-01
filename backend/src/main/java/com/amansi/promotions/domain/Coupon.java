@@ -55,12 +55,21 @@ public final class Coupon {
     }
 
     public static Coupon issueForReferral(UUID holderCustomerId, UUID referralId, UUID issuedBy, CouponDetails details, Instant now) {
+        return issueTo(holderCustomerId, CouponSource.REFERRAL, referralId, issuedBy, details, now);
+    }
+
+    public static Coupon issueAsGift(UUID holderCustomerId, UUID issuedBy, CouponDetails details, Instant now) {
+        return issueTo(holderCustomerId, CouponSource.GIFT, null, issuedBy, details, now);
+    }
+
+    private static Coupon issueTo(
+            UUID holderCustomerId, CouponSource source, @Nullable UUID referralId, UUID issuedBy, CouponDetails details, Instant now) {
         OfferRules.validate(PromotionOwner.PLATFORM, null, details.terms(), details.funding());
         var lifecycle = OfferLifecycle.draft();
         lifecycle.activate(issuedBy, now);
         return new Coupon(
-            UUID.randomUUID(), CouponSource.REFERRAL, PromotionOwner.PLATFORM, null, issuedBy, holderCustomerId, referralId, now,
-            lifecycle, details, now);
+            UUID.randomUUID(), source, PromotionOwner.PLATFORM, null, issuedBy, holderCustomerId, referralId, now, lifecycle,
+            details, now);
     }
 
     public static Coupon restore(

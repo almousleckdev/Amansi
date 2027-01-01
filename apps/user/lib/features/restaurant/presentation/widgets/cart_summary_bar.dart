@@ -49,7 +49,7 @@ class CartSummaryBar extends StatelessWidget {
                       FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(
-                          cart.subtotal.format(localeName),
+                          cart.afterSavings.format(localeName),
                           style: const TextStyle(
                             fontSize: 19,
                             fontWeight: FontWeight.w700,
@@ -63,6 +63,17 @@ class CartSummaryBar extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(fontSize: 12, color: AmansiColors.textMuted),
+                        )
+                      else if (cart.hasSavings)
+                        Text(
+                          l10n.cartSavings(cart.savings!.format(localeName)),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: AmansiColors.messageSuccess,
+                          ),
                         ),
                     ],
                   ),

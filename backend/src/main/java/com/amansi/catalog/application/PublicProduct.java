@@ -12,7 +12,7 @@ import org.springframework.modulith.NamedInterface;
 @NamedInterface
 public record PublicProduct(
     UUID id, String name, @Nullable String description, Money price, UUID categoryId, String categoryName,
-    List<String> imageUrls, List<PublicOptionGroup> optionGroups) {
+    List<String> imageUrls, List<PublicOptionGroup> optionGroups, boolean isNew) {
 
     public ProductSpec spec() {
         return new ProductSpec(

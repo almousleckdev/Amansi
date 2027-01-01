@@ -1,8 +1,8 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:vendor_app/features/promotions/data/campaign.dart';
 import 'package:vendor_app/features/promotions/data/campaign_details.dart';
 import 'package:vendor_app/features/promotions/data/coupon.dart';
 import 'package:vendor_app/features/promotions/data/coupon_details.dart';
-import 'package:vendor_app/features/promotions/data/discount_kind.dart';
 import 'package:vendor_app/features/promotions/data/discount_terms.dart';
 import 'package:vendor_app/features/promotions/data/offer_period.dart';
 import 'package:vendor_app/features/promotions/data/offer_record.dart';

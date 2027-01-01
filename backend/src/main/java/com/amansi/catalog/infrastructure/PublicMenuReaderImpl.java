@@ -1,5 +1,7 @@
 package com.amansi.catalog.infrastructure;
 
+import java.util.Set;
+import com.amansi.catalog.domain.PublicDishSnapshot;
 import com.amansi.catalog.domain.PublicMenuReader;
 import com.amansi.catalog.domain.PublicMenuSnapshot;
 import com.amansi.catalog.domain.PublicMenuGroupSnapshot;
@@ -27,7 +29,7 @@ import java.util.stream.Collectors;
 class PublicMenuReaderImpl implements PublicMenuReader {
 
     private static final String PRODUCTS = """
-        select id, name, description, base_price_minor_units, base_price_currency, category_id
+        select id, name, description, base_price_minor_units, base_price_currency, category_id, created_at
         from catalog.product
         where business_id = :businessId and status = 'ACTIVE'
         order by name, id
@@ -89,6 +91,18 @@ class PublicMenuReaderImpl implements PublicMenuReader {
         order by business_id, rank
         """;
 
+    private static final String DISHES = """
+        select p.business_id, p.id, p.name, p.base_price_minor_units, p.base_price_currency,
+               (select i.url from catalog.product_image i
+                 where i.product_id = p.id and i.business_id = p.business_id
+                 order by i.position, i.id limit 1) as url,
+               array(select link.menu_group_id from catalog.menu_group_product link
+                      where link.product_id = p.id and link.business_id = p.business_id) as group_ids
+        from catalog.product p
+        where p.business_id in (:businessIds) and p.status = 'ACTIVE'
+        order by p.business_id, p.name, p.id
+        """;
+
     private final NamedParameterJdbcTemplate jdbc;
 
     PublicMenuReaderImpl(JdbcTemplate jdbcTemplate) {
@@ -106,6 +120,20 @@ class PublicMenuReaderImpl implements PublicMenuReader {
                 rs.getString("name"),
                 Money.of(rs.getLong("base_price_minor_units"), CurrencyCode.valueOf(rs.getString("base_price_currency"))),
                 rs.getString("url")));
+    }
+
+    @Override
+    public List<PublicDishSnapshot> readDishes(Collection<UUID> businessIds) {
+        if (businessIds.isEmpty()) return List.of();
+        return jdbc.query(
+            DISHES, Map.of("businessIds", businessIds),
+            (rs, rowNum) -> new PublicDishSnapshot(
+                (UUID) rs.getObject("business_id"),
+                (UUID) rs.getObject("id"),
+                rs.getString("name"),
+                Money.of(rs.getLong("base_price_minor_units"), CurrencyCode.valueOf(rs.getString("base_price_currency"))),
+                rs.getString("url"),
+                Set.of((UUID[]) rs.getArray("group_ids").getArray())));
     }
 
     @Override
@@ -172,7 +200,8 @@ class PublicMenuReaderImpl implements PublicMenuReader {
                 Money.of(rs.getLong("base_price_minor_units"), CurrencyCode.valueOf(rs.getString("base_price_currency"))),
                 (UUID) rs.getObject("category_id"),
                 imagesByProduct.getOrDefault((UUID) rs.getObject("id"), List.of()),
-                groupsByProduct.getOrDefault((UUID) rs.getObject("id"), List.of())))
+                groupsByProduct.getOrDefault((UUID) rs.getObject("id"), List.of()),
+                rs.getTimestamp("created_at").toInstant()))
             .forEach(product -> products.put(product.id(), product));
         return products;
     }

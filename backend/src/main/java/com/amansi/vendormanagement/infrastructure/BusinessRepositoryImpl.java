@@ -1,5 +1,7 @@
 package com.amansi.vendormanagement.infrastructure;
 
+import java.sql.ResultSet;
+import java.time.Instant;
 import com.amansi.sharedkernel.BusinessType;
 import com.amansi.sharedkernel.Email;
 import com.amansi.sharedkernel.PhoneNumber;
@@ -42,7 +44,8 @@ class BusinessRepositoryImpl implements BusinessRepository {
         rs.getBoolean("resubmission_allowed"),
         rs.getInt("resubmission_count"),
         rs.getTimestamp("created_at").toInstant(),
-        rs.getTimestamp("updated_at").toInstant());
+        rs.getTimestamp("updated_at").toInstant(),
+        instantOrNull(rs, "approved_at"));
 
     private final JdbcTemplate adminJdbcTemplate;
 
@@ -69,8 +72,8 @@ class BusinessRepositoryImpl implements BusinessRepository {
             insert into vendormanagement.business
                 (id, legal_name, display_name, business_phone_number, business_email, status, business_type,
                  certificate_document_url, logo_url, owner_staff_account_id, rejection_reason, created_at, updated_at,
-                 description, status_reason, cover_image_url, resubmission_allowed, resubmission_count)
-            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                 description, status_reason, cover_image_url, resubmission_allowed, resubmission_count, approved_at)
+            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             on conflict (id) do update set
                 business_type = excluded.business_type,
                 legal_name = excluded.legal_name,
@@ -87,6 +90,7 @@ class BusinessRepositoryImpl implements BusinessRepository {
                 status_reason = excluded.status_reason,
                 resubmission_allowed = excluded.resubmission_allowed,
                 resubmission_count = excluded.resubmission_count,
+                approved_at = excluded.approved_at,
                 updated_at = excluded.updated_at
             """,
             ps -> {
@@ -108,6 +112,7 @@ class BusinessRepositoryImpl implements BusinessRepository {
                 ps.setString(16, business.coverImageUrl());
                 ps.setBoolean(17, business.resubmissionAllowed());
                 ps.setInt(18, business.resubmissionCount());
+                ps.setTimestamp(19, business.approvedAt() == null ? null : Timestamp.from(business.approvedAt()));
             });
     }
 
@@ -131,6 +136,11 @@ class BusinessRepositoryImpl implements BusinessRepository {
         adminJdbcTemplate.update(
             "insert into vendormanagement.business_category (business_id, category_id, is_primary) values (?, ?, ?)",
             businessId.value(), categoryId, primary);
+    }
+
+    private static @Nullable Instant instantOrNull(ResultSet rs, String column) throws SQLException {
+        var value = rs.getTimestamp(column);
+        return value == null ? null : value.toInstant();
     }
 
     private void setNullableUuid(PreparedStatement ps, int index, @Nullable UUID value) throws SQLException {

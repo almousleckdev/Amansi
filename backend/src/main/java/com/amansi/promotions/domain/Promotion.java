@@ -104,6 +104,10 @@ public final class Promotion {
         return details.selection().isWholeMenu() && details.hours() == null;
     }
 
+    public boolean hasUsesLeft(OfferUsage usage) {
+        return usage.allowsAnother(details.perCustomerLimit(), details.totalUsageLimit()) && budgetLeft(usage) > 0;
+    }
+
     public long budgetLeft(OfferUsage usage) {
         var budget = details.totalBudget();
         return budget == null ? Long.MAX_VALUE : Math.max(0, budget - usage.amountSpent());

@@ -90,6 +90,8 @@ class AmansiIcons {
   static const pause = AmansiIconData(Icons.pause_rounded);
   static const tune = AmansiIconData(Icons.tune);
   static const table = AmansiIconData(Icons.table_restaurant_outlined);
+  static const offer = AmansiIconData(Icons.sell_outlined);
+  static const celebration = AmansiIconData(Icons.celebration_outlined);
 
   static const all = <AmansiIconData>[
     home, explore, orders, profile, settings, chevronRight, error, warning, close, add, back, search, edit, help, history,
@@ -97,5 +99,7 @@ class AmansiIcons {
     photoLibrary, document, upload, eye, eyeOff, restaurant, storefront, cancelled, paused, blocked, waiting, done, tip, personAdd, rider, bicycle, car, idCard, health, partner, delete, share, phone, directions, calendar, time, guests, check, card, mobileMoney, note, info, cart, star, starOutline, notifications, deliveries, wallet, logout, shield, chevronUp, chevronDown, chart, refresh, microphone, microphoneOff, speaker, endCall, outgoingCall, incomingCall, missedCall, play, pause,
     tune,
     table,
+    offer,
+    celebration,
   ];
 }

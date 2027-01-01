@@ -1,5 +1,4 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
-import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -18,12 +17,9 @@ class HistoryTab extends ConsumerWidget {
   final HistoryOutcome outcome;
 
   Future<void> _loadMore(BuildContext context, WidgetRef ref) async {
-    try {
-      await ref.read(historyListProvider(outcome).notifier).loadMore();
-    } on ApiException {
-      if (context.mounted) {
-        showAmansiMessage(context, AppLocalizations.of(context).loadMoreFailed, tone: AmansiMessageTone.error);
-      }
+    final loaded = await ref.read(historyListProvider(outcome).notifier).loadMore();
+    if (!loaded && context.mounted) {
+      showAmansiMessage(context, AppLocalizations.of(context).loadMoreFailed, tone: AmansiMessageTone.error);
     }
   }
 

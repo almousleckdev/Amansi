@@ -5,6 +5,7 @@ import org.springframework.modulith.NamedInterface;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -27,4 +28,10 @@ public class AddressQueryService {
                 address.buildingDetails()));
     }
 
+    @Transactional(readOnly = true)
+    public List<CustomerPlace> defaultPlacesAfter(UUID customerId, int limit) {
+        return repository.findDefaultsAfter(customerId, limit).stream()
+            .map(address -> new CustomerPlace(address.customerId(), address.pin()))
+            .toList();
+    }
 }

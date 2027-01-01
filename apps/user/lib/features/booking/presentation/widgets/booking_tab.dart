@@ -2,26 +2,99 @@ import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../profile/presentation/providers/customer_profile_provider.dart';
 import '../../../restaurant/data/restaurant_menu_dto.dart';
+import '../../application/booking_draft.dart';
 import '../providers/booking_providers.dart';
 import 'booking_actions.dart';
-import 'booking_card.dart';
-import 'booking_hero_card.dart';
+import 'booking_moment_picker.dart';
+import 'next_booking_card.dart';
 
-class BookingTab extends ConsumerWidget {
+class BookingTab extends ConsumerStatefulWidget {
   const BookingTab({super.key, required this.locationId, required this.menu});
 
   final String locationId;
   final RestaurantMenuDto menu;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final actions = BookingActions(context, ref, locationId: locationId);
+  ConsumerState<BookingTab> createState() => _BookingTabState();
+}
+
+class _BookingTabState extends ConsumerState<BookingTab> {
+  BookingDraft _draft = BookingDraft();
+
+  BookingActions get _actions => BookingActions(context, ref, locationId: widget.locationId);
+
+  Future<void> _book() async {
+    final sent = await _actions.openForm(widget.menu, draft: _draft);
+    if (mounted) setState(() => _draft = sent ? BookingDraft() : _draft);
+  }
+
+  Widget _bookButton(AppLocalizations l10n) {
+    final slot = _draft.hasAvailableSlot && !_draft.slotNeedsCheck ? _draft.slot : null;
+    return Padding(
+      padding: const EdgeInsets.only(top: AmansiSpacing.m),
+      child: AmansiButton(
+        label: slot == null
+            ? l10n.bookingMissingTime
+            : l10n.bookingBookAction(BookingStrings.of(context).moment(slot.startsAt).toLowerCase()),
+        pill: true,
+        backgroundColor: AmansiColors.accent,
+        foregroundColor: slot == null ? null : AmansiColors.textPrimary,
+        onPressed: slot == null ? null : _book,
+      ),
+    );
+  }
+
+  List<Widget> _bookings(AppLocalizations l10n, List<BookingDto> bookings) {
+    final now = DateTime.now();
+    final coming = [
+      for (final booking in bookings)
+        if (booking.isComingAt(now)) booking,
+    ]..sort((one, other) => one.startsAt.compareTo(other.startsAt));
+    final others = [...coming.skip(1), ...bookings.where((booking) => !booking.isComingAt(now))];
+    return [
+      if (coming.firstOrNull case final next?) ...[
+        NextBookingCard(booking: next, onMessage: () => _actions.openChat(next), onOpen: () => _actions.open(next)),
+        const SizedBox(height: AmansiSpacing.m),
+      ],
+      _picker(l10n),
+      if (others.isNotEmpty) ...[
+        const SizedBox(height: AmansiSpacing.l),
+        Text(l10n.bookingOthersTitle, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+        for (final booking in others)
+          Padding(
+            padding: const EdgeInsets.only(top: AmansiSpacing.s),
+            child: AmansiTappable(
+              onTap: () => _actions.open(booking),
+              child: AmansiSectionCard(child: BookingSummary(booking: booking)),
+            ),
+          ),
+      ],
+    ];
+  }
+
+  Widget _picker(AppLocalizations l10n) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      BookingMomentPicker(
+        locationId: widget.locationId,
+        draft: _draft,
+        onChanged: () => setState(() {}),
+        footer: _bookButton(l10n),
+      ),
+      const SizedBox(height: AmansiSpacing.s),
+      Text(l10n.bookingPromise, style: const TextStyle(fontSize: 13, color: AmansiColors.textMuted)),
+    ],
+  );
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    if (!menu.location.acceptsBookings) {
+    if (!widget.menu.location.acceptsBookings) {
       return Padding(
         padding: const EdgeInsets.all(AmansiSpacing.l),
         child: Center(
@@ -33,59 +106,21 @@ class BookingTab extends ConsumerWidget {
         ),
       );
     }
-    final bookings = ref.watch(locationBookingsProvider(locationId));
+    final bookings = ref.watch(locationBookingsProvider(widget.locationId));
     ref.watch(customerProfileProvider);
-    final now = DateTime.now();
-
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, 0, AmansiSpacing.m, AmansiSpacing.xl),
+      padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, AmansiSpacing.s, AmansiSpacing.m, AmansiSpacing.xl),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          BookingHeroCard(onBook: () => actions.openForm(menu)),
-          const SizedBox(height: AmansiSpacing.l),
-          bookings.when(
-            loading: () => const ShimmerCard(),
-            error: (error, _) =>
-                ErrorRetryView(error: error, onRetry: () => ref.invalidate(locationBookingsProvider(locationId))),
-            data: (items) {
-              final upcoming = items.where((booking) => booking.status.isOpen && booking.startsAt.isAfter(now));
-              final past = items.where((booking) => !(booking.status.isOpen && booking.startsAt.isAfter(now)));
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _group(context, actions, l10n.bookingUpcomingTitle, upcoming.toList(), now),
-                  _group(context, actions, l10n.bookingPastTitle, past.toList(), now),
-                ],
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _group(BuildContext context, BookingActions actions, String title, List<BookingDto> items, DateTime now) {
-    if (items.isEmpty) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AmansiSpacing.m),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-          const SizedBox(height: AmansiSpacing.s),
-          for (final booking in items)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AmansiSpacing.s),
-              child: BookingCard(
-                booking: booking,
-                now: now,
-                onChange: () => actions.openForm(menu, existing: booking),
-                onCancel: () => actions.cancel(booking),
-                onDelete: () => actions.delete(booking),
-              ),
-            ),
-        ],
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: bookings.when(
+          skipLoadingOnReload: true,
+          loading: () => [const ShimmerCard(), const SizedBox(height: AmansiSpacing.m), _picker(l10n)],
+          error: (error, _) => [
+            ErrorRetryView(error: error, onRetry: () => ref.invalidate(locationBookingsProvider(widget.locationId))),
+            _picker(l10n),
+          ],
+          data: (found) => _bookings(l10n, found),
+        ),
       ),
     );
   }

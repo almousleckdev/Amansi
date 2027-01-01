@@ -1,8 +1,10 @@
 import type { CampaignStatus } from "./campaign-status";
 import type { DiscountKind } from "./discount-kind";
+import type { DishSelection } from "./dish-selection";
 import type { DiscountTarget } from "./discount-target";
 import type { OfferStatus } from "./offer-status";
 import type { PromotionCoverage } from "./promotion-coverage";
+import type { PromotionOccasion } from "./promotion-occasion";
 
 export const OFFERS_PAGE_SIZE = 20;
 
@@ -26,7 +28,30 @@ export const TARGET_LABELS: Record<DiscountTarget, string> = {
   SERVICE_FEE: "The Naddina commission",
 };
 
-export const KIND_LABELS: Record<DiscountKind, string> = { PERCENTAGE: "A percentage", FIXED: "A fixed amount" };
+export const KIND_LABELS: Record<DiscountKind, string> = {
+  PERCENTAGE: "A percentage",
+  FIXED: "A fixed amount",
+  ONE_FREE: "One bought, one free",
+  SET_PRICE: "A set menu at one price",
+};
+
+export const SELECTION_LABELS: Record<DishSelection, string> = {
+  MENU: "The whole menu",
+  GROUPS: "Some menu groups",
+  DISHES: "Some dishes",
+};
+
+export const OCCASION_LABELS: Record<PromotionOccasion, string> = {
+  OTHER: "No special occasion",
+  OPENING: "Opening",
+  NEW_DISH: "New dish",
+  NEW_ADDRESS: "New address",
+  ANNIVERSARY: "Anniversary",
+  FEAST: "An event of the calendar",
+  QUIET_HOURS: "Quiet hours",
+  MATCH_NIGHT: "Match night",
+  FESTIVAL: "Festival",
+};
 
 const toOptions = <T extends string>(labels: Record<T, string>) =>
   (Object.keys(labels) as T[]).map((value) => ({ value, label: labels[value] }));
@@ -39,6 +64,8 @@ export function formatFcfa(amount: number): string {
 }
 
 export function describeDiscount(kind: DiscountKind, value: number): string {
+  if (kind === "ONE_FREE") return "One bought, one free";
+  if (kind === "SET_PRICE") return `Set menu at ${formatFcfa(value)}`;
   if (kind === "PERCENTAGE") {
     const percent = value / 100;
     return `${Number.isInteger(percent) ? percent : percent.toFixed(2)} % off your food`;

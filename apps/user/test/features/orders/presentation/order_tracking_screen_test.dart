@@ -17,7 +17,7 @@ import 'package:user_app/features/orders/presentation/screens/order_tracking_scr
 import 'package:user_app/features/orders/presentation/widgets/order_tracking_body.dart';
 import 'package:user_app/features/orders/presentation/widgets/tracking_top_bar.dart';
 
-import '../../../core/platform/support/fake_external_actions.dart';
+import '../../../core/platform/support/fake_sharing_actions.dart';
 import '../../../support/chat_test_overrides.dart';
 import '../support/arrival_clock.dart';
 import '../support/order_fixtures.dart';
@@ -30,7 +30,7 @@ void main() {
     WidgetTester tester, {
     OrderStatus status = OrderStatus.preparing,
     DeliveryStatus? delivery,
-    FakeExternalActions? actions,
+    FakeSharingActions? actions,
     TargetPlatform? platform,
     ArrivalWindowDto? estimatedArrival,
     DateTime? expediteRequestedAt,
@@ -165,7 +165,7 @@ void main() {
   });
 
   testWidgets('without calls in the app, the rider is called by phone only once confirmed', (tester) async {
-    final actions = FakeExternalActions();
+    final actions = FakeSharingActions();
     await open(
       tester,
       status: OrderStatus.readyForPickup,
@@ -188,7 +188,7 @@ void main() {
   });
 
   testWidgets('the rider is called inside the app and never by SMS', (tester) async {
-    final actions = FakeExternalActions();
+    final actions = FakeSharingActions();
     final calls = FakeCallApi();
     final chat = FakeChatApi()..detail = chatConversation(id: 'rider-chat', counterpartRole: ChatRole.rider);
     await open(

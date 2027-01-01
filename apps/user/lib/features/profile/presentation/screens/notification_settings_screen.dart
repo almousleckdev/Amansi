@@ -6,7 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/providers/external_actions_provider.dart';
 import '../../../../core/push/push_preference.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../../booking/presentation/widgets/booking_reminders_card.dart';
+import '../../../notifications/data/notification_switch.dart';
+import '../../../notifications/presentation/widgets/notification_switch_card.dart';
 import '../../../user_auth/presentation/providers/session_provider.dart';
 
 class NotificationSettingsScreen extends ConsumerWidget {
@@ -23,7 +24,10 @@ class NotificationSettingsScreen extends ConsumerWidget {
         subtitle: l10n.pushToggleSubtitle,
         blockedHint: l10n.pushBlockedHint,
         onOpenPhoneSettings: ref.read(externalActionsProvider).openAppSettings,
-        more: [if (ref.watch(isSignedInProvider)) const BookingRemindersCard()],
+        more: [
+          if (ref.watch(isSignedInProvider))
+            for (final which in NotificationSwitch.values) NotificationSwitchCard(which: which),
+        ],
       ),
     );
   }

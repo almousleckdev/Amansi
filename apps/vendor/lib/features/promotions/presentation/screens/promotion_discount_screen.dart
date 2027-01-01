@@ -92,7 +92,7 @@ class _PromotionDiscountScreenState extends ConsumerState<PromotionDiscountScree
           onAction: _draft.isComplete && (canBePublished || _heldByNaddina) ? _save : null,
           children: [
             DiscountSection(draft: _draft),
-            const PromotionPreviewCard(),
+            PromotionPreviewCard(kind: _draft.kind),
             PromotionSection(draft: _draft),
             OfferDatesSection(draft: _draft),
             PromotionHoursSection(draft: _draft),

@@ -17,6 +17,7 @@ class ChatComposer extends ConsumerStatefulWidget {
     required this.onImage,
     required this.onVoice,
     required this.onTyping,
+    this.quickReplies = const [],
   });
 
   static const inputKey = Key('chat_composer_input');
@@ -28,6 +29,7 @@ class ChatComposer extends ConsumerStatefulWidget {
   final void Function(String path) onImage;
   final void Function(ChatVoiceNote recording) onVoice;
   final VoidCallback onTyping;
+  final List<String> quickReplies;
 
   @override
   ConsumerState<ChatComposer> createState() => _ChatComposerState();
@@ -55,6 +57,14 @@ class _ChatComposerState extends ConsumerState<ChatComposer> {
     widget.onSend(text);
     _controller.clear();
     setState(() => _hasText = false);
+  }
+
+  void _prepare(String reply) {
+    _controller.value = TextEditingValue(
+      text: reply,
+      selection: TextSelection.collapsed(offset: reply.length),
+    );
+    _changed(reply);
   }
 
   Future<void> _attach() async {
@@ -100,12 +110,36 @@ class _ChatComposerState extends ConsumerState<ChatComposer> {
             border: Border(top: BorderSide(color: AmansiColors.shimmerBase)),
           ),
           child: elapsed == null
-              ? _writing(ChatStrings.of(context))
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (widget.quickReplies.isNotEmpty && !_hasText) _replies(),
+                    _writing(ChatStrings.of(context)),
+                  ],
+                )
               : ChatRecordingBar(elapsed: elapsed, onRecorded: widget.onVoice),
         ),
       ),
     );
   }
+
+  Widget _replies() => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    padding: const EdgeInsets.only(bottom: AmansiSpacing.s),
+    child: Row(
+      spacing: AmansiSpacing.s,
+      children: [
+        for (final reply in widget.quickReplies)
+          AmansiFilterChip(
+            label: reply,
+            selected: false,
+            backgroundColor: AmansiColors.surfaceMuted,
+            onTap: () => _prepare(reply),
+          ),
+      ],
+    ),
+  );
 
   Widget _writing(ChatStrings strings) {
     return Row(

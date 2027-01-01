@@ -1,9 +1,9 @@
+import 'package:amansi_external_links/amansi_external_links.dart';
 import 'dart:async';
 
 import 'package:rider_app/core/location/tracking_mode.dart';
 import 'package:rider_app/core/location/background_tracking_notice.dart';
 import 'package:rider_app/core/location/geo_position.dart';
-import 'package:rider_app/core/location/location_permission_status.dart';
 import 'package:rider_app/core/location/location_service.dart';
 
 import 'rider_test_app.dart';

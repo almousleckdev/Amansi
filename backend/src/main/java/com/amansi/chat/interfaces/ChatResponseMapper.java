@@ -44,7 +44,8 @@ class ChatResponseMapper {
             conversation.id(), conversation.kind().name(), conversation.orderId(), conversation.orderReference(),
             ChatEndedException.CODE.equals(view.access().blockedCode()) ? "ENDED" : "ACTIVE", view.access().canSend(),
             view.access().blockedCode(), blockedMessage(view.access().blockedCode()), counterpart, lastMessage,
-            view.unread(), conversation.lastSequence(), conversation.lastMessageAt());
+            view.unread(), conversation.lastSequence(), conversation.lastMessageAt(),
+            view.booking() == null ? null : ChatBookingResponse.from(view.booking()));
     }
 
     TicketResponse ticket(ChatTicket ticket) {

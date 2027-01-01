@@ -17,9 +17,7 @@ final class OfferEligibility {
         if (promotion.audience() == PromotionAudience.NEW_CUSTOMERS && !context.newCustomer()) {
             return false;
         }
-        return reachesMinimum(promotion.terms(), context)
-            && !isUsedUp(promotion.perCustomerLimit(), promotion.totalUsageLimit(), usage)
-            && promotion.budgetLeft(usage) > 0;
+        return reachesMinimum(promotion.terms(), context) && promotion.hasUsesLeft(usage);
     }
 
     static @Nullable CouponRejection problemWith(Coupon coupon, PricingContext context, OfferUsage usage) {
@@ -41,14 +39,10 @@ final class OfferEligibility {
         if (!reachesMinimum(coupon.terms(), context)) {
             return CouponRejection.MIN_ORDER_NOT_MET;
         }
-        return isUsedUp(coupon.usageLimitPerCustomer(), coupon.usageLimitTotal(), usage) ? CouponRejection.USAGE_LIMIT_REACHED : null;
+        return usage.allowsAnother(coupon.usageLimitPerCustomer(), coupon.usageLimitTotal()) ? null : CouponRejection.USAGE_LIMIT_REACHED;
     }
 
     private static boolean reachesMinimum(DiscountTerms terms, PricingContext context) {
         return terms.minimumOrder() == null || context.foodSubtotal() >= terms.minimumOrder();
-    }
-
-    private static boolean isUsedUp(@Nullable Integer perCustomer, @Nullable Integer total, OfferUsage usage) {
-        return perCustomer != null && usage.customerUses() >= perCustomer || total != null && usage.totalUses() >= total;
     }
 }

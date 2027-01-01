@@ -16,20 +16,22 @@ public record VendorBookingResponse(
     @Nullable BookingClientResponse customer, boolean addedByRestaurant, List<AttendanceAction> attendanceActions) {
 
     static VendorBookingResponse from(
-            Booking booking, List<BookableTable> tables, @Nullable CustomerSummary customer, List<AttendanceAction> actions) {
+            Booking booking, List<BookableTable> tables, @Nullable CustomerSummary customer, int earlierVisits,
+            List<AttendanceAction> actions) {
         var outcome = booking.outcome();
         return new VendorBookingResponse(
             BookingResponse.from(booking), booking.endsAt(), tables.stream().map(BookedTableResponse::from).toList(),
             outcome == null ? null : outcome.attendance().name(), outcome == null ? null : outcome.markedAt(),
             outcome == null ? null : outcome.leftAt(),
-            clientOf(booking, customer), booking.guest() != null, actions);
+            clientOf(booking, customer, earlierVisits), booking.guest() != null, actions);
     }
 
-    private static @Nullable BookingClientResponse clientOf(Booking booking, @Nullable CustomerSummary customer) {
+    private static @Nullable BookingClientResponse clientOf(
+            Booking booking, @Nullable CustomerSummary customer, int earlierVisits) {
         var guest = booking.guest();
         if (guest != null) {
-            return new BookingClientResponse(guest.name(), null);
+            return new BookingClientResponse(guest.name(), null, 0);
         }
-        return customer == null ? null : BookingClientResponse.from(customer);
+        return customer == null ? null : BookingClientResponse.from(customer, earlierVisits);
     }
 }

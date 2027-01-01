@@ -99,6 +99,12 @@ class NotificationContent {
           amansiMomentLabel(context, DateTime.parse(params['startsAt'] ?? ''), now),
         ),
       ),
+      NotificationType.bookingTableChanged => (
+        AmansiIcons.table,
+        AmansiColors.primary,
+        l10n.bookingTableChangedTitle,
+        l10n.notificationTableChangedBody(restaurant, params['tables'] ?? ''),
+      ),
       NotificationType.bookingDeclined => (
         AmansiIcons.cancelled,
         AmansiColors.danger,
@@ -140,6 +146,18 @@ class NotificationContent {
         AmansiColors.success,
         l10n.notificationReferralRewardedTitle,
         l10n.notificationReferralRewardedBody,
+      ),
+      NotificationType.promotionNearby => (
+        AmansiIcons.offer,
+        AmansiColors.primary,
+        l10n.notificationPromotionNearbyTitle,
+        l10n.notificationPromotionNearbyBody(restaurant, params['promotionName'] ?? ''),
+      ),
+      NotificationType.restaurantOpenedNearby => (
+        AmansiIcons.storefront,
+        AmansiColors.primary,
+        l10n.notificationRestaurantOpenedTitle,
+        l10n.notificationRestaurantOpenedBody(restaurant),
       ),
       NotificationType.orderCancelledNoAnswer => (
         AmansiIcons.cancelled,

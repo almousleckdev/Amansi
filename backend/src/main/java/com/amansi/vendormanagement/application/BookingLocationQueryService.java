@@ -70,6 +70,16 @@ public class BookingLocationQueryService {
     @Transactional(readOnly = true)
     @TenantScoped
     public Map<UUID, BookableTable> ownTables(Collection<UUID> tableIds) {
+        return byId(tableIds);
+    }
+
+    @Transactional(readOnly = true)
+    @StorefrontRead
+    public Map<UUID, BookableTable> tablesShownToGuests(Collection<UUID> tableIds) {
+        return byId(tableIds);
+    }
+
+    private Map<UUID, BookableTable> byId(Collection<UUID> tableIds) {
         return tables.findAll(tableIds).stream().map(BookableTable::of)
             .collect(Collectors.toMap(BookableTable::id, Function.identity()));
     }

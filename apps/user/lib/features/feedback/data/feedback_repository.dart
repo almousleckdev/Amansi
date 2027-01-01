@@ -1,6 +1,5 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_network/amansi_network.dart';
-
-import 'feedback_kind.dart';
 
 class FeedbackRepository {
   FeedbackRepository(this._client);

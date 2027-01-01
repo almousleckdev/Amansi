@@ -1,4 +1,5 @@
 import { clientFetch } from "@/lib/api/client";
+import type { TableMove } from "./table-move";
 import type { AttendanceAction } from "./attendance-action";
 import type { BookingAction } from "./booking-action";
 import type { GuestBooking } from "./guest-booking";
@@ -26,8 +27,8 @@ export function acceptBooking(bookingId: string, tableIds: string[] | null): Pro
   });
 }
 
-export function moveBooking(bookingId: string, tableIds: string[]): Promise<VendorBooking> {
-  return clientFetch<VendorBooking>(`/api/bookings/${bookingId}/tables`, { method: "PUT", body: { tableIds } });
+export function moveBooking(bookingId: string, move: TableMove): Promise<VendorBooking> {
+  return clientFetch<VendorBooking>(`/api/bookings/${bookingId}/tables`, { method: "PUT", body: move });
 }
 
 export function recordAttendance(bookingId: string, action: AttendanceAction): Promise<VendorBooking> {

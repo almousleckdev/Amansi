@@ -1,3 +1,4 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/widgets.dart';
@@ -10,7 +11,9 @@ import '../providers/promotion_preview_provider.dart';
 import '../words/offer_amount.dart';
 
 class PromotionPreviewCard extends ConsumerWidget {
-  const PromotionPreviewCard({super.key});
+  const PromotionPreviewCard({super.key, required this.kind});
+
+  final DiscountKind kind;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -26,7 +29,10 @@ class PromotionPreviewCard extends ConsumerWidget {
         if (answer.error case final ApiException failure) HighlightedNote(note: localizeApiError(context, failure)),
         if (example != null)
           AmansiSectionCard(
-            title: l10n.discountExampleTitle(example.dishName, amount(example.price)),
+            title: l10n.discountExampleTitle(
+              kind == DiscountKind.oneFree ? l10n.twoOfDish(example.dishName) : example.dishName,
+              amount(example.price),
+            ),
             child: Column(
               children: [
                 AmansiFactRow(label: l10n.customerPaysFact, value: amount(example.customerPays)),

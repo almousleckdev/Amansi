@@ -1,5 +1,5 @@
+import 'package:amansi_network/amansi_network.dart';
 import '../../../../core/providers/network_providers.dart';
-import '../../../../core/state/refreshable_controller.dart';
 import '../../../restaurant/presentation/providers/current_location_provider.dart';
 import '../../data/booking_agenda.dart';
 import 'agenda_day_provider.dart';

@@ -14,7 +14,6 @@ import '../providers/order_board_provider.dart';
 import '../providers/order_provider.dart';
 import '../show_refusal_sheet.dart';
 import '../widgets/accept_order_header.dart';
-import '../../../../core/widgets/bottom_action_bar.dart';
 import '../../../../core/widgets/action_button.dart';
 import '../widgets/order_dishes.dart';
 import '../widgets/preparation_time_picker.dart';
@@ -98,7 +97,7 @@ class _AcceptOrderScreenState extends ConsumerState<AcceptOrderScreen> {
             ],
           ),
         ),
-        bottomNavigationBar: BottomActionBar(
+        bottomNavigationBar: AmansiBottomBar(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,

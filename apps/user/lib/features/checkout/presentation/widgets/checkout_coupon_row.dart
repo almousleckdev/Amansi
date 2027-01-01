@@ -12,7 +12,7 @@ class CheckoutCouponRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final code = ref.watch(checkoutCouponProvider);
+    final code = ref.watch(usedCouponProvider);
     final quote = ref.watch(checkoutQuoteProvider).valueOrNull;
     final rejection = quote?.rejectedCodes.where((rejected) => rejected.code == code).firstOrNull;
     final hasAutomaticDiscount = quote?.discounts.any((discount) => !discount.isCoupon) ?? false;

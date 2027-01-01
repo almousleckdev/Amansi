@@ -1,4 +1,4 @@
-import 'package:user_app/features/feedback/data/feedback_kind.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:user_app/features/feedback/data/feedback_repository.dart';
 
 class FakeFeedbackRepository implements FeedbackRepository {

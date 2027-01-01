@@ -1,5 +1,5 @@
 import 'package:amansi_network/amansi_network.dart';
-import 'package:vendor_app/core/state/api_page.dart';
+import 'package:vendor_app/features/promotions/data/feast.dart';
 import 'package:vendor_app/features/promotions/data/offer.dart';
 import 'package:vendor_app/features/promotions/data/offer_action.dart';
 import 'package:vendor_app/features/promotions/data/offer_details.dart';
@@ -11,6 +11,7 @@ import 'package:vendor_app/features/promotions/data/promotion_preview.dart';
 
 class FakeOfferRepository implements OfferRepository {
   List<Offer> offers = [];
+  List<Feast> calendar = [];
   ApiException? listFailure;
   ApiException? actionFailure;
   ApiException? publishFailure;
@@ -57,4 +58,7 @@ class FakeOfferRepository implements OfferRepository {
     actions.add('remove ${offer.record.id}');
     offers = offers.where((known) => known.record.id != offer.record.id).toList();
   }
+
+  @override
+  Future<List<Feast>> feasts() async => calendar;
 }

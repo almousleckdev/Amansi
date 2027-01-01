@@ -25,16 +25,18 @@ public class ConversationLifecycleService {
     private final ConversationRepository conversations;
     private final ConversationEventRepository history;
     private final OrderChatContextProvider orders;
+    private final RestaurantThreads threads;
     private final ChatEventPublisher events;
     private final AfterCommit afterCommit;
     private final Clock clock;
 
     ConversationLifecycleService(
             ConversationRepository conversations, ConversationEventRepository history, OrderChatContextProvider orders,
-            ChatEventPublisher events, AfterCommit afterCommit, Clock clock) {
+            RestaurantThreads threads, ChatEventPublisher events, AfterCommit afterCommit, Clock clock) {
         this.conversations = conversations;
         this.history = history;
         this.orders = orders;
+        this.threads = threads;
         this.events = events;
         this.afterCommit = afterCommit;
         this.clock = clock;
@@ -64,7 +66,7 @@ public class ConversationLifecycleService {
             events.publish(ChatEvent.ended(conversation));
         });
         conversations.findRestaurantThreadsOfCustomer(event.customerId()).stream()
-            .filter(thread -> orders.activeBetween(thread.first().id(), thread.second().id()).isEmpty())
+            .filter(thread -> !threads.isOpen(thread))
             .forEach(thread -> events.publish(ChatEvent.ended(thread)));
     }
 

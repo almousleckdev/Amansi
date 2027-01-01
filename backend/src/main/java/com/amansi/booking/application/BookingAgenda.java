@@ -5,5 +5,5 @@ import com.amansi.booking.domain.Booking;
 import java.time.LocalDate;
 import java.util.List;
 
-public record BookingAgenda(LocalDate date, int seats, List<LocalDate> bookedDays, List<Booking> bookings) {
+public record BookingAgenda(LocalDate date, int seats, int tables, List<LocalDate> bookedDays, List<Booking> bookings) {
 }

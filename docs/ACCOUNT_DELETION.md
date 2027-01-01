@@ -43,13 +43,13 @@ No module reads another module's tables: each listener lives in the module that 
 
 ## Erased
 
-- **Customer:** account identity, saved addresses, cart, wishlist, footprint (recently viewed restaurants), notifications and device tokens, chat conversations with their images and voice messages, review text, images and reviewer name (the rating stays), platform feedback, booking phone and note, the delivery recipient, address and coordinates stored on past orders and delivery tasks, arrival proofs and their photos, open referral invitations (revoked), avatar file.
+- **Customer:** account identity, saved addresses, cart, wishlist, footprint (recently viewed restaurants), the promotions and openings announced to them and the switch for it, notifications and device tokens, chat conversations with their images and voice messages, review text, images and reviewer name (the rating stays), platform feedback, booking phone and note, the delivery recipient, address and coordinates stored on past orders and delivery tasks, arrival proofs and their photos, open referral invitations (revoked), avatar file.
 - **Rider:** account identity, the whole profile (identity, date of birth, work type, gender, licence, vehicle, insurance, health certificate, emergency contact) and its files, support requests, payout account, the payout number on past withdrawals, chats, notifications and device tokens, platform feedback, live location.
 - **Restaurant staff:** the account identity, owner name and identity documents. For an Owner closing the business: business phone, email, certificate, logo, cover and description, all staff accounts, business chats, notifications, device tokens, wishlist and footprint entries and platform feedback.
 
 ## Kept
 
-Orders and their lines, tips paid to riders (the amount, the order reference and the business name, pointing to the anonymous accounts), payments and refund records, delivery tasks and earnings, withdrawal amounts and status, the ledger, the business legal name and display name (they appear on past orders), and reviews without text.
+Orders and their lines, tips paid to riders (the amount, the order reference and the business name, pointing to the anonymous accounts), payments and refund records, delivery tasks and earnings, withdrawal amounts and status, the ledger, coupons given to a customer (they point to the anonymous account only; an unused one expires and returns to the budget), the business legal name and display name (they appear on past orders), and reviews without text.
 
 ## Open questions
 

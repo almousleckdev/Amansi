@@ -1,0 +1,64 @@
+import 'package:amansi_bookings/amansi_bookings.dart';
+import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:flutter/widgets.dart';
+
+import '../../../../l10n/generated/app_localizations.dart';
+import 'booking_actions.dart';
+
+class BookingBottomActions extends StatelessWidget {
+  const BookingBottomActions({
+    super.key,
+    required this.booking,
+    required this.now,
+    required this.actions,
+    required this.onChange,
+  });
+
+  final BookingDto booking;
+  final DateTime now;
+  final BookingActions actions;
+  final VoidCallback? onChange;
+
+  Future<void> _delete(BuildContext context) async {
+    if (await actions.delete(booking) && context.mounted) Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    if (!booking.isComingAt(now)) {
+      return AmansiBottomBar(
+        child: SizedBox(
+          width: double.infinity,
+          child: AmansiButton(
+            label: l10n.bookingDeleteAction,
+            secondary: true,
+            pill: true,
+            foregroundColor: AmansiColors.danger,
+            onPressed: () => _delete(context),
+          ),
+        ),
+      );
+    }
+    if (!booking.isOpenAt(now)) return const SizedBox.shrink();
+    return AmansiBottomBar(
+      child: Row(
+        spacing: AmansiSpacing.s,
+        children: [
+          Expanded(
+            child: AmansiButton(
+              label: l10n.bookingCancelShortAction,
+              secondary: true,
+              pill: true,
+              foregroundColor: AmansiColors.danger,
+              onPressed: () => actions.cancel(booking),
+            ),
+          ),
+          Expanded(
+            child: AmansiButton(label: l10n.bookingEditAction, pill: true, onPressed: onChange),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/api_action_runner.dart';
 import '../../../../core/network/api_error_retry.dart';
 import '../../../../core/widgets/action_button.dart';
-import '../../../../core/widgets/bottom_action_bar.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../account/presentation/vendor_account_provider.dart';
 import '../../data/team_authority.dart';
@@ -102,7 +101,7 @@ class _TeamScreenState extends ConsumerState<TeamScreen> with ApiActionRunner {
             data: (members) => _list(members, authority),
           ),
       bottomNavigationBar: authority.canAdd
-          ? BottomActionBar(
+          ? AmansiBottomBar(
               child: ActionButton(
                 label: l10n.addMemberAction,
                 onPressed: () => _open(AddMemberScreen(canAssignRoles: authority.canAssignRoles)),

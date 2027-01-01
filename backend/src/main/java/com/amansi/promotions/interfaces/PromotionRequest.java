@@ -53,7 +53,8 @@ public record PromotionRequest(
     @Nullable @Size(max = 500) List<UUID> itemIds,
     @Nullable Set<DayOfWeek> activeDays,
     @Nullable LocalTime activeFrom,
-    @Nullable LocalTime activeUntil) {
+    @Nullable LocalTime activeUntil,
+    @Nullable UUID feastId) {
 
     public PromotionDetails toDetails(PromotionOwner owner) {
         var vendor = owner == PromotionOwner.VENDOR;
@@ -64,7 +65,7 @@ public record PromotionRequest(
             vendor ? Funding.vendor() : new Funding(funding != null ? funding : FundingParty.PLATFORM, platformShareBasisPoints),
             perCustomerLimit, totalUsageLimit, totalBudget, new OfferWindow(validFrom, validUntil), priority == null ? 0 : priority,
             occasion != null ? occasion : PromotionOccasion.OTHER,
-            new PromotionSelection(selection != null ? selection : SelectionKind.MENU, itemIds == null ? List.of() : itemIds), hours());
+            new PromotionSelection(selection != null ? selection : SelectionKind.MENU, itemIds == null ? List.of() : itemIds), hours(), feastId);
     }
 
     public boolean choosesDishes() {

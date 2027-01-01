@@ -97,7 +97,7 @@ class VendorTenantContextFilterTests {
             public Optional<Business> findById(TenantId id) {
                 return Optional.of(Business.reconstitute(
                     id, "Legal", "Display", PhoneNumber.of("+22370000300"), Email.of("owner@example.ml"), status,
-                    BusinessType.RESTAURANT, null, null, null, null, null, null, null, true, 0, NOW, NOW));
+                    BusinessType.RESTAURANT, null, null, null, null, null, null, null, true, 0, NOW, NOW, null));
             }
 
             @Override

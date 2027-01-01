@@ -41,6 +41,7 @@ public class StorefrontController {
             @PathVariable UUID locationId,
             @RequestParam(required = false) @Nullable Double lat,
             @RequestParam(required = false) @Nullable Double lng) {
-        return StorefrontMenuResponse.from(storefrontService.menuOf(locationId, PinParameters.toGeoPoint(lat, lng)));
+        return StorefrontMenuResponse.from(
+            storefrontService.menuOf(locationId, PinParameters.toGeoPoint(lat, lng), OptionalCustomer.id()));
     }
 }

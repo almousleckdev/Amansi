@@ -2,7 +2,6 @@ import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:vendor_app/features/bookings/data/attendance.dart';
 import 'package:vendor_app/features/bookings/data/attendance_action.dart';
 import 'package:vendor_app/features/bookings/data/booking_client.dart';
-import 'package:vendor_app/features/bookings/data/booking_table.dart';
 import 'package:vendor_app/features/bookings/data/vendor_booking.dart';
 
 import 'test_orders.dart';
@@ -20,6 +19,7 @@ VendorBooking testBooking(
   String? reason,
   bool withDishes = false,
   String? client,
+  int earlierVisits = 0,
   List<BookingTable> tables = const [],
   Attendance? attendance,
   DateTime? leftAt,
@@ -27,9 +27,7 @@ VendorBooking testBooking(
   bool addedByRestaurant = false,
   bool confirmed = false,
 }) => VendorBooking(
-  endsAt: noon.add(startsIn + const Duration(hours: 2)),
-  client: client == null ? null : BookingClient(name: client),
-  tables: tables,
+  client: client == null ? null : BookingClient(name: client, earlierVisits: earlierVisits),
   attendance: attendance,
   leftAt: leftAt,
   attendanceActions: actions,
@@ -39,6 +37,8 @@ VendorBooking testBooking(
     locationName: 'Badala',
     businessDisplayName: 'Chez Awa',
     startsAt: noon.add(startsIn),
+    endsAt: noon.add(startsIn + const Duration(hours: 2)),
+    tables: tables,
     partySize: guests,
     occasion: occasion,
     note: note,

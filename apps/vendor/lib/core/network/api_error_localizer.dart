@@ -34,6 +34,8 @@ String localizeApiError(
     ApiException(code: 'ALREADY_REPORTED') => l10n.reviewAlreadyReportedMessage,
     ApiException(code: 'COUPON_CODE_TAKEN') => l10n.couponCodeTakenMessage,
     ApiException(code: 'OFFER_PAUSED_BY_PLATFORM') => l10n.offerPausedByNaddinaError,
+    ApiException(code: 'SET_MENU_DISH_MISSING') => l10n.setMenuDishMissingMessage,
+    ApiException(code: 'SET_MENU_NOT_CHEAPER') => l10n.setMenuNotCheaperMessage,
     ApiException(code: 'DISCOUNT_TOO_HIGH') => l10n.discountTooHighMessage,
     ApiException(code: 'PROMOTION_WITHOUT_DISH') => l10n.promotionWithoutDishMessage,
     ApiException(code: 'DISH_PRICE_RAISED_RECENTLY') => l10n.priceRaisedRecentlyMessage,

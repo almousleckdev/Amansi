@@ -1,5 +1,7 @@
 package com.amansi.promotions.application;
 
+import com.amansi.promotions.domain.CampaignOverview;
+import com.amansi.promotions.domain.CampaignDetails;
 import com.amansi.platform.api.ConflictException;
 import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.platformadmin.application.AdminActionAuditor;
@@ -9,11 +11,9 @@ import com.amansi.promotions.domain.Campaign;
 import com.amansi.promotions.domain.CampaignFilter;
 import com.amansi.promotions.domain.CampaignRepository;
 import com.amansi.promotions.domain.CampaignView;
-import com.amansi.promotions.domain.OfferWindow;
 import com.amansi.promotions.domain.PromotionOwner;
 import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
-import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
@@ -28,11 +28,13 @@ public class AdminCampaignService {
     private static final String RESOURCE = "Campaign";
 
     private final CampaignRepository campaigns;
+    private final FeastCalendarService feasts;
     private final AdminActionAuditor auditor;
     private final Clock clock;
 
-    public AdminCampaignService(@Qualifier("adminCampaignRepository") CampaignRepository campaigns, AdminActionAuditor auditor, Clock clock) {
+    public AdminCampaignService(@Qualifier("adminCampaignRepository") CampaignRepository campaigns, FeastCalendarService feasts, AdminActionAuditor auditor, Clock clock) {
         this.campaigns = campaigns;
+        this.feasts = feasts;
         this.auditor = auditor;
         this.clock = clock;
     }
@@ -43,12 +45,29 @@ public class AdminCampaignService {
     }
 
     @RequiresPermission(Permission.PROMOTION_MANAGE)
-    public Campaign create(String name, @Nullable String objective, @Nullable Long budget, OfferWindow window) {
-        var adminId = auditor.currentAdminId().orElseThrow(() -> new IllegalStateException("no admin is signed in"));
-        var campaign = Campaign.create(PromotionOwner.PLATFORM, null, adminId, name, objective, budget, window, clock.instant());
+    public Campaign create(CampaignDetails details) {
+        feasts.requireKnown(details.feastId());
+        var adminId = auditor.requireAdminId();
+        var campaign = Campaign.create(PromotionOwner.PLATFORM, null, adminId, details, clock.instant());
         campaigns.insert(campaign);
         auditor.record("CAMPAIGN_CREATED", RESOURCE, campaign.id().toString(), campaign.name());
         return campaign;
+    }
+
+    @RequiresPermission(Permission.PROMOTION_READ)
+    public CampaignOverview overview() {
+        return campaigns.overview(clock.instant());
+    }
+
+    @RequiresPermission(Permission.PROMOTION_MANAGE)
+    public Campaign change(UUID id, CampaignDetails details) {
+        feasts.requireKnown(details.feastId());
+        return act(id, "CAMPAIGN_CHANGED", (campaign, now) -> {
+            if (campaign.owner() != PromotionOwner.PLATFORM) {
+                throw new ResourceNotFoundException("campaign not found");
+            }
+            campaign.revise(details, now);
+        });
     }
 
     @RequiresPermission(Permission.PROMOTION_MANAGE)

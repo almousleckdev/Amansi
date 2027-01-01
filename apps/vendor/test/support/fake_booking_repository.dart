@@ -1,12 +1,10 @@
 import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
-import 'package:vendor_app/core/state/api_page.dart';
 import 'package:vendor_app/features/bookings/data/attendance.dart';
 import 'package:vendor_app/features/bookings/data/attendance_action.dart';
 import 'package:vendor_app/features/bookings/data/booking_agenda.dart';
 import 'package:vendor_app/features/bookings/data/booking_repository.dart';
-import 'package:vendor_app/features/bookings/data/booking_table.dart';
 import 'package:vendor_app/features/bookings/data/booking_view.dart';
 import 'package:vendor_app/features/bookings/data/guest_booking.dart';
 import 'package:vendor_app/features/bookings/data/table_choice.dart';
@@ -58,10 +56,14 @@ class FakeBookingRepository implements BookingRepository {
     return BookingAgenda(
       date: day,
       seats: 40,
+      tables: 10,
       bookedDays: accepted.map(dayOf).toSet(),
       bookings: accepted.where((entry) => dayOf(entry) == day).toList(),
     );
   }
+
+  @override
+  Future<VendorBooking> find(String bookingId) async => bookings.firstWhere((entry) => entry.id == bookingId);
 
   @override
   Future<int> waitingCount() async {
@@ -87,9 +89,7 @@ class FakeBookingRepository implements BookingRepository {
   }) {
     final booking = entry.booking;
     return VendorBooking(
-      endsAt: entry.endsAt,
       client: entry.client,
-      tables: tables ?? entry.tables,
       attendance: attendance,
       leftAt: leftAt,
       attendanceActions: attendanceActions,
@@ -99,6 +99,8 @@ class FakeBookingRepository implements BookingRepository {
         locationName: booking.locationName,
         businessDisplayName: booking.businessDisplayName,
         startsAt: booking.startsAt,
+        endsAt: booking.endsAt,
+        tables: tables ?? booking.tables,
         partySize: booking.partySize,
         occasion: booking.occasion,
         contactPhone: booking.contactPhone,
@@ -173,8 +175,8 @@ class FakeBookingRepository implements BookingRepository {
   }
 
   @override
-  Future<VendorBooking> moveTo(String bookingId, List<String> tableIds) async => _change(
-    ['move', bookingId, ...tableIds].join(' '),
+  Future<VendorBooking> moveTo(String bookingId, List<String> tableIds, {String? message}) async => _change(
+    ['move', bookingId, ...tableIds, ?message].join(' '),
     bookingId,
     (known) => _copy(
       known,

@@ -1,3 +1,4 @@
+import 'dining_table_tiles.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/widgets.dart';
 
@@ -9,9 +10,6 @@ import 'dining_table_tile.dart';
 class DiningTableGrid extends StatelessWidget {
   const DiningTableGrid({super.key, required this.tables, required this.onOpen, this.addLabel, this.onAdd});
 
-  static const _tileWidth = 60.0;
-  static const _tileHeight = 48.0;
-
   final List<DiningTable> tables;
   final ValueChanged<DiningTable> onOpen;
   final String? addLabel;
@@ -20,16 +18,7 @@ class DiningTableGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return GridView(
-      shrinkWrap: true,
-      primary: false,
-      padding: EdgeInsets.zero,
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: _tileWidth,
-        mainAxisExtent: _tileHeight,
-        mainAxisSpacing: AmansiSpacing.s,
-        crossAxisSpacing: AmansiSpacing.s,
-      ),
+    return DiningTableTiles(
       children: [
         for (final table in tables)
           DiningTableTile(

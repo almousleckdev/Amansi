@@ -3,6 +3,7 @@ package com.amansi.booking.application;
 import com.amansi.booking.domain.Booking;
 import com.amansi.booking.domain.BookingRepository;
 import com.amansi.booking.domain.BookingTableRepository;
+import com.amansi.booking.domain.GuestVisitReader;
 import com.amansi.booking.domain.VendorBookingView;
 import com.amansi.platform.api.ConflictException;
 import com.amansi.platform.api.ResourceNotFoundException;
@@ -20,30 +21,30 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.util.Collection;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 
 @Service
 public class VendorBookingService {
 
     private final BookingRepository repository;
     private final BookingTableRepository tables;
+    private final GuestVisitReader visits;
     private final BookingSeats seats;
     private final BookingLocationQueryService locations;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
     public VendorBookingService(
-            BookingRepository repository, BookingTableRepository tables, BookingSeats seats,
+            BookingRepository repository, BookingTableRepository tables, GuestVisitReader visits, BookingSeats seats,
             BookingLocationQueryService locations, ApplicationEventPublisher events, Clock clock) {
         this.events = events;
         this.repository = repository;
         this.tables = tables;
+        this.visits = visits;
         this.seats = seats;
         this.locations = locations;
         this.clock = clock;
@@ -85,14 +86,19 @@ public class VendorBookingService {
     @Transactional
     @TenantScoped
     @RequiresVendorPermission(VendorPermission.BOOKING_UPDATE)
-    public Booking moveTo(UUID bookingId, Set<UUID> chosenTables) {
+    public Booking moveTo(UUID bookingId, Set<UUID> chosenTables, UUID staffId, @Nullable String word) {
         var booking = load(bookingId);
         var available = seats.lockedFor(booking);
         booking.requireSeated(clock.instant());
         if (!repository.update(booking, booking.status())) {
             throw changedMeanwhile();
         }
-        tables.hold(booking, available.confirmed(chosenTables));
+        var held = available.confirmed(chosenTables);
+        if (held.equals(Set.copyOf(tables.tablesOf(List.of(bookingId)).getOrDefault(bookingId, List.of())))) {
+            return booking;
+        }
+        tables.move(booking, held, clock.instant());
+        tellTheCustomer(booking, staffId, word);
         return booking;
     }
 
@@ -107,12 +113,14 @@ public class VendorBookingService {
     @TenantScoped
     @RequiresVendorPermission(VendorPermission.BOOKING_READ)
     public Map<UUID, List<BookableTable>> tablesOf(Collection<UUID> bookingIds) {
-        var tableIds = tables.tablesOf(bookingIds);
-        var known = locations.ownTables(tableIds.values().stream().flatMap(List::stream).distinct().toList());
-        return tableIds.entrySet().stream().collect(Collectors.toMap(
-            Map.Entry::getKey,
-            entry -> entry.getValue().stream().map(known::get)
-                .sorted(Comparator.comparingInt(BookableTable::number)).toList()));
+        return TablesByBooking.of(tables.tablesOf(bookingIds), locations::ownTables);
+    }
+
+    @Transactional(readOnly = true)
+    @TenantScoped
+    @RequiresVendorPermission(VendorPermission.BOOKING_READ)
+    public Map<UUID, Integer> visitsBefore(Collection<UUID> bookingIds) {
+        return visits.visitsBefore(bookingIds);
     }
 
     @Transactional
@@ -127,6 +135,17 @@ public class VendorBookingService {
     @RequiresVendorPermission(VendorPermission.BOOKING_UPDATE)
     public Booking cancel(UUID bookingId, String reason) {
         return apply(bookingId, booking -> booking.cancelByRestaurant(clock.instant(), reason));
+    }
+
+    private void tellTheCustomer(Booking booking, UUID staffId, @Nullable String word) {
+        var customer = booking.customerId();
+        if (customer == null) {
+            return;
+        }
+        var numbers = tablesOf(List.of(booking.id())).get(booking.id()).stream().map(BookableTable::number).toList();
+        events.publishEvent(new BookingTableChanged(
+            UUID.randomUUID(), booking.id(), customer, booking.businessId(), staffId, booking.businessDisplayName(),
+            booking.locationName(), booking.startsAt(), numbers, word == null || word.isBlank() ? null : word.strip()));
     }
 
     private Booking load(UUID bookingId) {

@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:amansi_bookings/amansi_bookings.dart';
+import 'package:amansi_chat/testing.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:amansi_push/amansi_push.dart';
@@ -10,12 +13,16 @@ import 'package:vendor_app/features/account/data/vendor_permission.dart';
 import 'package:vendor_app/features/bookings/data/attendance_action.dart';
 import 'package:vendor_app/features/bookings/data/table_choice.dart';
 import 'package:vendor_app/features/bookings/presentation/screens/booking_details_screen.dart';
+import 'package:vendor_app/features/bookings/presentation/screens/booking_page_screen.dart';
 
 import '../../support/test_bookings.dart';
 import '../../support/test_location.dart';
 import '../../support/vendor_test_app.dart';
 
 void main() {
+  Finder contact(String label) =>
+      find.byWidgetPredicate((widget) => widget is AmansiContactButton && widget.label == label);
+
   const phones = TargetPlatformVariant({TargetPlatform.iOS, TargetPlatform.android});
   const messageStays = Duration(seconds: 3);
   late VendorTestApp app;
@@ -23,12 +30,15 @@ void main() {
   setUp(() => app = VendorTestApp(signedIn: true));
 
   Future<void> tap(WidgetTester tester, Finder target) async {
-    await tester.ensureVisible(target);
+    if (target.hitTestable().evaluate().isEmpty) await tester.ensureVisible(target);
+    await tester.pumpAndSettle();
     await tester.tap(target);
     await tester.pumpAndSettle();
   }
 
   Finder button(String label) => find.widgetWithText(AmansiButton, label).last;
+
+  Finder tile(int table) => find.byKey(ValueKey('table-$table'));
 
   Future<void> openBookings(WidgetTester tester) async {
     await app.open(tester);
@@ -38,7 +48,7 @@ void main() {
 
   Future<void> openRequests(WidgetTester tester) async {
     await openBookings(tester);
-    await tap(tester, find.text('Répondre'));
+    await tap(tester, find.text('À répondre'));
   }
 
   Future<void> openHistory(WidgetTester tester) => tap(tester, find.byIcon(AmansiIcons.history.icon));
@@ -61,15 +71,15 @@ void main() {
     expect(find.descendant(of: tile, matching: find.text('1')), findsOneWidget);
 
     await tap(tester, find.text('Réservations'));
-    expect(find.text('1 demande à répondre'), findsOneWidget);
-    await tap(tester, find.text('Répondre'));
-    expect(find.text('4 personnes · Anniversaire'), findsOneWidget);
+    expect(find.text('1 sur 1'), findsOneWidget);
+    await tap(tester, find.text('À répondre'));
+    expect(find.text('4 personnes, Anniversaire'), findsOneWidget);
     expect(find.text('Près de la fenêtre'), findsOneWidget);
-    expect(find.text('2 personnes · Anniversaire'), findsNothing);
+    expect(find.text('2 personnes, Anniversaire'), findsNothing);
 
     await goBack(tester);
     await openTomorrow(tester);
-    expect(find.text('2 personnes · Anniversaire'), findsOneWidget);
+    expect(find.text('2 personnes, Anniversaire'), findsOneWidget);
     await openHistory(tester);
     expect(find.text('Motif : Complet'), findsOneWidget);
   }, variant: phones);
@@ -82,9 +92,9 @@ void main() {
     expect(app.bookings.actions, ['accept b1']);
     expect(find.text('Aucune demande'), findsOneWidget);
     await goBack(tester);
-    expect(find.text('Répondre'), findsNothing);
+    expect(find.text('À répondre'), findsNothing);
     await openTomorrow(tester);
-    expect(find.text('Prévue'), findsOneWidget);
+    expect(find.text('Attendu'), findsOneWidget);
     await tester.pump(messageStays);
   }, variant: phones);
 
@@ -104,13 +114,13 @@ void main() {
   testWidgets('the details show the dishes and call the customer', (tester) async {
     app.bookings.bookings = [testBooking('b1', withDishes: true, note: 'Un gâteau')];
     await openRequests(tester);
-    await tap(tester, find.text('4 personnes · Anniversaire'));
+    await tap(tester, find.text('4 personnes, Anniversaire'));
 
     expect(find.byType(BookingDetailsScreen), findsOneWidget);
     expect(find.text('Riz au gras'), findsOneWidget);
     expect(find.text('Sauce à part'), findsOneWidget);
     expect(find.text('Rien n\'est payé d\'avance.'), findsOneWidget);
-    await tap(tester, find.text('+22370000001'));
+    await tap(tester, contact('Appeler le client'));
     expect(app.openedLinks, [Uri.parse('tel:+22370000001')]);
 
     await tap(tester, button('Accepter'));
@@ -123,7 +133,7 @@ void main() {
     await openBookings(tester);
     await openTomorrow(tester);
     expect(find.widgetWithText(AmansiButton, 'Annuler la réservation'), findsNothing);
-    await tap(tester, find.text('4 personnes · Anniversaire'));
+    await tap(tester, find.text('4 personnes, Anniversaire'));
     await tap(tester, button('Annuler la réservation'));
     await tap(tester, find.text('Nous serons fermés'));
     await tap(tester, button('Annuler la réservation'));
@@ -137,7 +147,7 @@ void main() {
     await openBookings(tester);
     await openHistory(tester);
 
-    expect(find.text('4 personnes · Anniversaire'), findsOneWidget);
+    expect(find.text('4 personnes, Anniversaire'), findsOneWidget);
     expect(find.widgetWithText(AmansiButton, 'Accepter'), findsNothing);
   });
 
@@ -154,7 +164,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 600));
 
       expect(find.text(message), findsOneWidget);
-      expect(find.text('4 personnes · Anniversaire'), findsOneWidget);
+      expect(find.text('4 personnes, Anniversaire'), findsOneWidget);
       await tester.pump(messageStays);
     });
   }
@@ -167,7 +177,7 @@ void main() {
       ..bookings = [testBooking('b1', guests: 9)];
     await tap(tester, button('Accepter'));
 
-    expect(find.text('9 personnes · Anniversaire'), findsOneWidget);
+    expect(find.text('9 personnes, Anniversaire'), findsOneWidget);
   });
 
   testWidgets('someone who may only read sees no buttons', (tester) async {
@@ -179,26 +189,28 @@ void main() {
     );
     app.bookings.bookings = [testBooking('b1')];
     await openBookings(tester);
-    await tap(tester, find.text('Voir'));
+    expect(find.text('4 personnes, Anniversaire'), findsOneWidget);
+    expect(find.byType(AmansiButton), findsNothing);
+    await tap(tester, find.text('À répondre'));
 
-    expect(find.text('4 personnes · Anniversaire'), findsOneWidget);
+    expect(find.text('4 personnes, Anniversaire'), findsOneWidget);
     expect(find.byType(AmansiButton), findsNothing);
   });
 
   testWidgets('a new request appears while the day and the list are open', (tester) async {
     await openBookings(tester);
-    expect(find.text('Répondre'), findsNothing);
+    expect(find.text('À répondre'), findsNothing);
     app.bookings.bookings = [testBooking('b1')];
     app.push.arrivalController.add(const PushTap(type: 'NEW_BOOKING_REQUEST'));
     await tester.pumpAndSettle();
-    expect(find.text('1 demande à répondre'), findsOneWidget);
-    await tap(tester, find.text('Répondre'));
-    expect(find.text('4 personnes · Anniversaire'), findsOneWidget);
+    expect(find.text('1 sur 1'), findsOneWidget);
+    await tap(tester, find.text('À répondre'));
+    expect(find.text('4 personnes, Anniversaire'), findsOneWidget);
 
     app.bookings.bookings = [testBooking('b1'), testBooking('b2', guests: 3)];
     await tester.pump(const Duration(minutes: 1));
     await tester.pumpAndSettle();
-    expect(find.text('3 personnes · Anniversaire'), findsOneWidget);
+    expect(find.text('3 personnes, Anniversaire'), findsOneWidget);
   });
 
   testWidgets('older bookings come while scrolling', (tester) async {
@@ -208,12 +220,12 @@ void main() {
     await openBookings(tester);
     await openHistory(tester);
     await tester.scrollUntilVisible(
-      find.text('25 personnes · Anniversaire'),
+      find.text('25 personnes, Anniversaire'),
       400,
       scrollable: find.descendant(of: find.byType(AmansiRefreshableList).last, matching: find.byType(Scrollable)).first,
     );
 
-    expect(find.text('25 personnes · Anniversaire'), findsOneWidget);
+    expect(find.text('25 personnes, Anniversaire'), findsOneWidget);
   });
 
   testWidgets('without network the list can be tried again', (tester) async {
@@ -225,7 +237,7 @@ void main() {
       ..bookings = [testBooking('b1', status: BookingStatus.declined)];
     await tap(tester, find.text('Réessayer'));
 
-    expect(find.text('4 personnes · Anniversaire'), findsOneWidget);
+    expect(find.text('4 personnes, Anniversaire'), findsOneWidget);
   });
 
   testWidgets('the agenda shows who comes, their table and the busiest hour', (tester) async {
@@ -240,7 +252,13 @@ void main() {
 
     expect(find.text('Aminata Diallo'), findsOneWidget);
     expect(find.text('Table 5'), findsOneWidget);
-    expect(find.text('2 réservations, 12 personnes'), findsOneWidget);
+    expect(tester.widget<BookingFactTiles>(find.byType(BookingFactTiles)).facts.map((fact) => fact.value), [
+      '2',
+      '12',
+      '9',
+    ]);
+    expect(find.text('Midi'), findsOneWidget);
+    expect(find.text('Soir'), findsNothing);
     await tester.ensureVisible(find.byKey(AmansiBarChart.barKey(0)));
     await tester.pumpAndSettle();
     expect(find.text('À 13:00 : 12 personnes pour 40 places'), findsOneWidget);
@@ -264,26 +282,43 @@ void main() {
         TableChoice(table: testTable(1, seats: 8), free: true, proposed: true),
         TableChoice(table: testTable(2), free: true, proposed: false),
         TableChoice(table: testTable(3), free: false, proposed: false),
+        TableChoice(table: testTable(4, area: 'Terrasse'), free: true, proposed: false),
       ];
     await openRequests(tester);
-    await tap(tester, find.text('6 personnes · Anniversaire'));
-    expect(find.text('Table 1'), findsOneWidget);
-    await tap(tester, find.text('Changer'));
-    await tap(tester, find.text('Table 1 · 8 places'));
-    await tap(tester, find.text('Table 3 · 4 places'));
-    await tap(tester, find.text('Table 2 · 4 places'));
+    await tap(tester, find.text('6 personnes, Anniversaire'));
+    expect(button('Accepter, table 1'), findsOneWidget);
+    await tap(tester, button('Changer de table'));
+    expect(find.text('Terrasse'), findsOneWidget);
+    expect(find.text('Le client sera prévenu du changement.'), findsNothing);
+    await tap(tester, tile(1));
+    await tap(tester, tile(3));
+    await tap(tester, tile(2));
     expect(find.text('4 places pour 6 personnes'), findsOneWidget);
-    expect(tester.widget<AmansiButton>(button('Valider')).onPressed, isNull);
-    await tap(tester, find.text('Table 1 · 8 places'));
-    await tap(tester, button('Valider'));
-    expect(find.text('Table 1, Table 2'), findsOneWidget);
-    await tap(tester, button('Accepter'));
+    expect(tester.widget<AmansiButton>(button('Mettre à la table 2')).onPressed, isNull);
+    await tap(tester, tile(4));
+    await tap(tester, button('Mettre aux tables 2, 4'));
+    await tap(tester, button('Accepter, tables 2, 4'));
 
-    expect(app.bookings.actions, ['accept b1 table-1 table-2']);
+    expect(app.bookings.actions, ['accept b1 table-2 table-4']);
     await tester.pump(messageStays);
   }, variant: phones);
 
-  testWidgets('an accepted booking moves to another table at once', (tester) async {
+  testWidgets('a bigger table replaces the one chosen before', (tester) async {
+    app.bookings
+      ..bookings = [testBooking('b1')]
+      ..choices = [
+        TableChoice(table: testTable(1), free: true, proposed: true),
+        TableChoice(table: testTable(2), free: true, proposed: false),
+      ];
+    await openBookings(tester);
+    await tap(tester, find.text('4 personnes, Anniversaire'));
+    await tap(tester, button('Changer de table'));
+    await tap(tester, tile(2));
+
+    expect(button('Mettre à la table 2'), findsOneWidget);
+  });
+
+  testWidgets('an accepted booking moves to another table at once, with a word for the guest', (tester) async {
     app.bookings
       ..bookings = [
         testBooking('b1', status: BookingStatus.accepted, tables: [testTable(1)]),
@@ -294,14 +329,81 @@ void main() {
       ];
     await openBookings(tester);
     await openTomorrow(tester);
-    await tap(tester, find.text('4 personnes · Anniversaire'));
-    await tap(tester, find.text('Changer'));
-    await tap(tester, find.text('Table 1 · 4 places'));
-    await tap(tester, find.text('Table 2 · 4 places'));
-    await tap(tester, button('Valider'));
+    await tap(tester, find.text('4 personnes, Anniversaire'));
+    await tap(tester, button('Changer de table'));
+    expect(find.text('Le client sera prévenu du changement.'), findsOneWidget);
+    expect(tester.widget<AmansiButton>(button('Mettre à la table 1')).onPressed, isNull);
+    await tap(tester, tile(2));
+    await tester.enterText(find.byType(AmansiTextField).last, ' Plus au calme ');
+    await tap(tester, button('Mettre à la table 2'));
 
-    expect(app.bookings.actions, ['move b1 table-2']);
-    expect(find.text('Table 2'), findsOneWidget);
+    expect(app.bookings.actions, ['move b1 table-2 Plus au calme']);
+    expect(tester.widget<BookingFactTiles>(find.byType(BookingFactTiles)).facts.last.value, '2');
+  }, variant: phones);
+
+  testWidgets('the day answers the first request with the proposed table', (tester) async {
+    app.bookings
+      ..bookings = [testBooking('b1', client: 'Awa Keita', withDishes: true), testBooking('b2', guests: 2)]
+      ..choices = [TableChoice(table: testTable(6), free: true, proposed: true)];
+    await openBookings(tester);
+    expect(find.text('1 sur 2'), findsOneWidget);
+    expect(find.text('Awa Keita'), findsOneWidget);
+    expect(find.text('4 personnes, Anniversaire, 2 plats'), findsOneWidget);
+    await tap(tester, button('Accepter, table 6'));
+
+    expect(app.bookings.actions, ['accept b1 table-6']);
+    expect(find.text('1 sur 1'), findsOneWidget);
+    expect(find.text('2 personnes, Anniversaire'), findsOneWidget);
+    await tester.pump(messageStays);
+  }, variant: phones);
+
+  testWidgets('the details say how often the client came, and open the chat', (tester) async {
+    app.bookings.bookings = [testBooking('b1', status: BookingStatus.accepted, client: 'Awa Keita', earlierVisits: 2)];
+    await openBookings(tester);
+    await openTomorrow(tester);
+    app.chat.detail = chatConversation(id: 'chat-1', name: 'Awa Keita', orderReference: null);
+    await tap(tester, find.text('Awa Keita'));
+    expect(find.text('3e visite chez vous'), findsOneWidget);
+    await tap(tester, contact('Écrire au client'));
+
+    expect(app.chat.calls, contains('booking:b1'));
+  }, variant: phones);
+
+  testWidgets('a booking added by the restaurant has no chat and nobody is told', (tester) async {
+    app.bookings
+      ..bookings = [
+        testBooking(
+          'b1',
+          status: BookingStatus.accepted,
+          client: 'Moussa',
+          addedByRestaurant: true,
+          tables: [testTable(1)],
+        ),
+      ]
+      ..choices = [
+        TableChoice(table: testTable(1), free: true, proposed: true),
+        TableChoice(table: testTable(2), free: true, proposed: false),
+      ];
+    await openBookings(tester);
+    await openTomorrow(tester);
+    await tap(tester, find.text('Moussa'));
+    expect(contact('Écrire au client'), findsNothing);
+    await tap(tester, button('Changer de table'));
+
+    expect(find.text('Le client sera prévenu du changement.'), findsNothing);
+  });
+
+  testWidgets('the chat opens the booking by its number', (tester) async {
+    app.bookings.bookings = [testBooking('b1', client: 'Awa Keita')];
+    await app.open(tester);
+    final context = tester.element(find.byType(AmansiNavBar));
+    unawaited(
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const BookingPageScreen(bookingId: 'b1'))),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BookingDetailsScreen), findsOneWidget);
+    expect(find.text('Awa Keita'), findsOneWidget);
   });
 
   testWidgets('the arrival, the departure and a mistake are recorded', (tester) async {
@@ -314,14 +416,14 @@ void main() {
       ),
     ];
     await openBookings(tester);
-    await tap(tester, find.text('4 personnes · Anniversaire'));
+    await tap(tester, find.text('4 personnes, Anniversaire'));
     expect(find.text('Annuler la réservation'), findsNothing);
     await tap(tester, button('Le client est arrivé'));
-    expect(find.text('Sur place'), findsOneWidget);
+    expect(find.text('À table'), findsOneWidget);
     await tap(tester, button('Libérer la table'));
-    expect(find.text('Terminée'), findsOneWidget);
+    expect(find.text('Parti'), findsOneWidget);
     await tap(tester, button('Corriger'));
-    await tap(tester, button("Le client n'est pas venu"));
+    await tap(tester, button('Pas venu'));
     expect(find.text('Pas venu'), findsOneWidget);
 
     expect(app.bookings.actions, ['arrived b1', 'left b1', 'clear b1', 'noShow b1']);
@@ -339,13 +441,13 @@ void main() {
       ]
       ..actionFailure = const ApiException(kind: ApiErrorKind.domainRuleViolated, code: 'BOOKING_TOO_EARLY');
     await openBookings(tester);
-    await tap(tester, find.text('4 personnes · Anniversaire'));
+    await tap(tester, find.text('4 personnes, Anniversaire'));
     await tester.tap(button('Le client est arrivé'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
 
     expect(find.text("C'est encore trop tôt pour cela."), findsOneWidget);
-    expect(find.text('Prévue'), findsOneWidget);
+    expect(find.text('Attendu'), findsOneWidget);
     await tester.pump(messageStays);
   });
 }

@@ -1,8 +1,8 @@
+import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/widgets.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/first_tables.dart';
-import 'seat_stepper_row.dart';
 
 class FirstTablesCard extends StatelessWidget {
   const FirstTablesCard({super.key, required this.tables, required this.onChanged});

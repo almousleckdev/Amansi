@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_action_runner.dart';
 import '../../../../core/widgets/action_button.dart';
-import '../../../../core/widgets/bottom_action_bar.dart';
 import '../../../../core/widgets/highlighted_note.dart';
 import '../../../../core/widgets/muted_note.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -140,7 +139,7 @@ class _OfferDetailsScreenState extends ConsumerState<OfferDetailsScreen> with Ap
       ),
       bottomNavigationBar: goLive == null
           ? null
-          : BottomActionBar(
+          : AmansiBottomBar(
               child: ActionButton(
                 label: _offer.actionLabel(goLive, l10n),
                 loading: busy,

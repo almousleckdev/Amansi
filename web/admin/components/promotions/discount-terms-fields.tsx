@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import type { TermsForm } from "@/lib/promotions/terms-form";
 import { KIND_LABELS, TARGET_LABELS } from "@/lib/promotions/presentation";
 import type { DiscountKind } from "@/lib/promotions/discount-kind";
+import type { SimpleDiscountKind } from "@/lib/promotions/simple-discount-kind";
 import type { DiscountTarget } from "@/lib/promotions/discount-target";
 
 type DiscountTermsFieldsProps = {
@@ -43,7 +44,7 @@ export function DiscountTermsFields({ form, idPrefix, onChange, lockedTarget }: 
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {(Object.keys(KIND_LABELS) as DiscountKind[]).map((kind) => (
+              {(Object.keys(KIND_LABELS) as SimpleDiscountKind[]).map((kind) => (
                 <SelectItem key={kind} value={kind}>
                   {KIND_LABELS[kind]}
                 </SelectItem>

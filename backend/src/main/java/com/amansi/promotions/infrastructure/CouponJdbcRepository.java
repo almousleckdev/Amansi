@@ -42,8 +42,7 @@ class CouponJdbcRepository implements CouponRepository {
 
     @Override
     public boolean insert(Coupon coupon) {
-        try {
-            jdbc.update("""
+        return jdbc.update("""
                 insert into promotions.coupon
                     (id, code, source, owner, business_id, campaign_id, description, target, kind, value, max_discount_minor_units,
                      minimum_order_minor_units, funding, platform_share_basis_points, valid_from, valid_until, usage_limit_total,
@@ -53,11 +52,8 @@ class CouponJdbcRepository implements CouponRepository {
                         :minimumOrder, :funding, :share, :validFrom, :validUntil, :usageLimitTotal, :usageLimitPerCustomer, :listed, :status,
                         :createdBy, :approvedBy, :approvedAt, :rejectionReason, :pausedByPlatform, :pauseReason, :createdAt, :updatedAt,
                         :holderCustomerId, :referralId)
-                """, parameters(coupon).addValue("createdAt", OfferColumns.timestamp(coupon.createdAt())));
-            return true;
-        } catch (DuplicateKeyException duplicate) {
-            return false;
-        }
+                on conflict do nothing
+                """, parameters(coupon).addValue("createdAt", OfferColumns.timestamp(coupon.createdAt()))) == 1;
     }
 
     @Override
@@ -93,6 +89,13 @@ class CouponJdbcRepository implements CouponRepository {
     }
 
     @Override
+    public List<CouponView> findHeldBy(UUID customerId, int limit) {
+        return jdbc.query(
+            SELECT + " where c.holder_customer_id = :holder order by c.created_at desc, c.id limit :limit",
+            new MapSqlParameterSource("holder", customerId).addValue("limit", limit), this::viewOf);
+    }
+
+    @Override
     public List<CouponView> findViews(Collection<UUID> ids) {
         if (ids.isEmpty()) {
             return List.of();
@@ -123,7 +126,7 @@ class CouponJdbcRepository implements CouponRepository {
 
     @Override
     public Page<CouponView> search(OfferFilter filter, PageRequest pageRequest) {
-        var conditions = new StringBuilder(" where c.source <> 'REFERRAL'");
+        var conditions = new StringBuilder(" where c.holder_customer_id is null");
         var parameters = new MapSqlParameterSource()
             .addValue("limit", pageRequest.size()).addValue("offset", pageRequest.offset());
         if (filter.status() != null) {

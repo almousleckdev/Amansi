@@ -13,6 +13,9 @@ import '../../support/test_bookings.dart';
 import '../../support/vendor_test_app.dart';
 
 void main() {
+  Finder contact(String label) =>
+      find.byWidgetPredicate((widget) => widget is AmansiContactButton && widget.label == label);
+
   const phones = TargetPlatformVariant({TargetPlatform.iOS, TargetPlatform.android});
   const messageStays = Duration(seconds: 3);
   late VendorTestApp app;
@@ -94,7 +97,7 @@ void main() {
     });
     expect(find.byType(AddBookingScreen), findsNothing);
     expect(find.text('Moussa Keita'), findsOneWidget);
-    expect(find.text('2 personnes · Ajoutée par le restaurant'), findsOneWidget);
+    expect(find.text('2 personnes, Ajoutée par le restaurant'), findsOneWidget);
     await tester.pump(messageStays);
   }, variant: phones);
 
@@ -104,9 +107,8 @@ void main() {
     await choose(tester, '19:00');
     await scrollTo(tester, find.text('Changer'));
     await tap(tester, find.text('Changer'));
-    await tap(tester, find.textContaining('Table 1 · '));
-    await tap(tester, find.textContaining('Table 2 · '));
-    await tap(tester, find.widgetWithText(AmansiButton, 'Valider'));
+    await tap(tester, find.byKey(const ValueKey('table-2')));
+    await tap(tester, find.widgetWithText(AmansiButton, 'Mettre à la table 2'));
     await tap(tester, save);
 
     expect(app.bookings.added.single['tableIds'], ['table-2']);
@@ -182,11 +184,9 @@ void main() {
     ];
     await openBookings(tester);
     await tap(tester, find.byIcon(AmansiIcons.history.icon));
-    await tap(tester, find.text('4 personnes · Ajoutée par le restaurant'));
+    await tap(tester, find.text('4 personnes, Ajoutée par le restaurant'));
 
     expect(find.text('Nom et numéro effacés après 30 jours'), findsOneWidget);
-    expect(find.text('+22370000001'), findsNothing);
-    await tap(tester, find.text('Nom et numéro effacés après 30 jours'));
-    expect(app.openedLinks, isEmpty);
+    expect(contact('Appeler le client'), findsNothing);
   });
 }

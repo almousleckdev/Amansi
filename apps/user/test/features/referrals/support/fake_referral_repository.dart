@@ -10,7 +10,7 @@ import 'package:user_app/features/referrals/data/referral_status.dart';
 import 'package:user_app/features/referrals/data/referrals_page_dto.dart';
 import 'package:user_app/features/referrals/data/referred_by_dto.dart';
 import 'package:user_app/features/referrals/data/reward_preview_dto.dart';
-import 'package:user_app/features/referrals/data/reward_state.dart';
+import 'package:user_app/features/promotions/data/personal_coupon_state.dart';
 
 final DateTime referralNow = DateTime.utc(2026, 10, 10, 12);
 const String sampleToken = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUV0123';
@@ -60,7 +60,7 @@ ReferralRewardDto reward({
   String id = 'r-1',
   String side = 'INVITER',
   String code = 'RFAB12CD34',
-  RewardState state = RewardState.available,
+  PersonalCouponState state = PersonalCouponState.available,
   int value = 1000,
 }) => ReferralRewardDto(
   id: id,

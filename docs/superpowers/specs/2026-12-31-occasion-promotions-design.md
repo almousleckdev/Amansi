@@ -1,6 +1,6 @@
 # Promotions by occasion, dish and category: detailed rules
 
-Status: approved by the Project Owner on 2026-12-31, with every proposal in the questions below. Steps P-1, P-2 and P-3 are built on `feat/occasion-promotions` (2027-01-01), not released; P-4 to P-8 are not started.
+Status: approved by the Project Owner on 2026-12-31, with every proposal in the questions below. Steps P-1, P-2 and P-3 are built on `feat/occasion-promotions` (2027-01-01), approved for release by the Project Owner on 2027-01-01, not released yet. Steps P-4 and P-5 are built on `feat/promotions-for-customers` (2027-01-01), not released yet. Step P-6 is built on the same branch and approved for release by the Project Owner on 2027-01-01. P-7 and P-8 are built on the same branch (2027-01-01), not released yet. Left out of P-4 and P-5: the tabs of the campaign page and delivery minutes on promoted dishes.
 
 Screens: approved on 2026-12-31, canvas page "Promotions", with the categories above the campaign banner.
 Extends `docs/PROMOTIONS_REFERRALS.md`. Where they differ, this document wins once approved.
@@ -50,6 +50,19 @@ Only the server calculates, in the existing pricing engine.
 - Limits per customer and in total count orders, not dishes, and keep today's protection against two orders taking the
   last use.
 
+### One bought one free, and set menu (decided by the Project Owner on 2027-01-01)
+
+- **One bought one free:** the same dish only. For every two of a dish, one is free; four give two free, three give one.
+  When their paid options differ, the cheaper ones are free, options included.
+- **Set menu:** the restaurant names two dishes or more and one price. The customer gets one of each. Two of every dish
+  make two menus. Paid options are added to the price and paid by the customer.
+- Both are for chosen dishes, never the whole menu. One bought one free can also name menu groups.
+- A dish is in one promotion at a time: the server compares the set menu with the other discounts on the same dishes,
+  and applies the larger saving. Each order line still has one promotion.
+- A set menu costs less than its dishes bought alone, and at least 30% of them (the 70% limit). If a dish's price
+  changes later, the saving follows it; if the menu no longer saves anything, it does not apply.
+- The menu's saving is shared between its lines in proportion to their prices, and always adds up.
+
 ### Publishing without approval
 
 - A promotion or coupon of a restaurant is live as soon as it is published, or at its start date.
@@ -74,6 +87,10 @@ Only the server calculates, in the existing pricing engine.
 - The reason shown is always true. A customer who is not signed in sees nearby promotions only.
 - "Petits prix" shows discounted dishes at or below an amount set by the admins.
 - Notifications: at most two promotions a week and one opening a week, off with one switch, never at night.
+- Built rules (P-8, V118): sent between 9:00 and 20:00 in Mali, at most one a day, an opening before a promotion, and
+  never the same one twice. Only for a promotion open to everyone with uses and budget left, at a restaurant open now
+  that delivers to the customer's default address. The hours, the daily limit and the default address are Claude's
+  choices, to be confirmed by the Project Owner.
 
 ### Coupons from Naddina
 
@@ -82,13 +99,26 @@ Only the server calculates, in the existing pricing engine.
   nobody receives a new one, and every coupon already given is honoured.
 - The pop-up shows at most once a day, never during a checkout, and only for a coupon really added to the account. Its
   end date is the coupon's.
+- Built rules (P-6, V116). The monthly budget starts at 100 000 FCFA; an admin with `PROMOTION_MANAGE` changes it. It counts
+  coupons given in the calendar month, campaign coupons included. Lowering it never touches a coupon already given.
+- Two rules, off until an admin enters the amount, the smallest order and the days (1 to 365) and switches them on:
+  **welcome** (never received an order, once per customer) and **return** (last delivery 30 days ago or more, once per
+  absence). A campaign of Naddina may give its own coupon: once per customer, until the campaign ends, and within the
+  campaign's own budget when it has one. A restaurant campaign cannot give one.
+- A customer receives at most one a day, and needs a confirmed phone, an active account and no paid order in progress.
+  The app asks only when the home screen is shown and a restaurant serves the customer. The order is welcome, return, then campaigns.
+- A coupon is never worth more than its smallest order. It follows the existing rules: one per order, added to a
+  restaurant promotion, its use returned when the order is cancelled.
+- At checkout the app tries the customer's best coupon by itself and passes to the next if the server refuses it. The
+  customer can choose another one or none. The server computes every amount.
 - A birthday coupon waits: Naddina does not store birthdays, and asking for one needs its own decision.
 
 ## Installed apps keep working
 
 - An installed app would show a dish promotion as a promotion on the whole menu. The new kinds are therefore sent in a
   separate field that it ignores. The price it shows and charges is right, because the server sends it.
-- The web panel lists the new promotions but edits them only once it is updated.
+- The web panel creates and edits every promotion since P-8. An older panel still open in a browser cannot overwrite the
+  chosen dishes: the server refuses a change that does not say what is on offer.
 
 ## Data and security
 
@@ -132,5 +162,5 @@ Each step is its own branch and pull request, tests first.
 |---|---|---|
 | P1 | Naddina's 15% on a discounted dish | Keep it on the price before discount, as today |
 | P2 | Stop a restaurant from raising a price just before a promotion | Yes, 7 days |
-| P3 | Monthly budget for Naddina's coupons | The Project Owner gives the amount before step P-6 |
+| P3 | Monthly budget for Naddina's coupons | 100 000 FCFA to start (Project Owner, 2027-01-01), changeable in the admin panel |
 | P4 | Return coupon: after how long without orders, and how much | 30 days; the amount is set in the admin panel |

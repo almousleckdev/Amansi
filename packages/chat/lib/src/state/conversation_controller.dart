@@ -185,6 +185,7 @@ class ConversationController extends AutoDisposeFamilyAsyncNotifier<Conversation
 
   void _onMessage(ChatMessage? message) {
     if (message == null) return;
+    if (message.kind == ChatMessageKind.tableChanged) unawaited(_refreshConversation());
     if (message.mine) {
       _merge(message);
       return;
@@ -195,6 +196,15 @@ class ConversationController extends AutoDisposeFamilyAsyncNotifier<Conversation
       current.copyWith(messages: mergeChatMessages(current.messages, [message]), counterpartTyping: false),
     );
     unawaited(markRead());
+  }
+
+  Future<void> _refreshConversation() async {
+    try {
+      final conversation = await ref.read(chatApiProvider).conversation(arg);
+      if (!_disposed) state = AsyncData(state.value!.copyWith(conversation: conversation));
+    } on ChatApiException {
+      return;
+    }
   }
 
   void _showTyping() {

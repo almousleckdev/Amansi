@@ -1,5 +1,6 @@
 package com.amansi.promotions.interfaces;
 
+import org.springframework.web.bind.annotation.PutMapping;
 import com.amansi.promotions.application.AdminCampaignService;
 import com.amansi.promotions.domain.CampaignFilter;
 import com.amansi.promotions.domain.CampaignStatus;
@@ -43,7 +44,17 @@ public class AdminCampaignController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public CampaignResponse create(@Valid @RequestBody CampaignRequest request) {
-        return CampaignResponse.from(service.create(request.name(), request.objective(), request.budget(), request.window()));
+        return CampaignResponse.from(service.create(request.toDetails(PromotionOwner.PLATFORM)));
+    }
+
+    @GetMapping("/overview")
+    public CampaignOverviewResponse overview() {
+        return CampaignOverviewResponse.from(service.overview());
+    }
+
+    @PutMapping("/{id}")
+    public CampaignResponse change(@PathVariable UUID id, @Valid @RequestBody CampaignRequest request) {
+        return CampaignResponse.from(service.change(id, request.toDetails(PromotionOwner.PLATFORM)));
     }
 
     @PostMapping("/{id}/pause")

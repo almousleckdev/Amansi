@@ -88,7 +88,7 @@ public class VendorBookingController {
     public BookingAgendaResponse agenda(@RequestParam UUID locationId, @RequestParam(required = false) @Nullable LocalDate date) {
         var agenda = agendas.of(locationId, date);
         return new BookingAgendaResponse(
-            agenda.date(), agenda.seats(), agenda.bookedDays(), assembler.describe(agenda.bookings()));
+            agenda.date(), agenda.seats(), agenda.tables(), agenda.bookedDays(), assembler.describe(agenda.bookings()));
     }
 
     @GetMapping("/counts")
@@ -125,8 +125,8 @@ public class VendorBookingController {
     }
 
     @PutMapping("/{bookingId}/tables")
-    public VendorBookingResponse moveTo(@PathVariable UUID bookingId, @Valid @RequestBody ChosenTablesRequest request) {
-        return assembler.describe(service.moveTo(bookingId, request.tableIds()));
+    public VendorBookingResponse moveTo(@PathVariable UUID bookingId, @Valid @RequestBody MoveTablesRequest request) {
+        return assembler.describe(service.moveTo(bookingId, request.tableIds(), currentStaff(), request.message()));
     }
 
     @PostMapping("/{bookingId}/arrived")

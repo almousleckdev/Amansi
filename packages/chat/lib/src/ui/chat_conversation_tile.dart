@@ -22,10 +22,11 @@ class ChatConversationTile extends StatelessWidget {
       return conversation.orderReference == null ? '' : strings.orderLabel(conversation.orderReference!);
     }
     if (last.kind == ChatMessageKind.call) return strings.callTitle(last);
+    if (last.kind == ChatMessageKind.tableChanged) return strings.tableChanged(last);
     final text = switch (last.kind) {
       ChatMessageKind.image => strings.photo,
       ChatMessageKind.voice => strings.voiceMessage,
-      ChatMessageKind.text || ChatMessageKind.call => last.body ?? '',
+      ChatMessageKind.text || ChatMessageKind.call || ChatMessageKind.tableChanged => last.body ?? '',
     };
     return last.mine ? '${strings.you}: $text' : text;
   }

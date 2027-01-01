@@ -68,6 +68,13 @@ class AddressRepositoryImpl implements AddressRepository {
     }
 
     @Override
+    public List<Address> findDefaultsAfter(UUID customerId, int limit) {
+        return jdbc.query(
+            "select " + COLUMNS + " from addressesgeo.customer_address where is_default and customer_id > ? order by customer_id limit ?",
+            ROW_MAPPER, customerId, limit);
+    }
+
+    @Override
     public int countByCustomerId(UUID customerId) {
         var count = jdbc.queryForObject(
             "select count(*) from addressesgeo.customer_address where customer_id = ?", Integer.class, customerId);

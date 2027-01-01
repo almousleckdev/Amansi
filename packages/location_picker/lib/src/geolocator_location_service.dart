@@ -1,5 +1,5 @@
+import 'package:amansi_external_links/amansi_external_links.dart';
 import 'package:geolocator/geolocator.dart';
-import 'location_permission_status.dart';
 import 'lat_lng.dart';
 import 'location_service.dart';
 import 'location_unavailable.dart';
@@ -11,12 +11,12 @@ class GeolocatorLocationService implements LocationService {
 
   @override
   Future<LocationPermissionStatus> checkPermission() async {
-    return _mapPermission(await Geolocator.checkPermission());
+    return LocationPermissionStatus.of(await Geolocator.checkPermission());
   }
 
   @override
   Future<LocationPermissionStatus> requestPermission() async {
-    return _mapPermission(await Geolocator.requestPermission());
+    return LocationPermissionStatus.of(await Geolocator.requestPermission());
   }
 
   @override
@@ -54,20 +54,4 @@ class GeolocatorLocationService implements LocationService {
 
   @override
   Future<void> openAppSettings() => Geolocator.openAppSettings();
-
-  LocationPermissionStatus _mapPermission(LocationPermission permission) {
-    switch (permission) {
-      case LocationPermission.always:
-      case LocationPermission.whileInUse:
-        return LocationPermissionStatus.granted;
-      case LocationPermission.denied:
-        return LocationPermissionStatus.denied;
-      case LocationPermission.deniedForever:
-        return LocationPermissionStatus.deniedForever;
-      case LocationPermission.unableToDetermine:
-        return LocationPermissionStatus.notRequested;
-    }
-  }
-
-  LocationPermissionStatus mapPermissionForTest(LocationPermission permission) => _mapPermission(permission);
 }

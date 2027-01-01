@@ -1,3 +1,4 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/material.dart';
@@ -6,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/api_error_localizer.dart';
 import '../../../../core/providers/network_providers.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../data/feedback_kind.dart';
 
 class FeedbackScreen extends ConsumerStatefulWidget {
   const FeedbackScreen({super.key});
@@ -16,35 +16,16 @@ class FeedbackScreen extends ConsumerStatefulWidget {
 }
 
 class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
-  final _controller = TextEditingController();
   FeedbackKind _kind = FeedbackKind.issue;
-  int? _rating;
-  bool _sending = false;
 
-  bool get _isReview => _kind == FeedbackKind.review;
-  bool get _canSend => _isReview ? _rating != null : _controller.text.trim().isNotEmpty;
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  Future<void> _send() async {
-    setState(() => _sending = true);
-    final text = _controller.text.trim();
+  Future<void> _send(int? rating, String? message) async {
     try {
-      await ref
-          .read(feedbackRepositoryProvider)
-          .send(kind: _kind, rating: _isReview ? _rating : null, message: text.isEmpty ? null : text);
+      await ref.read(feedbackRepositoryProvider).send(kind: _kind, rating: rating, message: message);
       if (!mounted) return;
       showAmansiMessage(context, AppLocalizations.of(context).feedbackSentMessage, tone: AmansiMessageTone.success);
       Navigator.of(context).pop();
     } on ApiException catch (error) {
-      if (mounted) {
-        setState(() => _sending = false);
-        showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
-      }
+      if (mounted) showAmansiMessage(context, localizeApiError(context, error), tone: AmansiMessageTone.error);
     }
   }
 
@@ -75,21 +56,12 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
             onChanged: (index) => setState(() => _kind = FeedbackKind.values[index]),
           ),
           const SizedBox(height: AmansiSpacing.m),
-          if (_isReview) ...[
-            AmansiRatingPicker(value: _rating, onChanged: (value) => setState(() => _rating = value)),
-            const SizedBox(height: AmansiSpacing.m),
-          ],
-          AmansiInput(
+          AmansiFeedbackForm(
+            withRating: _kind == FeedbackKind.review,
             hintText: _hint(l10n),
-            controller: _controller,
-            style: AmansiInputStyle.plain,
-            minLines: 5,
-            maxLines: 8,
-            maxLength: 1000,
-            onChanged: (_) => setState(() {}),
+            sendLabel: l10n.feedbackSendAction,
+            onSend: _send,
           ),
-          const SizedBox(height: AmansiSpacing.m),
-          AmansiButton(label: l10n.feedbackSendAction, loading: _sending, onPressed: _canSend ? _send : null),
         ],
       ),
     );

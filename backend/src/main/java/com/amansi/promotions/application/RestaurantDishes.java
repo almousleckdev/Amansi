@@ -5,6 +5,7 @@ import com.amansi.catalog.application.DishPriceQueryService;
 import com.amansi.platform.api.ConflictException;
 import com.amansi.platform.api.DomainException;
 import com.amansi.platform.api.ResourceNotFoundException;
+import com.amansi.promotions.domain.DiscountKind;
 import com.amansi.promotions.domain.OrderedDish;
 import com.amansi.promotions.domain.PromotionDetails;
 import com.amansi.promotions.domain.PromotionSelection;
@@ -62,8 +63,25 @@ class RestaurantDishes {
             throw new DomainException("there is no dish in this promotion", "PROMOTION_WITHOUT_DISH");
         }
         var terms = details.terms();
-        if (!terms.isPercentage() && dishes.stream().anyMatch(dish -> terms.value() > RestaurantDiscountLimit.of(dish.price()))) {
+        if (terms.kind() == DiscountKind.SET_PRICE) {
+            requireFairMenu(details, dishes);
+        }
+        if (terms.kind() == DiscountKind.FIXED && dishes.stream().anyMatch(dish -> terms.value() > RestaurantDiscountLimit.of(dish.price()))) {
             throw new DomainException("the discount is more than 70% of the price of a dish", "DISCOUNT_TOO_HIGH");
+        }
+    }
+
+    private static void requireFairMenu(PromotionDetails details, List<DishPrice> dishes) {
+        if (dishes.size() < details.selection().itemIds().size()) {
+            throw new DomainException("a dish of the set menu is not on sale", "SET_MENU_DISH_MISSING");
+        }
+        var separately = dishes.stream().mapToLong(DishPrice::price).sum();
+        var price = details.terms().value();
+        if (price >= separately) {
+            throw new DomainException("the set menu must cost less than its dishes", "SET_MENU_NOT_CHEAPER");
+        }
+        if (separately - price > RestaurantDiscountLimit.of(separately)) {
+            throw new DomainException("the discount is more than 70% of the price of the dishes", "DISCOUNT_TOO_HIGH");
         }
     }
 

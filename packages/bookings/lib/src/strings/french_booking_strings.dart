@@ -40,4 +40,34 @@ class FrenchBookingStrings extends BookingStrings {
 
   @override
   String reason(String reason) => 'Motif : $reason';
+
+  @override
+  String get languageCode => 'fr';
+
+  @override
+  String dayAt(String day, String time) => '$day à $time';
+
+  @override
+  String tables(List<int> numbers) => '${numbers.length == 1 ? 'table' : 'tables'} ${numbers.join(', ')}';
+
+  @override
+  String until(String time) => 'jusqu\'à $time';
+
+  @override
+  String get dayLabel => 'Jour';
+
+  @override
+  String get hourLabel => 'Heure';
+
+  @override
+  String get tableLabel => 'Table';
+
+  @override
+  String get guestsLabel => 'Personnes';
+
+  @override
+  String get payOnSite => 'À payer sur place';
+
+  @override
+  String atTables(List<int> numbers) => numbers.length > 1 ? 'aux ${tables(numbers)}' : 'à la ${tables(numbers)}';
 }

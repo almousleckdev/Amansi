@@ -42,9 +42,19 @@ Write next to each line: OK, or what happened, with the phone model and the time
 - [ ] Customer phone, locked, on Android and iPhone: the card shows the chef and the promised time, then the rider before, at and after the restaurant.
 - [ ] The bell opens from Orders; signing out works from Restaurant.
 - [ ] Create a promotion on the whole menu in the three steps, publish it, and see it in the customer app.
-- [ ] Create a promotion on one dish: the example shows what the customer pays. Order that dish: the checkout shows the discount (the menu shows it only from step P-4).
+- [ ] Create a promotion on one dish: the example shows what the customer pays. Order that dish: the checkout shows the discount, and the menu shows the old price crossed out.
 - [ ] As an admin, pause that promotion: the restaurant receives the reason and cannot put it back online.
 - [ ] Tap "Refaire" on a finished promotion and publish it again.
+- [ ] As an admin, open Growth, Coupons: enter the welcome coupon and switch it on. A new customer opens the home screen: the gift shows once, and is in Profile, "Mes coupons".
+- [ ] Order with that coupon: it is already applied at checkout, and the customer can choose none. Cancel the order: the coupon can be used again.
+- [ ] In the admin panel, Growth, Campaigns: give an event its dates, then create a campaign with a customer title for it. In the restaurant app, that event proposes its name and dates; publish it. The customer home then shows the banner under the categories, and it opens the event page.
+- [ ] In the admin panel, set the low price amount: "Petits prix" appears on the customer home with the promoted dishes at that price or less. Empty it: the block disappears.
+- [ ] Customer home: tap a promoted dish. Its restaurant opens on that dish, and the cart shows "Vous économisez".
+- [ ] Offer "1 acheté, 1 offert" on one dish: order two, one is free; order three, one is free.
+- [ ] Offer "Menu à prix fixe" on two dishes: the restaurant page shows the menu card, its button puts both dishes in the cart, and the checkout charges the menu price plus any paid option.
+- [ ] Create and change the same promotions in the restaurant web panel: dishes, days, hours and event are kept.
+- [ ] With a default address near a restaurant in promotion, between 9:00 and 20:00: one alert arrives and opens the restaurant. Switch it off in Profile, Notifications: no other comes.
+- [ ] Approve a restaurant: it appears under "Nouveaux restaurants" near its address once it is open and has dishes.
 - [ ] Answer a customer in the chat, then a review and a booking.
 - [ ] With no table saved, open Réservations: the start page appears. Add tables, then check that the client app shows "Réserver".
 - [ ] Accept a booking on another table than the proposed one, find it in the agenda, mark the customer as arrived, then free the table.
@@ -73,6 +83,15 @@ Write next to each line: OK, or what happened, with the phone model and the time
 
 - [ ] Customer and rider call each other in the app, with the other phone locked.
 - [ ] The rider's phone stays locked for 10 minutes during a delivery: the customer still sees the rider move.
+
+## Bookings and messages
+
+- [ ] Customer: choose several dishes in one go, with options, then send a request. The Bookings tab shows it first.
+- [ ] Restaurant: the request is in the green card of the day, with the proposed table. Accept it: the customer sees the table number.
+- [ ] Restaurant: open the booking, give another table with a word. The customer gets an alert, a notice on the booking, and the change and the word in the chat.
+- [ ] Both sides open the chat from the booking and write. Tap the booking at the top of the chat: it opens.
+- [ ] Mark the customer as left: the chat can still be read, but not written in.
+- [ ] Add a booking from the restaurant app: it has no chat button.
 
 ## 6. Every app
 

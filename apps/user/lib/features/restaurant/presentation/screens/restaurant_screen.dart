@@ -26,6 +26,7 @@ import '../widgets/choose_options_dialog.dart';
 import '../widgets/item_sheet.dart';
 import '../widgets/menu_product_action.dart';
 import '../widgets/menu_section.dart';
+import '../widgets/menu_sections.dart';
 import '../widgets/restaurant_header.dart';
 import '../widgets/restaurant_hero.dart';
 import '../widgets/restaurant_hero_actions.dart';
@@ -33,13 +34,15 @@ import '../widgets/restaurant_info_tab.dart';
 import '../widgets/restaurant_menu_sliver.dart';
 import '../widgets/restaurant_tabs_header.dart';
 import '../widgets/restaurant_top_bar.dart';
+import '../widgets/set_menu_offers.dart';
 
 enum _RestaurantTab { menu, reviews, info, book }
 
 class RestaurantScreen extends ConsumerStatefulWidget {
-  const RestaurantScreen({super.key, required this.locationId});
+  const RestaurantScreen({super.key, required this.locationId, this.dishId});
 
   final String locationId;
+  final String? dishId;
 
   @override
   ConsumerState<RestaurantScreen> createState() => _RestaurantScreenState();
@@ -48,6 +51,7 @@ class RestaurantScreen extends ConsumerStatefulWidget {
 class _RestaurantScreenState extends ConsumerState<RestaurantScreen> with PeriodicRefresh<RestaurantScreen> {
   final ScrollController _pageController = ScrollController();
   _RestaurantTab _tab = _RestaurantTab.menu;
+  late String? _dishToOpen = widget.dishId;
 
   @override
   void dispose() {
@@ -82,6 +86,17 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen> with Period
     return quantities;
   }
 
+  void _openAskedDish(RestaurantMenuDto menu) {
+    final dishId = _dishToOpen;
+    if (dishId == null) return;
+    _dishToOpen = null;
+    final dish = menu.allProducts.where((product) => product.id == dishId).firstOrNull;
+    if (dish == null || !menu.location.canOrder) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _openItem(dish);
+    });
+  }
+
   void _openItem(MenuProductDto product) =>
       showItemSheet(context: context, locationId: widget.locationId, product: product);
 
@@ -96,14 +111,9 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen> with Period
   }
 
   List<MenuSection> _sections(RestaurantMenuDto menu, AppLocalizations l10n) => [
-    for (final shelf in arrangeMenu(
-      sections: [
-        for (final group in menu.menuGroups) MenuShelf(id: group.id, name: group.name, dishes: group.products),
-      ],
-      dishesWithoutSection: menu.uncategorized,
-      categoryOf: (product) => product.category,
-    ))
-      MenuSection(id: shelf.id, title: shelf.name ?? l10n.uncategorizedGroupTitle, products: shelf.dishes),
+    if (menu.promotedProducts case final promoted when promoted.isNotEmpty)
+      MenuSection(id: 'promoted', title: l10n.menuPromotedSection, products: promoted),
+    ...menuSections(menu, l10n),
   ];
 
   @override
@@ -164,6 +174,7 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen> with Period
 
   List<Widget> _content(BuildContext context, AppLocalizations l10n, RestaurantMenuDto menu) {
     final location = menu.location;
+    _openAskedDish(menu);
     ref.watch(footprintRecorderProvider(location.businessId));
     return [
       _topBar(
@@ -177,6 +188,7 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen> with Period
         ),
       ),
       SliverToBoxAdapter(child: PromotionBanners(locationId: widget.locationId)),
+      SliverToBoxAdapter(child: SetMenuOffers(menu: menu)),
       PinnedHeaderSliver(
         child: RestaurantTabsHeader(
           labels: [
@@ -195,6 +207,7 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen> with Period
           scrollController: _pageController,
           onProductTap: location.canOrder ? _openItem : null,
           quantitiesInCart: _quantitiesInCart(),
+          restaurantIsNew: location.newSince != null,
           pinnedHeight: RestaurantTopBar.heightOf(context) + RestaurantTabsHeader.heightOf(context),
           productActionBuilder: location.canOrder
               ? (product) => MenuProductAction(

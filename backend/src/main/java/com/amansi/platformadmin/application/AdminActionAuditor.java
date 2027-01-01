@@ -24,6 +24,10 @@ public class AdminActionAuditor {
         return AdminActorContext.current().map(ResolvedAdminActor::adminId);
     }
 
+    public UUID requireAdminId() {
+        return currentAdminId().orElseThrow(() -> new IllegalStateException("no admin is signed in"));
+    }
+
     public void recordSystem(String action, String resourceType, String resourceId, @Nullable String detail) {
         auditLogService.record(SYSTEM_ACTOR_ID, action, resourceType, resourceId, AuditResult.SUCCESS, null, null, detail);
     }

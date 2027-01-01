@@ -1,5 +1,7 @@
 package com.amansi.chat.application;
 
+import com.amansi.chat.domain.BookingChatContext;
+import com.amansi.chat.domain.BookingChatContextProvider;
 import com.amansi.chat.domain.ChatActor;
 import com.amansi.chat.domain.Conversation;
 import com.amansi.chat.domain.ConversationEvent;
@@ -30,6 +32,8 @@ public class ConversationService {
     private final ConversationRepository conversations;
     private final ConversationEventRepository history;
     private final OrderChatContextProvider orders;
+    private final BookingChatContextProvider bookings;
+    private final RestaurantThreads threads;
     private final ConversationAccessPolicy policy;
     private final ConversationLifecycleService lifecycle;
     private final ParticipantStateRepository states;
@@ -38,11 +42,13 @@ public class ConversationService {
 
     ConversationService(
             ConversationRepository conversations, ConversationEventRepository history, OrderChatContextProvider orders,
-            ConversationAccessPolicy policy, ConversationLifecycleService lifecycle, ConversationViewAssembler assembler,
+            BookingChatContextProvider bookings, RestaurantThreads threads, ConversationAccessPolicy policy, ConversationLifecycleService lifecycle, ConversationViewAssembler assembler,
             ParticipantStateRepository states, Clock clock) {
         this.conversations = conversations;
         this.history = history;
         this.orders = orders;
+        this.bookings = bookings;
+        this.threads = threads;
         this.policy = policy;
         this.lifecycle = lifecycle;
         this.states = states;
@@ -65,7 +71,7 @@ public class ConversationService {
     @Transactional
     public ConversationView get(ChatActor actor, UUID conversationId) {
         var conversation = lifecycle.reconcile(policy.requireParticipant(conversationId, actor));
-        return assembler.assemble(actor, List.of(conversation)).get(0);
+        return assembler.assembleOne(actor, conversation);
     }
 
     @Transactional
@@ -77,11 +83,26 @@ public class ConversationService {
         if (existing.isPresent()) {
             return get(actor, existing.get().id());
         }
-        if (orders.activeBetween(actor.party().id(), businessId).isEmpty()) {
+        if (!threads.isOpenBetween(actor.party().id(), businessId)) {
             throw new ChatNoOrderWithRestaurantException();
         }
-        var created = createRestaurantThreadIfAbsent(actor.party(), Party.vendor(businessId));
-        return assembler.assemble(actor, List.of(created)).get(0);
+        return assembler.assembleOne(actor, threads.between(actor.party().id(), businessId));
+    }
+
+    @Transactional
+    public ConversationView openBooking(ChatActor actor, UUID bookingId) {
+        var booking = bookings.of(bookingId)
+            .filter(found -> isPartyTo(actor.party(), found))
+            .orElseThrow(() -> new ResourceNotFoundException("booking not found"));
+        var existing = conversations.findRestaurantThread(booking.customerId(), booking.businessId());
+        if (existing.isEmpty() && !booking.open()) {
+            throw new ChatEndedException();
+        }
+        return assembler.assembleOne(actor, threads.between(booking.customerId(), booking.businessId()));
+    }
+
+    private static boolean isPartyTo(Party party, BookingChatContext booking) {
+        return party.equals(Party.customer(booking.customerId())) || party.equals(Party.vendor(booking.businessId()));
     }
 
     @Transactional
@@ -118,11 +139,10 @@ public class ConversationService {
             throw new ChatEndedException();
         }
         var created = createIfAbsent(kind, context, actor.party(), counterpart);
-        return assembler.assemble(actor, List.of(created)).get(0);
+        return assembler.assembleOne(actor, created);
     }
 
     private ConversationView openRestaurantThreadFor(ChatActor actor, OrderChatContext context) {
-        var customer = Party.customer(context.customerId());
         var existing = conversations.findRestaurantThread(context.customerId(), context.businessId());
         if (existing.isPresent()) {
             return get(actor, existing.get().id());
@@ -133,32 +153,17 @@ public class ConversationService {
         if (context.ended()) {
             throw new ChatEndedException();
         }
-        var created = createRestaurantThreadIfAbsent(customer, Party.vendor(context.businessId()));
-        return assembler.assemble(actor, List.of(created)).get(0);
-    }
-
-    private Conversation createRestaurantThreadIfAbsent(Party customer, Party restaurant) {
-        var existing = conversations.findRestaurantThread(customer.id(), restaurant.id());
-        if (existing.isPresent()) {
-            return existing.get();
-        }
-        var now = clock.instant();
-        var created = Conversation.restaurantThread(customer, restaurant, now);
-        if (conversations.insertIfAbsent(created)) {
-            history.record(ConversationEvent.of(created.id(), ConversationEventType.CREATED, null, now));
-            return created;
-        }
-        return conversations.findRestaurantThread(customer.id(), restaurant.id()).orElse(created);
+        return assembler.assembleOne(actor, threads.between(context.customerId(), context.businessId()));
     }
 
     private void ensureOrderConversations(ChatActor actor) {
         switch (actor.party().role()) {
             case CUSTOMER -> orders.activeOfCustomer(actor.party().id()).forEach(order -> {
-                createRestaurantThreadIfAbsent(actor.party(), Party.vendor(order.businessId()));
+                threads.between(actor.party().id(), order.businessId());
                 ensureRiderConversation(ConversationKind.CUSTOMER_RIDER, order, actor.party());
             });
             case VENDOR -> orders.activeOfBusiness(actor.party().id()).forEach(order -> {
-                createRestaurantThreadIfAbsent(Party.customer(order.customerId()), actor.party());
+                threads.between(order.customerId(), actor.party().id());
                 ensureRiderConversation(ConversationKind.VENDOR_RIDER, order, actor.party());
             });
             case RIDER -> orders.activeOfRider(actor.party().id()).ifPresent(order -> {

@@ -9,15 +9,19 @@ import '../providers/env_config_provider.dart';
 import '../providers/locale_provider.dart';
 import '../providers/network_providers.dart';
 import '../push/push_preference.dart';
+import '../../features/bookings/presentation/screens/booking_page_screen.dart';
 
-List<Override> vendorChatOverrides() => chatOverrides(
-  actor: ApiActor.vendor,
-  client: (ref) => ref.watch(apiClientProvider),
-  serverUrl: (ref) => ref.watch(envConfigProvider).apiBaseUrl,
-  selfAvatarUrl: (ref) => ref.watch(vendorAccountProvider).valueOrNull?.logoUrl,
-  onIncomingMessage: (ref, conversationId) {
-    if (!(ref.read(pushPreferenceProvider).valueOrNull ?? true)) return;
-    final language = AppLanguage.of(ref.read(localeProvider).valueOrNull).locale.languageCode;
-    ref.read(alertPresenterProvider).show(chatMessageAlert(conversationId: conversationId, language: language));
-  },
-);
+List<Override> vendorChatOverrides() => [
+  chatBookingPageProvider.overrideWithValue((bookingId) => BookingPageScreen(bookingId: bookingId)),
+  ...chatOverrides(
+    actor: ApiActor.vendor,
+    client: (ref) => ref.watch(apiClientProvider),
+    serverUrl: (ref) => ref.watch(envConfigProvider).apiBaseUrl,
+    selfAvatarUrl: (ref) => ref.watch(vendorAccountProvider).valueOrNull?.logoUrl,
+    onIncomingMessage: (ref, conversationId) {
+      if (!(ref.read(pushPreferenceProvider).valueOrNull ?? true)) return;
+      final language = AppLanguage.of(ref.read(localeProvider).valueOrNull).locale.languageCode;
+      ref.read(alertPresenterProvider).show(chatMessageAlert(conversationId: conversationId, language: language));
+    },
+  ),
+];

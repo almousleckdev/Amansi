@@ -1,4 +1,5 @@
 import 'package:amansi_bookings/amansi_bookings.dart';
+import 'package:amansi_bookings/src/strings/french_booking_strings.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Map<String, dynamic> _bookingJson({String status = 'PENDING', String? reason}) => {
@@ -58,6 +59,31 @@ void main() {
     expect(booking.items.single.quantity, 2);
     expect(booking.items.single.lineTotal.amountMinorUnits, 9000);
     expect(booking.estimatedTotal.amountMinorUnits, 9000);
+  });
+
+  test('knows the table given, when it changed and when the visit ends', () {
+    final booking = BookingDto.fromJson({
+      ..._bookingJson(status: 'ACCEPTED'),
+      'endsAt': '2026-10-10T21:00:00Z',
+      'tableChangedAt': '2026-10-09T10:00:00Z',
+      'tables': [
+        {'id': 't-8', 'number': 8, 'seats': 2, 'area': 'Terrasse'},
+      ],
+    });
+
+    expect(booking.tables.names(const FrenchBookingStrings()), 'table 8');
+    expect(booking.tables.areas, 'Terrasse');
+    expect(booking.tables.seats, 2);
+    expect(booking.tableChangedAt, DateTime.utc(2026, 10, 9, 10));
+    expect(booking.isComingAt(DateTime.utc(2026, 10, 10, 20)), isTrue);
+    expect(booking.isComingAt(DateTime.utc(2026, 10, 10, 21)), isFalse);
+  });
+
+  test('a booking without a table yet says nothing about one', () {
+    final booking = BookingDto.fromJson(_bookingJson());
+
+    expect(booking.tables, isEmpty);
+    expect(booking.tableChangedAt, isNull);
   });
 
   test('parses every status and keeps a decline reason', () {

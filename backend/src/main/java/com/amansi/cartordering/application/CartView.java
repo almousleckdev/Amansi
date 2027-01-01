@@ -10,10 +10,11 @@ public record CartView(
     @Nullable LocationSummary location,
     List<LineView> lines,
     Money subtotal,
+    Money savings,
     boolean canOrder,
     @Nullable String cannotOrderReason) {
 
     public static CartView empty() {
-        return new CartView(null, List.of(), Money.zero(CurrencyCode.XOF), false, "EMPTY_CART");
+        return new CartView(null, List.of(), Money.zero(CurrencyCode.XOF), Money.zero(CurrencyCode.XOF), false, "EMPTY_CART");
     }
 }

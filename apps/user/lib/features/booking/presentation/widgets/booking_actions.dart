@@ -1,4 +1,5 @@
 import 'package:amansi_bookings/amansi_bookings.dart';
+import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/material.dart';
@@ -12,7 +13,10 @@ import '../../../restaurant/data/restaurant_menu_dto.dart';
 import '../../../user_auth/presentation/guest/require_sign_in.dart';
 import '../booking_error_message.dart';
 import '../providers/booking_providers.dart';
+import '../../../restaurant/presentation/actions/explain_chat_failure.dart';
+import '../../application/booking_draft.dart';
 import '../screens/booking_form_screen.dart';
+import '../screens/booking_screen.dart';
 import 'cancel_booking_sheet.dart';
 
 class BookingActions {
@@ -22,16 +26,18 @@ class BookingActions {
   final WidgetRef ref;
   final String locationId;
 
-  Future<void> openForm(RestaurantMenuDto menu, {BookingDto? existing}) async {
-    if (!await requireSignIn(context, ref)) return;
-    if (!context.mounted) return;
-    final phone = localDigitsOf(ref.read(customerProfileProvider).valueOrNull?.phoneNumber);
+  Future<bool> openForm(RestaurantMenuDto menu, {required BookingDraft draft, BookingDto? existing}) async {
+    if (!await requireSignIn(context, ref)) return false;
+    if (!context.mounted) return false;
+    if (draft.contactPhone.isEmpty) {
+      draft.contactPhone = localDigitsOf(ref.read(customerProfileProvider).valueOrNull?.phoneNumber);
+    }
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
-        builder: (_) => BookingFormScreen(locationId: locationId, menu: menu, initialPhone: phone, existing: existing),
+        builder: (_) => BookingFormScreen(locationId: locationId, menu: menu, draft: draft, existing: existing),
       ),
     );
-    if (saved != true || !context.mounted) return;
+    if (saved != true || !context.mounted) return false;
     _refresh();
     final l10n = AppLocalizations.of(context);
     showAmansiMessage(
@@ -39,6 +45,15 @@ class BookingActions {
       existing == null ? l10n.bookingSentMessage : l10n.bookingChangesSentMessage,
       tone: AmansiMessageTone.success,
     );
+    return true;
+  }
+
+  Future<void> open(BookingDto booking) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => BookingScreen(bookingId: booking.id)));
+
+  Future<void> openChat(BookingDto booking) async {
+    final failure = await ChatNavigation.openBooking(context, ref, bookingId: booking.id);
+    if (context.mounted) explainChatFailure(context, failure);
   }
 
   Future<void> confirm(BookingDto booking) => _change(

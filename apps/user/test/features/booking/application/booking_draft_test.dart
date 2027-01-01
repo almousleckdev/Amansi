@@ -36,7 +36,7 @@ void main() {
     expect(draft.occasion, Occasion.dinner);
     expect(draft.date, isNull);
     expect(draft.slot, isNull);
-    expect(draft.dishes, isEmpty);
+    expect(draft.dishes.lines, isEmpty);
     expect(draft.isReady, isFalse);
   });
 
@@ -157,41 +157,41 @@ void main() {
   test('the same dish with the same options adds up instead of repeating', () {
     final draft = BookingDraft(contactPhone: '');
 
-    draft.addDish(_dish(optionIds: ['o-1'], quantity: 2));
-    draft.addDish(_dish(optionIds: ['o-1'], quantity: 3));
-    draft.addDish(_dish(optionIds: ['o-2'], quantity: 1));
+    draft.dishes.add(_dish(optionIds: ['o-1'], quantity: 2));
+    draft.dishes.add(_dish(optionIds: ['o-1'], quantity: 3));
+    draft.dishes.add(_dish(optionIds: ['o-2'], quantity: 1));
 
-    expect(draft.dishes, hasLength(2));
-    expect(draft.dishes.first.quantity, 5);
+    expect(draft.dishes.lines, hasLength(2));
+    expect(draft.dishes.lines.first.quantity, 5);
   });
 
   test('a dish quantity never passes the limit', () {
     final draft = BookingDraft(contactPhone: '');
 
-    draft.addDish(_dish(quantity: 15));
-    draft.addDish(_dish(quantity: 15));
+    draft.dishes.add(_dish(quantity: 15));
+    draft.dishes.add(_dish(quantity: 15));
 
-    expect(draft.dishes.single.quantity, DraftDish.maxQuantity);
+    expect(draft.dishes.lines.single.quantity, DraftDish.maxQuantity);
   });
 
   test('a dish can be removed again', () {
     final draft = BookingDraft(contactPhone: '')
-      ..addDish(_dish())
-      ..addDish(_dish(productId: 'p-2'));
+      ..dishes.add(_dish())
+      ..dishes.add(_dish(productId: 'p-2'));
 
-    draft.removeDish(0);
+    draft.dishes.removeAt(0);
 
-    expect(draft.dishes.single.productId, 'p-2');
+    expect(draft.dishes.lines.single.productId, 'p-2');
   });
 
   test('the estimated total adds every dish and is nothing without dishes', () {
     final draft = BookingDraft(contactPhone: '');
-    expect(draft.estimatedTotal, isNull);
+    expect(draft.dishes.total, isNull);
 
-    draft.addDish(_dish(quantity: 2, price: 3000));
-    draft.addDish(_dish(productId: 'p-2', quantity: 1, price: 1500));
+    draft.dishes.add(_dish(quantity: 2, price: 3000));
+    draft.dishes.add(_dish(productId: 'p-2', quantity: 1, price: 1500));
 
-    expect(draft.estimatedTotal?.amountMinorUnits, 7500);
+    expect(draft.dishes.total?.amountMinorUnits, 7500);
   });
 
   test('builds the request with the date, the slot time and the full phone number', () {
@@ -201,7 +201,7 @@ void main() {
       ..chooseSlot(_slot())
       ..occasion = Occasion.birthday
       ..note = '  Un gâteau  '
-      ..addDish(_dish(optionIds: ['o-1'], quantity: 2));
+      ..dishes.add(_dish(optionIds: ['o-1'], quantity: 2));
 
     final request = draft.toRequest('loc-1');
 
@@ -262,7 +262,7 @@ void main() {
     test('fills the date, the time, the guests, the occasion, the note and the phone', () {
       final draft = BookingDraft.fromBooking(booking());
 
-      expect(draft.date, DateTime(2026, 10, 10));
+      expect(draft.date, DateTime.utc(2026, 10, 10));
       expect(draft.slot?.startsAt, DateTime.utc(2026, 10, 10, 19));
       expect(draft.partySize, 6);
       expect(draft.occasion, Occasion.anniversary);
@@ -291,10 +291,10 @@ void main() {
         ),
       );
 
-      expect(draft.dishes.single.productId, 'p-1');
-      expect(draft.dishes.single.optionIds, ['o-1']);
-      expect(draft.dishes.single.quantity, 2);
-      expect(draft.estimatedTotal?.amountMinorUnits, 9000);
+      expect(draft.dishes.lines.single.productId, 'p-1');
+      expect(draft.dishes.lines.single.optionIds, ['o-1']);
+      expect(draft.dishes.lines.single.quantity, 2);
+      expect(draft.dishes.total?.amountMinorUnits, 9000);
       expect(draft.toDetails().items.single.optionIds, ['o-1']);
     });
 

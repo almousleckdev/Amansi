@@ -1,3 +1,4 @@
+import 'chat_booking.dart';
 import 'chat_counterpart.dart';
 import 'chat_message.dart';
 import 'chat_role.dart';
@@ -17,6 +18,7 @@ class ChatConversation {
     this.blockedMessage,
     this.lastMessage,
     this.lastMessageAt,
+    this.booking,
   });
 
   factory ChatConversation.fromJson(Map<String, dynamic> json) {
@@ -36,6 +38,10 @@ class ChatConversation {
       unreadCount: (json['unreadCount'] as num?)?.toInt() ?? 0,
       lastSequence: (json['lastSequence'] as num?)?.toInt() ?? 0,
       lastMessageAt: lastAt == null ? null : DateTime.parse(lastAt),
+      booking: switch (json['booking']) {
+        final Map<String, dynamic> booking => ChatBooking.fromJson(booking),
+        _ => null,
+      },
     );
   }
 
@@ -52,6 +58,7 @@ class ChatConversation {
   final int unreadCount;
   final int lastSequence;
   final DateTime? lastMessageAt;
+  final ChatBooking? booking;
 
   bool get isPastOrder => ended && !isSupport && orderReference != null;
 
@@ -81,5 +88,6 @@ class ChatConversation {
     unreadCount: unreadCount ?? this.unreadCount,
     lastSequence: lastSequence ?? this.lastSequence,
     lastMessageAt: lastMessageAt ?? this.lastMessageAt,
+    booking: booking,
   );
 }

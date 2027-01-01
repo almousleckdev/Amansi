@@ -14,6 +14,7 @@ import { SearchField } from "@/components/filters/search-field";
 import { PageHeader } from "@/components/layout/page-header";
 import { PaginationBar } from "@/components/navigation/pagination-bar";
 import { useAuth } from "@/components/providers/auth-provider";
+import { CouponGifts } from "@/components/promotions/coupon-gifts";
 import { CouponFormDialog } from "@/components/promotions/coupon-form-dialog";
 import { OfferActions } from "@/components/promotions/offer-actions";
 import { OfferStatusBadge } from "@/components/promotions/offer-status-badge";
@@ -79,7 +80,7 @@ export function CouponsPage() {
     <div className="flex flex-1 flex-col gap-5">
       <PageHeader
         title="Coupons"
-        description="Codes customers type at checkout. Each code can be limited by customer and in total."
+        description="Coupons Naddina gives to customers, and the codes customers type at checkout."
         actions={
           can("PROMOTION_MANAGE") ? (
             <Button size="sm" onClick={() => setEditing("new")}>
@@ -89,6 +90,8 @@ export function CouponsPage() {
           ) : null
         }
       />
+
+      <CouponGifts canManage={can("PROMOTION_MANAGE")} />
 
       <FilterBar
         search={<SearchField value={search} onChange={reset(setSearch)} placeholder="Code or restaurant" label="Search coupons" />}

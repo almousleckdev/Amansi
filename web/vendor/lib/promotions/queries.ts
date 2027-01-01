@@ -4,12 +4,18 @@ import { clientFetch } from "@/lib/api/client";
 import { OFFERS_PAGE_SIZE } from "./presentation";
 import type { Campaign } from "./campaign";
 import type { Coupon } from "./coupon";
+import type { Feast } from "./feast";
 import type { Paged } from "./paged";
+import type { PromotionPreview } from "./promotion-preview";
 import type { Promotion } from "./promotion";
 import type { OfferQuery } from "./offer-query";
 import type { CampaignQuery } from "./campaign-query";
 
 export const PROMOTIONS_KEY = ["promotions", "offers"] as const;
+
+export const PROMOTION_PREVIEW_KEY = ["promotions", "preview"] as const;
+
+export const FEASTS_KEY = ["promotions", "feasts"] as const;
 
 export const COUPONS_KEY = ["promotions", "coupons"] as const;
 
@@ -30,6 +36,11 @@ export const campaignsPath = (query: CampaignQuery): string =>
   `/api/campaigns?${paramsOf([["status", query.status], ["search", query.search]], query.page)}`;
 
 export const fetchPromotions = (query: OfferQuery) => clientFetch<Paged<Promotion>>(offersPath("promotions", query));
+
+export const fetchFeasts = () => clientFetch<Feast[]>("/api/feasts");
+
+export const previewPromotion = (body: unknown) =>
+  clientFetch<PromotionPreview>("/api/promotions/preview", { method: "POST", body });
 
 export const fetchCoupons = (query: OfferQuery) => clientFetch<Paged<Coupon>>(offersPath("coupons", query));
 

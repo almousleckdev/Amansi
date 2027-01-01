@@ -1,3 +1,4 @@
+import 'package:amansi_network/amansi_network.dart';
 import 'package:amansi_push/amansi_push.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,6 +15,6 @@ class NotificationListController extends InboxListController<NotificationType> {
 }
 
 final notificationListProvider =
-    AsyncNotifierProvider.autoDispose<NotificationListController, InboxListState<NotificationType>>(
+    AsyncNotifierProvider.autoDispose<NotificationListController, PagedList<InboxNotification<NotificationType>>>(
       NotificationListController.new,
     );

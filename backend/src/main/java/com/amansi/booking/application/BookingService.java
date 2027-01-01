@@ -6,6 +6,7 @@ import com.amansi.booking.domain.BookingItem;
 import com.amansi.booking.domain.BookingRuleViolation;
 import com.amansi.booking.domain.BookingRuleViolationReason;
 import com.amansi.booking.domain.BookingSlot;
+import com.amansi.booking.domain.BookingStatus;
 import com.amansi.booking.domain.ChosenOption;
 import com.amansi.catalog.application.PublicProduct;
 import com.amansi.catalog.application.StorefrontMenuQueryService;
@@ -74,6 +75,14 @@ public class BookingService {
 
     public Booking get(UUID bookingId) {
         return transactions.get(bookingId);
+    }
+
+    public GuestTables tablesOf(List<Booking> bookings) {
+        var accepted = bookings.stream()
+            .filter(booking -> booking.status() == BookingStatus.ACCEPTED).map(Booking::id).toList();
+        return new GuestTables(
+            TablesByBooking.of(transactions.tablesOf(accepted), locations::tablesShownToGuests),
+            transactions.tableMovesOf(accepted));
     }
 
     public void delete(UUID bookingId) {

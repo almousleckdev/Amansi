@@ -27,6 +27,9 @@ public record Message(
         if (kind == MessageKind.TEXT && (body == null || body.isBlank())) {
             throw new IllegalArgumentException("a text message needs a body");
         }
+        if (kind == MessageKind.TABLE_CHANGED && (body == null || body.isBlank())) {
+            throw new IllegalArgumentException("a table change names the new tables");
+        }
         if (kind == MessageKind.IMAGE && imageUrl == null) {
             throw new IllegalArgumentException("an image message needs an image");
         }

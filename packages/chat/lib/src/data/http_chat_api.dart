@@ -1,3 +1,4 @@
+import 'package:amansi_realtime/amansi_realtime.dart';
 import 'package:dio/dio.dart';
 
 import '../models/chat_api_exception.dart';
@@ -6,7 +7,6 @@ import '../models/chat_message.dart';
 import '../models/chat_message_kind.dart';
 import '../models/chat_messages_page.dart';
 import '../models/chat_role.dart';
-import '../models/chat_ticket.dart';
 import '../models/chat_uploaded_image.dart';
 import '../models/chat_voice_note.dart';
 import 'chat_api.dart';
@@ -40,19 +40,17 @@ class HttpChatApi implements ChatApi {
   }
 
   @override
-  Future<ChatConversation> openRestaurantChat(String businessId) async {
-    final data = await _call(
-      () => dio.post<dynamic>('$basePath/conversations/restaurants', data: {'businessId': businessId}),
-    );
-    return ChatConversation.fromJson(data as Map<String, dynamic>);
-  }
+  Future<ChatConversation> openRestaurantChat(String businessId) => _open('restaurants', {'businessId': businessId});
 
   @override
-  Future<ChatConversation> openOrderChat({required String orderId, required ChatRole counterpart}) async {
-    final data = await _call(
-      () =>
-          dio.post<dynamic>('$basePath/conversations/orders', data: {'orderId': orderId, 'with': counterpart.apiValue}),
-    );
+  Future<ChatConversation> openBookingChat(String bookingId) => _open('bookings', {'bookingId': bookingId});
+
+  @override
+  Future<ChatConversation> openOrderChat({required String orderId, required ChatRole counterpart}) =>
+      _open('orders', {'orderId': orderId, 'with': counterpart.apiValue});
+
+  Future<ChatConversation> _open(String kind, Map<String, Object?> subject) async {
+    final data = await _call(() => dio.post<dynamic>('$basePath/conversations/$kind', data: subject));
     return ChatConversation.fromJson(data as Map<String, dynamic>);
   }
 
@@ -121,9 +119,9 @@ class HttpChatApi implements ChatApi {
       MultipartFile.fromFile(path, filename: path.split('/').last, contentType: DioMediaType.parse(mimeType));
 
   @override
-  Future<ChatTicket> ticket() async {
+  Future<RealtimeTicket> ticket() async {
     final data = await _call(() => dio.post<dynamic>('$basePath/ws-ticket'));
-    return ChatTicket.fromJson(data as Map<String, dynamic>);
+    return RealtimeTicket.fromJson(data as Map<String, dynamic>);
   }
 
   @override

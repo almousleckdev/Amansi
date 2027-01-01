@@ -6,16 +6,21 @@ import 'item_order_state.dart';
 import 'item_submit.dart';
 
 class ChooseOptionsDialog extends StatefulWidget {
-  const ChooseOptionsDialog({super.key, required this.product, required this.onSubmit});
+  const ChooseOptionsDialog({super.key, required this.product, required this.onSubmit, this.actionLabel});
 
-  static Future<void> show(BuildContext context, {required MenuProductDto product, required ItemSubmit onSubmit}) =>
-      showAmansiContentDialog(
-        context: context,
-        builder: (_) => ChooseOptionsDialog(product: product, onSubmit: onSubmit),
-      );
+  static Future<void> show(
+    BuildContext context, {
+    required MenuProductDto product,
+    required ItemSubmit onSubmit,
+    String Function(String price)? actionLabel,
+  }) => showAmansiContentDialog(
+    context: context,
+    builder: (_) => ChooseOptionsDialog(product: product, onSubmit: onSubmit, actionLabel: actionLabel),
+  );
 
   final MenuProductDto product;
   final ItemSubmit onSubmit;
+  final String Function(String price)? actionLabel;
 
   @override
   State<ChooseOptionsDialog> createState() => _ChooseOptionsDialogState();
@@ -55,7 +60,11 @@ class _ChooseOptionsDialogState extends State<ChooseOptionsDialog> with ItemOrde
                 style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AmansiColors.textPrimary),
               ),
               const SizedBox(height: AmansiSpacing.xs),
-              AmansiPrice(amount: selection.unitPrice.formatAmount(localeName), symbol: product.price.symbol),
+              AmansiPrice(
+                amount: selection.currentUnitPrice.formatAmount(localeName),
+                symbol: product.price.symbol,
+                formerAmount: product.formerPrice == null ? null : selection.unitPrice.formatAmount(localeName),
+              ),
             ],
           ),
         ),
@@ -113,7 +122,7 @@ class _ChooseOptionsDialogState extends State<ChooseOptionsDialog> with ItemOrde
             ),
           ),
           if (chosen.isNotEmpty && !isShort) _chosen(l10n, chosen),
-          orderBar(l10n.addToCartAction(selection.total.format(localeName))),
+          orderBar((widget.actionLabel ?? l10n.addToCartAction)(selection.total.format(localeName))),
         ],
       ),
     );

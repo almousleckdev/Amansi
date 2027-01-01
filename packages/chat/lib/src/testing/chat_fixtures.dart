@@ -48,6 +48,7 @@ ChatConversation chatConversation({
   ChatMessage? last,
   String? orderReference = 'AMS-1',
   String orderId = 'o-1',
+  ChatBooking? booking,
 }) => ChatConversation(
   id: id,
   isSupport: isSupport,
@@ -66,4 +67,5 @@ ChatConversation chatConversation({
   unreadCount: unread,
   lastSequence: lastSequence,
   lastMessageAt: last?.createdAt,
+  booking: booking,
 );

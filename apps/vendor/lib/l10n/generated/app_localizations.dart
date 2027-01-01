@@ -2552,23 +2552,11 @@ abstract class AppLocalizations {
   /// **'Demande reçue'**
   String get bookingReceivedFact;
 
-  /// No description provided for @bookingDishesTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Plats choisis'**
-  String get bookingDishesTitle;
-
   /// No description provided for @nothingPaidNotice.
   ///
   /// In fr, this message translates to:
   /// **'Rien n\'est payé d\'avance.'**
   String get nothingPaidNotice;
-
-  /// No description provided for @estimatedTotalFact.
-  ///
-  /// In fr, this message translates to:
-  /// **'Total estimé'**
-  String get estimatedTotalFact;
 
   /// No description provided for @bookingSlotFullMessage.
   ///
@@ -4115,19 +4103,19 @@ abstract class AppLocalizations {
   /// No description provided for @guestExpected.
   ///
   /// In fr, this message translates to:
-  /// **'Prévue'**
+  /// **'Attendu'**
   String get guestExpected;
 
   /// No description provided for @guestArrived.
   ///
   /// In fr, this message translates to:
-  /// **'Sur place'**
+  /// **'À table'**
   String get guestArrived;
 
   /// No description provided for @guestLeft.
   ///
   /// In fr, this message translates to:
-  /// **'Terminée'**
+  /// **'Parti'**
   String get guestLeft;
 
   /// No description provided for @guestDidNotCome.
@@ -4145,7 +4133,7 @@ abstract class AppLocalizations {
   /// No description provided for @guestDidNotComeAction.
   ///
   /// In fr, this message translates to:
-  /// **'Le client n\'est pas venu'**
+  /// **'Pas venu'**
   String get guestDidNotComeAction;
 
   /// No description provided for @freeTableAction.
@@ -4159,12 +4147,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Corriger'**
   String get correctAttendanceAction;
-
-  /// No description provided for @attendanceTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Venue du client'**
-  String get attendanceTitle;
 
   /// No description provided for @attendanceLater.
   ///
@@ -4307,7 +4289,7 @@ abstract class AppLocalizations {
   /// No description provided for @guestConfirmed.
   ///
   /// In fr, this message translates to:
-  /// **'Confirmée'**
+  /// **'Confirmé'**
   String get guestConfirmed;
 
   /// No description provided for @notificationBookingStillWaitingTitle.
@@ -4568,41 +4550,17 @@ abstract class AppLocalizations {
   /// **'Vos tables sont enregistrées'**
   String get firstTablesSaved;
 
-  /// No description provided for @requestsToAnswer.
-  ///
-  /// In fr, this message translates to:
-  /// **'{count, plural, =1{1 demande à répondre} other{{count} demandes à répondre}}'**
-  String requestsToAnswer(int count);
-
   /// No description provided for @requestsCloseNote.
   ///
   /// In fr, this message translates to:
   /// **'Sans réponse, une demande se ferme seule.'**
   String get requestsCloseNote;
 
-  /// No description provided for @answerRequestsAction.
-  ///
-  /// In fr, this message translates to:
-  /// **'Répondre'**
-  String get answerRequestsAction;
-
-  /// No description provided for @seeRequestsAction.
-  ///
-  /// In fr, this message translates to:
-  /// **'Voir'**
-  String get seeRequestsAction;
-
   /// No description provided for @bookingRequestsTitle.
   ///
   /// In fr, this message translates to:
   /// **'Demandes'**
   String get bookingRequestsTitle;
-
-  /// No description provided for @dayBookings.
-  ///
-  /// In fr, this message translates to:
-  /// **'{count, plural, =1{1 réservation} other{{count} réservations}}, {guests}'**
-  String dayBookings(int count, String guests);
 
   /// No description provided for @soonOffersTitle.
   ///
@@ -4766,53 +4724,11 @@ abstract class AppLocalizations {
   /// **'Un an de plus'**
   String get occasionAnniversaryHint;
 
-  /// No description provided for @occasionNewYear.
+  /// No description provided for @feastDateToConfirm.
   ///
   /// In fr, this message translates to:
-  /// **'Nouvel An'**
-  String get occasionNewYear;
-
-  /// No description provided for @occasionNewYearHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Bien commencer l\'année'**
-  String get occasionNewYearHint;
-
-  /// No description provided for @occasionRamadan.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ramadan et Korité'**
-  String get occasionRamadan;
-
-  /// No description provided for @occasionRamadanHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Rupture et fête'**
-  String get occasionRamadanHint;
-
-  /// No description provided for @occasionTabaski.
-  ///
-  /// In fr, this message translates to:
-  /// **'Tabaski'**
-  String get occasionTabaski;
-
-  /// No description provided for @occasionTabaskiHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'La fête en famille'**
-  String get occasionTabaskiHint;
-
-  /// No description provided for @occasionIndependence.
-  ///
-  /// In fr, this message translates to:
-  /// **'Indépendance'**
-  String get occasionIndependence;
-
-  /// No description provided for @occasionIndependenceHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'La fête nationale'**
-  String get occasionIndependenceHint;
+  /// **'Date à confirmer'**
+  String get feastDateToConfirm;
 
   /// No description provided for @occasionOtherFeast.
   ///
@@ -5054,6 +4970,60 @@ abstract class AppLocalizations {
   /// **'Choisissez au moins un jour.'**
   String get chooseADayMessage;
 
+  /// No description provided for @oneFreeChoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'1 acheté, 1 offert'**
+  String get oneFreeChoice;
+
+  /// No description provided for @setMenuChoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Menu à prix fixe'**
+  String get setMenuChoice;
+
+  /// No description provided for @setMenuLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Menu à {price}'**
+  String setMenuLabel(String price);
+
+  /// No description provided for @setMenuPriceLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix du menu'**
+  String get setMenuPriceLabel;
+
+  /// No description provided for @oneFreeNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour deux fois le même plat, le moins cher est offert, options comprises.'**
+  String get oneFreeNote;
+
+  /// No description provided for @setMenuNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un exemplaire de chaque plat choisi. Les options payantes restent à la charge du client.'**
+  String get setMenuNote;
+
+  /// No description provided for @twoOfDish.
+  ///
+  /// In fr, this message translates to:
+  /// **'2 × {dish}'**
+  String twoOfDish(String dish);
+
+  /// No description provided for @setMenuDishMissingMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un plat de ce menu n\'est plus à la carte.'**
+  String get setMenuDishMissingMessage;
+
+  /// No description provided for @setMenuNotCheaperMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le prix du menu doit être plus bas que celui des plats achetés séparément.'**
+  String get setMenuNotCheaperMessage;
+
   /// No description provided for @discountTooHighMessage.
   ///
   /// In fr, this message translates to:
@@ -5089,6 +5059,102 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Naddina a mis en pause « {offer} ».'**
   String notificationOfferPausedMessage(String offer);
+
+  /// No description provided for @toAnswerTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'À répondre'**
+  String get toAnswerTitle;
+
+  /// No description provided for @firstOfRequests.
+  ///
+  /// In fr, this message translates to:
+  /// **'1 sur {count}'**
+  String firstOfRequests(int count);
+
+  /// No description provided for @acceptAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepter, {tables}'**
+  String acceptAt(String tables);
+
+  /// No description provided for @freeTablesLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tables libres'**
+  String get freeTablesLabel;
+
+  /// No description provided for @middayTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Midi'**
+  String get middayTitle;
+
+  /// No description provided for @eveningTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Soir'**
+  String get eveningTitle;
+
+  /// No description provided for @bookingsCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 réservation} other{{count} réservations}}'**
+  String bookingsCount(int count);
+
+  /// No description provided for @visitNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'{visit, plural, =1{1re visite chez vous} other{{visit}e visite chez vous}}'**
+  String visitNumber(int visit);
+
+  /// No description provided for @changeTableTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer de table'**
+  String get changeTableTitle;
+
+  /// No description provided for @currentTable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actuelle'**
+  String get currentTable;
+
+  /// No description provided for @otherTables.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autres tables'**
+  String get otherTables;
+
+  /// No description provided for @guestToldOfChange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le client sera prévenu du changement.'**
+  String get guestToldOfChange;
+
+  /// No description provided for @wordForGuestHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un mot (facultatif)'**
+  String get wordForGuestHint;
+
+  /// No description provided for @seatAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mettre {tables}'**
+  String seatAt(String tables);
+
+  /// No description provided for @dishesToPrepare.
+  ///
+  /// In fr, this message translates to:
+  /// **'À préparer pour {time}'**
+  String dishesToPrepare(String time);
+
+  /// No description provided for @collectOnSite.
+  ///
+  /// In fr, this message translates to:
+  /// **'À encaisser sur place'**
+  String get collectOnSite;
 }
 
 class _AppLocalizationsDelegate

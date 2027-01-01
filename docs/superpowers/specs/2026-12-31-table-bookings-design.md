@@ -59,7 +59,8 @@ Parent: `2026-12-31-phone-feedback-design.md`. Today's rules: `docs/DOMAIN_MODEL
 - The app proposes the smallest free table that fits. The restaurant can choose others.
 - The server checks again when the restaurant accepts, one acceptance at a time per location, and the database itself
   refuses two accepted bookings on one table at the same time.
-- The restaurant can move an accepted booking to another free table. The customer is not told.
+- The restaurant can move an accepted booking to another free table. The customer is told (see "The customer and the
+  restaurant talk", approved 2027-01-01; before that date they were not).
 
 ### Arrived, did not come
 
@@ -95,7 +96,7 @@ Parent: `2026-12-31-phone-feedback-design.md`. Today's rules: `docs/DOMAIN_MODEL
 - The bookings module reads tables and settings through a published interface of `vendormanagement`, as it does today.
 - Settings and tables need `LOCATION_MANAGE`. The agenda needs `BOOKING_READ`; accepting, tables of a booking, arrived
   and did not come need `BOOKING_UPDATE`. No new permission.
-- A customer never sees table numbers, other bookings, or the number of free seats of another booking.
+- A customer sees the table of their own accepted booking. They never see other bookings, or the number of free seats of another booking.
 - Account deletion keeps erasing the phone number and note. The account of a customer with a coming booking follows the
   existing rule.
 
@@ -135,6 +136,23 @@ found confusing on a phone. No rule above changes.
 - **Tables** are grouped by size, one square each. "+" adds the next number with that size. Unused tables are apart.
 - **Rules** are questions with an example. A value saved before that is not in the short list stays shown and kept.
 - **"Voir comme un client"** reads the same public list of free times as the customer app, so the two cannot differ.
+
+## The customer and the restaurant talk
+
+Approved by the Project Owner on 2027-01-01 with the screens of the design canvas, page "Réservations et messages".
+
+- **Table.** Once a booking is accepted, the customer sees their table number and its area. Before that they see none.
+- **Table changed.** When the restaurant gives other tables, the customer gets a notification, a notice on the booking and
+  a line in the chat. The restaurant may add a word (200 characters at most), which is sent as a message. Saving the same
+  tables again tells nobody.
+- **Chat.** The permanent thread between a customer and a restaurant can be written in while there is a running paid order,
+  as today, or an open booking. A booking is open from the request until the visit ends: the customer left, did not
+  come, the booking was declined or cancelled, or its time is over. After that the thread is read-only. Either side opens
+  it from the booking, and the next open booking is shown at the top of the chat.
+- **Booking added by the restaurant.** No chat and no message, because there is no customer account.
+- **Visits.** The restaurant sees how many times this customer already came to one of its tables.
+- **Dishes.** The customer chooses several dishes in one go. A dish with a compulsory choice says so and opens its choices.
+  Nothing is paid in advance.
 
 ## Tests that must exist
 

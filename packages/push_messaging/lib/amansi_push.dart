@@ -10,7 +10,6 @@ export 'src/firebase_push_gateway.dart';
 export 'src/inbox/api_notification_inbox.dart';
 export 'src/inbox/inbox_list.dart';
 export 'src/inbox/inbox_list_controller.dart';
-export 'src/inbox/inbox_list_state.dart';
 export 'src/inbox/inbox_notification.dart';
 export 'src/inbox/inbox_page.dart';
 export 'src/inbox/notification_inbox.dart';

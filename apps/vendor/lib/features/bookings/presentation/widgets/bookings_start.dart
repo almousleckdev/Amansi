@@ -8,7 +8,7 @@ import '../../data/booking_setup.dart';
 import '../booking_words.dart';
 import '../screens/booking_rules_screen.dart';
 import '../screens/dining_tables_screen.dart';
-import 'requests_banner.dart';
+import 'answer_request_card.dart';
 
 class BookingsStart extends StatelessWidget {
   const BookingsStart({super.key, required this.location, required this.setup});
@@ -24,7 +24,7 @@ class BookingsStart extends StatelessWidget {
     final hoursKnown = location.hasOpeningHours;
     return ListView(
       children: [
-        const RequestsBanner(),
+        const AnswerRequestCard(),
         Padding(
           padding: const EdgeInsets.all(AmansiSpacing.m),
           child: Column(

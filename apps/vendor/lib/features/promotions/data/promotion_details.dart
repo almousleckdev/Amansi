@@ -18,6 +18,7 @@ class PromotionDetails extends DiscountDetails {
     this.occasion = PromotionOccasion.other,
     this.selection = const PromotionSelection.wholeMenu(),
     this.hours,
+    this.feastId,
     super.description,
     super.campaignId,
     super.customerLimit,
@@ -34,6 +35,7 @@ class PromotionDetails extends DiscountDetails {
     occasion: PromotionOccasion.fromApi(json['occasion'] as String),
     selection: PromotionSelection.fromJson(json),
     hours: PromotionHours.fromJson(json),
+    feastId: json['feastId'] as String?,
     description: json['description'] as String?,
     campaignId: json['campaignId'] as String?,
     customerLimit: (json['perCustomerLimit'] as num?)?.toInt(),
@@ -50,6 +52,7 @@ class PromotionDetails extends DiscountDetails {
   final PromotionOccasion occasion;
   final PromotionSelection selection;
   final PromotionHours? hours;
+  final String? feastId;
 
   PromotionDetails repeatedFrom(DateTime start) => PromotionDetails(
     name: name,
@@ -80,6 +83,7 @@ class PromotionDetails extends DiscountDetails {
     'totalUsageLimit': totalLimit,
     'totalBudget': budget,
     'occasion': occasion.apiName,
+    'feastId': feastId,
     ...selection.toJson(),
     ...?hours?.toJson(),
   };

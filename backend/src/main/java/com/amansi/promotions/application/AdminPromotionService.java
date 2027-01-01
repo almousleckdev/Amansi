@@ -136,7 +136,7 @@ public class AdminPromotionService {
     }
 
     private UUID adminId() {
-        return auditor.currentAdminId().orElseThrow(() -> new IllegalStateException("no admin is signed in"));
+        return auditor.requireAdminId();
     }
 
 }

@@ -139,6 +139,27 @@ describe("the bookings of a day", () => {
     );
   });
 
+  it("tells the customer about the change, with a few words", async () => {
+    fireEvent.click(await openAgendaOfTheBooking());
+    fireEvent.click(await screen.findByRole("button", { name: "Change" }));
+    expect(screen.getByText("The customer will be told about the change.")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Message to the customer"), { target: { value: " Quieter there " } });
+    fireEvent.click(screen.getByRole("checkbox", { name: /Table 2/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Use these tables" }));
+
+    await waitFor(() =>
+      expect(changes[0]?.body).toEqual({ tableIds: ["t-1", "t-2"], message: "Quieter there" }),
+    );
+  });
+
+  it("does not promise to tell a customer the restaurant added itself", async () => {
+    serve([{ ...accepted, addedByRestaurant: true }]);
+    fireEvent.click(await openAgendaOfTheBooking());
+    fireEvent.click(await screen.findByRole("button", { name: "Change" }));
+
+    expect(screen.queryByText("The customer will be told about the change.")).not.toBeInTheDocument();
+  });
+
   it("shows why the server refused", async () => {
     fireEvent.click(await openAgendaOfTheBooking());
     answer = () => {

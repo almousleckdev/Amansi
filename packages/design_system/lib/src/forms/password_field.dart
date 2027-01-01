@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../icons/amansi_icons.dart';
 import '../icons/amansi_icon.dart';
+import '../tokens/amansi_colors.dart';
 import 'amansi_input.dart';
 
 class PasswordField extends StatefulWidget {
@@ -28,8 +29,6 @@ class PasswordField extends StatefulWidget {
 }
 
 class _PasswordFieldState extends State<PasswordField> {
-  static const _hintColor = Color(0xFFCCCCCC);
-
   bool _obscure = true;
 
   @override
@@ -66,14 +65,18 @@ class _PasswordFieldState extends State<PasswordField> {
                   onTap: widget.controller.clear,
                   child: const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 8),
-                    child: AmansiIcon(AmansiIcons.close, size: 20, color: _hintColor),
+                    child: AmansiIcon(AmansiIcons.close, size: 20, color: AmansiColors.hint),
                   ),
                 ),
                 GestureDetector(
                   onTap: () => setState(() => _obscure = !_obscure),
                   child: Padding(
                     padding: const EdgeInsets.only(left: 4, right: 12),
-                    child: AmansiIcon(_obscure ? AmansiIcons.eyeOff : AmansiIcons.eye, size: 24, color: _hintColor),
+                    child: AmansiIcon(
+                      _obscure ? AmansiIcons.eyeOff : AmansiIcons.eye,
+                      size: 24,
+                      color: AmansiColors.hint,
+                    ),
                   ),
                 ),
               ],

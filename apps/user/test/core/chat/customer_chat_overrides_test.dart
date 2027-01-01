@@ -9,6 +9,7 @@ import 'package:user_app/core/config/env_config.dart';
 import 'package:user_app/core/providers/env_config_provider.dart';
 import 'package:user_app/core/providers/locale_provider.dart';
 import 'package:user_app/core/providers/network_providers.dart';
+import 'package:user_app/features/booking/presentation/screens/booking_screen.dart';
 import 'package:user_app/features/profile/data/customer_profile_dto.dart';
 import 'package:user_app/features/profile/presentation/providers/customer_profile_provider.dart';
 
@@ -69,5 +70,11 @@ void main() {
     );
 
     expect(container.read(chatSelfAvatarUrlProvider), 'https://img.test/me.png');
+  });
+
+  test('the booking at the top of a chat leads to that booking', () {
+    final page = containerWith(FakeAlertPresenter()).read(chatBookingPageProvider)!('b-1');
+
+    expect((page as BookingScreen).bookingId, 'b-1');
   });
 }

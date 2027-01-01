@@ -77,6 +77,11 @@ class _AmansiReasonSheetState extends State<AmansiReasonSheet> {
     _error = null;
   });
 
+  void _write(String text) => setState(() {
+    if (text.trim().isNotEmpty) _chosen ??= widget.otherReason;
+    _error = null;
+  });
+
   Future<void> _submit() async {
     setState(() {
       _submitting = true;
@@ -129,7 +134,7 @@ class _AmansiReasonSheetState extends State<AmansiReasonSheet> {
             minLines: 2,
             maxLines: 4,
             errorText: _error,
-            onChanged: (_) => setState(() => _error = null),
+            onChanged: _write,
           ),
           const SizedBox(height: AmansiSpacing.m),
           SizedBox(

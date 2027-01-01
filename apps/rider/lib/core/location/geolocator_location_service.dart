@@ -1,3 +1,4 @@
+import 'package:amansi_external_links/amansi_external_links.dart';
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -5,7 +6,6 @@ import 'background_tracking_notice.dart';
 import 'geo_position.dart';
 import 'geo_position_mapper.dart';
 import 'geolocator_location_settings.dart';
-import 'location_permission_status.dart';
 import 'location_service.dart';
 import 'shared_position_stream.dart';
 import 'tracking_mode.dart';
@@ -16,10 +16,12 @@ class GeolocatorLocationService implements LocationService {
   final SharedPositionStream _positions = SharedPositionStream(_openStream);
 
   @override
-  Future<LocationPermissionStatus> checkPermission() async => _map(await Geolocator.checkPermission());
+  Future<LocationPermissionStatus> checkPermission() async =>
+      LocationPermissionStatus.of(await Geolocator.checkPermission());
 
   @override
-  Future<LocationPermissionStatus> requestPermission() async => _map(await Geolocator.requestPermission());
+  Future<LocationPermissionStatus> requestPermission() async =>
+      LocationPermissionStatus.of(await Geolocator.requestPermission());
 
   @override
   Future<bool> isLocationServiceEnabled() => Geolocator.isLocationServiceEnabled();
@@ -44,11 +46,4 @@ class GeolocatorLocationService implements LocationService {
 
   @override
   Future<void> openAppSettings() => Geolocator.openAppSettings();
-
-  LocationPermissionStatus _map(LocationPermission permission) => switch (permission) {
-    LocationPermission.always || LocationPermission.whileInUse => LocationPermissionStatus.granted,
-    LocationPermission.denied => LocationPermissionStatus.denied,
-    LocationPermission.deniedForever => LocationPermissionStatus.deniedForever,
-    LocationPermission.unableToDetermine => LocationPermissionStatus.notRequested,
-  };
 }

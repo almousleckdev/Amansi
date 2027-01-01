@@ -13,7 +13,7 @@ import 'package:user_app/features/profile/presentation/screens/privacy_screen.da
 import 'package:user_app/features/profile/presentation/screens/settings_screen.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
-import '../../core/platform/support/fake_external_actions.dart';
+import '../../core/platform/support/fake_sharing_actions.dart';
 import '../../support/push_test_overrides.dart';
 import '../diagnostics/support/fake_location_service.dart';
 import '../diagnostics/support/fake_server_probe.dart';
@@ -21,7 +21,7 @@ import '../diagnostics/support/fake_server_probe.dart';
 Widget _harness({
   VoidCallback? clearCache,
   TargetPlatform platform = TargetPlatform.android,
-  FakeExternalActions? external,
+  FakeSharingActions? external,
 }) {
   return ProviderScope(
     overrides: [
@@ -81,7 +81,7 @@ void main() {
   });
 
   testWidgets('Terms of use and Privacy Policy open the matching website pages', (tester) async {
-    final external = FakeExternalActions();
+    final external = FakeSharingActions();
     await tester.pumpWidget(_harness(external: external));
     await tester.pumpAndSettle();
 
@@ -98,7 +98,7 @@ void main() {
   });
 
   testWidgets('Rate us opens the store listing', (tester) async {
-    final external = FakeExternalActions();
+    final external = FakeSharingActions();
     await tester.pumpWidget(_harness(external: external));
     await tester.pumpAndSettle();
 

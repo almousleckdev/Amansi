@@ -52,7 +52,7 @@ public class VendorCampaignController {
     @ResponseStatus(HttpStatus.CREATED)
     public CampaignResponse create(@Valid @RequestBody CampaignRequest request) {
         var staff = AuthenticatedActorContext.current().orElseThrow().accountId();
-        return CampaignResponse.from(service.create(staff, request.name(), request.objective(), request.budget(), request.window()));
+        return CampaignResponse.from(service.create(staff, request.toDetails(PromotionOwner.VENDOR)));
     }
 
     @PostMapping("/{id}/pause")

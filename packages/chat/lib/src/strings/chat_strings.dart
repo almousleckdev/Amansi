@@ -34,6 +34,11 @@ abstract class ChatStrings {
   String get recordingFailed;
   String get tapToRetry;
   String get sending;
+  String tableChanged(ChatMessage message) =>
+      message.mine ? tableGiven(message.body ?? '') : newTable(message.body ?? '');
+  String tableGiven(String tables);
+  String newTable(String tables);
+  List<String> get bookingReplies;
   String get endedNotice;
   String get riderNotAssignedNotice;
   String get beforePickupNotice;
@@ -50,7 +55,6 @@ abstract class ChatStrings {
   String get deleteConversationTitle;
   String get deleteConversationMessage;
   String get deleteFailed;
-  String get noOrderToChat;
   String get call;
   String get callBack;
 

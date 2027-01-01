@@ -7,7 +7,6 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/booking_agenda.dart';
 import '../providers/agenda_provider.dart';
 import '../refresh_bookings.dart';
-import '../../data/vendor_booking.dart';
 import 'agenda_booking_row.dart';
 import 'agenda_day_strip.dart';
 import 'busy_hours_card.dart';
@@ -16,11 +15,6 @@ class AgendaView extends ConsumerWidget {
   const AgendaView({super.key, required this.notices});
 
   final List<Widget> notices;
-
-  static String _summary(BuildContext context, List<VendorBooking> bookings) {
-    final guests = bookings.fold(0, (total, entry) => total + entry.booking.partySize);
-    return AppLocalizations.of(context).dayBookings(bookings.length, BookingStrings.of(context).guests(guests));
-  }
 
   List<Widget> _day(BuildContext context, BookingAgenda? agenda) {
     final l10n = AppLocalizations.of(context);
@@ -35,17 +29,34 @@ class AgendaView extends ConsumerWidget {
     }
     return [
       AmansiSectionCard(
-        title: _summary(context, agenda.bookings),
-        child: Column(
-          children: [
-            for (final (index, entry) in agenda.bookings.indexed) ...[
-              if (index > 0) const AmansiDivider(),
-              AgendaBookingRow(key: ValueKey(entry.id), entry: entry),
-            ],
+        child: BookingFactTiles(
+          facts: [
+            BookingFact(label: l10n.bookingsTitle, value: '${agenda.bookings.length}'),
+            BookingFact(label: BookingStrings.of(context).guestsLabel, value: '${agenda.guests}'),
+            if (agenda.tables > 0) BookingFact(label: l10n.freeTablesLabel, value: '${agenda.freeTables}'),
           ],
         ),
       ),
       const SizedBox(height: AmansiSpacing.m),
+      for (final (title, bookings) in [(l10n.middayTitle, agenda.midday), (l10n.eveningTitle, agenda.evening)])
+        if (bookings.isNotEmpty) ...[
+          AmansiSectionCard(
+            title: title,
+            trailing: Text(
+              l10n.bookingsCount(bookings.length),
+              style: const TextStyle(fontSize: 13, color: AmansiColors.textMuted),
+            ),
+            child: Column(
+              children: [
+                for (final (index, entry) in bookings.indexed) ...[
+                  if (index > 0) const AmansiDivider(),
+                  AgendaBookingRow(key: ValueKey(entry.id), entry: entry),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: AmansiSpacing.m),
+        ],
       BusyHoursCard(hours: agenda.hours, seats: agenda.seats),
     ];
   }
@@ -54,9 +65,9 @@ class AgendaView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => AmansiRefreshableList(
     onRefresh: () => refreshBookings(ref),
     children: [
-      ...notices,
-      const SizedBox(height: AmansiSpacing.m),
+      const SizedBox(height: AmansiSpacing.s),
       const AgendaDayStrip(),
+      ...notices,
       Padding(
         padding: const EdgeInsets.all(AmansiSpacing.m),
         child: ref

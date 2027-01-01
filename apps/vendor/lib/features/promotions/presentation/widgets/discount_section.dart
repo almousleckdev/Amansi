@@ -1,3 +1,4 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_application_form/amansi_application_form.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -6,7 +7,6 @@ import '../../../../core/forms/whole_amount.dart';
 import '../../../../core/widgets/chip_choice.dart';
 import '../../../../core/widgets/muted_note.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../data/discount_kind.dart';
 import '../drafts/discount_draft.dart';
 import '../words/offer_amount.dart';
 
@@ -54,10 +54,12 @@ class _DiscountSectionState extends State<DiscountSection> {
       children: [
         ChipChoice(
           label: l10n.discountKindLabel,
-          choices: DiscountKind.values,
+          choices: _draft.availableKinds,
           describe: (kind) => switch (kind) {
             DiscountKind.percentage => l10n.percentageChoice,
             DiscountKind.fixed => l10n.fixedChoice,
+            DiscountKind.oneFree => l10n.oneFreeChoice,
+            DiscountKind.setPrice => l10n.setMenuChoice,
           },
           isSelected: (kind) => kind == _draft.kind,
           onSelected: _chooseKind,
@@ -70,9 +72,13 @@ class _DiscountSectionState extends State<DiscountSection> {
             isSelected: (value) => value == _another ? _writes : !_writes && value == _draft.value.text,
             onSelected: _choosePercentage,
           ),
-        if (!percentage || _writes)
+        if (_draft.asksValue && (!percentage || _writes))
           ApplicationLabel(
-            label: percentage ? l10n.percentageLabel : l10n.discountAmountLabel,
+            label: switch (_draft.kind) {
+              DiscountKind.percentage => l10n.percentageLabel,
+              DiscountKind.setPrice => l10n.setMenuPriceLabel,
+              _ => l10n.discountAmountLabel,
+            },
             child: ApplicationTextField(
               controller: _draft.value,
               hint: '0',
@@ -82,6 +88,8 @@ class _DiscountSectionState extends State<DiscountSection> {
               error: _problem(l10n),
             ),
           ),
+        if (_draft.kind == DiscountKind.oneFree) MutedNote(l10n.oneFreeNote),
+        if (_draft.kind == DiscountKind.setPrice) MutedNote(l10n.setMenuNote),
         MutedNote(l10n.discountCostNote),
       ],
     );

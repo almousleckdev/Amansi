@@ -2,6 +2,7 @@ import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'occasion.dart';
 import 'booking_status.dart';
 import 'booking_item_dto.dart';
+import 'booking_table.dart';
 
 class BookingDto {
   const BookingDto({
@@ -10,6 +11,7 @@ class BookingDto {
     required this.locationName,
     required this.businessDisplayName,
     required this.startsAt,
+    this.endsAt,
     required this.partySize,
     required this.occasion,
     this.note,
@@ -19,6 +21,8 @@ class BookingDto {
     this.unanswered = false,
     this.addedByRestaurant = false,
     this.confirmedByCustomer = false,
+    this.tables = const [],
+    this.tableChangedAt,
     required this.items,
     required this.estimatedTotal,
     required this.createdAt,
@@ -30,6 +34,7 @@ class BookingDto {
     locationName: json['locationName'] as String,
     businessDisplayName: json['businessDisplayName'] as String,
     startsAt: DateTime.parse(json['startsAt'] as String),
+    endsAt: _momentFrom(json['endsAt']),
     partySize: (json['partySize'] as num).toInt(),
     occasion: Occasion.parse(json['occasion'] as String),
     note: json['note'] as String?,
@@ -39,16 +44,21 @@ class BookingDto {
     unanswered: json['unanswered'] as bool? ?? false,
     addedByRestaurant: json['addedByRestaurant'] as bool? ?? false,
     confirmedByCustomer: json['confirmedByCustomer'] as bool? ?? false,
+    tables: BookingTable.listFromJson(json['tables']),
+    tableChangedAt: _momentFrom(json['tableChangedAt']),
     items: (json['items'] as List).map((item) => BookingItemDto.fromJson(item as Map<String, dynamic>)).toList(),
     estimatedTotal: MoneyDto.fromJson(json['estimatedTotal'] as Map<String, dynamic>),
     createdAt: DateTime.parse(json['createdAt'] as String),
   );
+
+  static DateTime? _momentFrom(Object? value) => value is String ? DateTime.parse(value) : null;
 
   final String id;
   final String locationId;
   final String locationName;
   final String businessDisplayName;
   final DateTime startsAt;
+  final DateTime? endsAt;
   final int partySize;
   final Occasion occasion;
   final String? note;
@@ -58,6 +68,8 @@ class BookingDto {
   final bool unanswered;
   final bool addedByRestaurant;
   final bool confirmedByCustomer;
+  final List<BookingTable> tables;
+  final DateTime? tableChangedAt;
   final List<BookingItemDto> items;
   final MoneyDto estimatedTotal;
   final DateTime createdAt;
@@ -66,6 +78,10 @@ class BookingDto {
 
   bool canBeConfirmedAt(DateTime now) =>
       status == BookingStatus.accepted && !confirmedByCustomer && startsAt.isAfter(now);
+
+  bool isOver(DateTime now) => !(endsAt ?? startsAt).isAfter(now);
+
+  bool isComingAt(DateTime now) => status.isOpen && !isOver(now);
 
   bool isOpenAt(DateTime now) => status.isOpen && startsAt.isAfter(now);
 }

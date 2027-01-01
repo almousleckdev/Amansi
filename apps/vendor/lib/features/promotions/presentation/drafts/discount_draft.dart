@@ -1,7 +1,7 @@
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../data/discount_details.dart';
-import '../../data/discount_kind.dart';
 import '../../data/discount_terms.dart';
 import 'offer_draft.dart';
 
@@ -36,15 +36,19 @@ abstract class DiscountDraft extends OfferDraft {
   String? _campaignId;
 
   static String _written(DiscountTerms terms) {
-    if (terms.kind == DiscountKind.fixed) return '${terms.value}';
+    if (terms.kind != DiscountKind.percentage) return '${terms.value}';
     return terms.value % 100 == 0 ? '${terms.value ~/ 100}' : '${terms.value / 100}';
   }
+
+  List<DiscountKind> get availableKinds => const [DiscountKind.percentage, DiscountKind.fixed];
 
   DiscountKind get kind => _kind;
   String? get campaignId => _campaignId;
   bool get isPercentage => _kind == DiscountKind.percentage;
+  bool get asksValue => _kind != DiscountKind.oneFree;
 
   int? get _amount {
+    if (!asksValue) return 1;
     if (!isPercentage) return OfferDraft.amountOf(value);
     final percent = double.tryParse(value.text.replaceAll(',', '.'));
     return percent == null ? null : (percent * 100).round();

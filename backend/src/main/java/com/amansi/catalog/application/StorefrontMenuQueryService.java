@@ -1,5 +1,7 @@
 package com.amansi.catalog.application;
 
+import java.time.Instant;
+import java.time.Clock;
 import com.amansi.catalog.domain.PublicMenuReader;
 import com.amansi.catalog.domain.PublicMenuSnapshot;
 import com.amansi.catalog.domain.PublicProductPreviewSnapshot;
@@ -31,10 +33,12 @@ public class StorefrontMenuQueryService {
 
     private final PublicMenuReader reader;
     private final ProductCategoryService productCategoryService;
+    private final Clock clock;
 
-    public StorefrontMenuQueryService(PublicMenuReader reader, ProductCategoryService productCategoryService) {
+    public StorefrontMenuQueryService(PublicMenuReader reader, ProductCategoryService productCategoryService, Clock clock) {
         this.reader = reader;
         this.productCategoryService = productCategoryService;
+        this.clock = clock;
     }
 
     @Transactional(readOnly = true)
@@ -42,13 +46,14 @@ public class StorefrontMenuQueryService {
     public PublicMenu menuOf(UUID businessId) {
         var snapshot = reader.readMenu(TenantId.of(businessId));
         var categoryNames = categoryNamesOf(snapshot);
+        var now = clock.instant();
         return new PublicMenu(
             snapshot.menuGroups().stream()
                 .map(group -> new PublicMenuGroup(
                     group.id(), group.name(),
-                    group.products().stream().map(product -> productOf(product, categoryNames)).toList()))
+                    group.products().stream().map(product -> productOf(product, categoryNames, now)).toList()))
                 .toList(),
-            inCategoryOrder(snapshot.uncategorized(), categoryNames).map(product -> productOf(product, categoryNames)).toList());
+            inCategoryOrder(snapshot.uncategorized(), categoryNames).map(product -> productOf(product, categoryNames, now)).toList());
     }
 
     @Transactional(readOnly = true)
@@ -58,6 +63,14 @@ public class StorefrontMenuQueryService {
             .collect(Collectors.groupingBy(
                 PublicProductPreviewSnapshot::businessId,
                 Collectors.mapping(StorefrontMenuQueryService::previewOf, Collectors.toList())));
+    }
+
+    @Transactional(readOnly = true)
+    @StorefrontRead
+    public List<PublicDish> dishesOf(Collection<UUID> businessIds) {
+        return reader.readDishes(businessIds).stream()
+            .map(dish -> new PublicDish(dish.businessId(), dish.id(), dish.name(), dish.price(), dish.imageUrl(), dish.groupIds()))
+            .toList();
     }
 
     private static PublicProductPreview previewOf(PublicProductPreviewSnapshot product) {
@@ -82,7 +95,7 @@ public class StorefrontMenuQueryService {
                         CategoryRef::id, CategoryRef::name, (first, second) -> first, LinkedHashMap::new));
     }
 
-    private static PublicProduct productOf(PublicProductSnapshot product, Map<UUID, String> categoryNames) {
+    private static PublicProduct productOf(PublicProductSnapshot product, Map<UUID, String> categoryNames, Instant now) {
         var categoryName = Objects.requireNonNull(
                 categoryNames.get(product.categoryId()), () -> "missing category " + product.categoryId());
         return new PublicProduct(
@@ -94,6 +107,7 @@ public class StorefrontMenuQueryService {
                                 group.options().stream()
                                         .map(option -> new PublicOption(option.id(), option.name(), option.priceDelta()))
                                         .toList()))
-                        .toList());
+                        .toList(),
+                product.isNewAt(now));
     }
 }

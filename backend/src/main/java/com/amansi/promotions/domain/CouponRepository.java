@@ -16,6 +16,8 @@ public interface CouponRepository {
 
     Optional<Coupon> findOfReferral(UUID referralId, UUID holderCustomerId);
 
+    List<CouponView> findHeldBy(UUID customerId, int limit);
+
     List<CouponView> findViews(Collection<UUID> ids);
 
     Map<String, Coupon> findByCodes(Collection<String> codes);

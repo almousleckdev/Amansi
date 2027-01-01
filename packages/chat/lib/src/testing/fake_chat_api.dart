@@ -1,3 +1,4 @@
+import 'package:amansi_realtime/amansi_realtime.dart';
 import '../../amansi_chat.dart';
 
 import 'chat_fixtures.dart';
@@ -47,16 +48,18 @@ class FakeChatApi implements ChatApi {
   }
 
   @override
-  Future<ChatConversation> openRestaurantChat(String businessId) async {
-    calls.add('restaurant:$businessId');
-    if (openFailure != null) throw openFailure!;
-    return detail;
-  }
+  Future<ChatConversation> openRestaurantChat(String businessId) => _open('restaurant:$businessId');
 
   @override
-  Future<ChatConversation> openOrderChat({required String orderId, required ChatRole counterpart}) async {
-    calls.add('open:$orderId:${counterpart.apiValue}');
-    if (openFailure != null) throw openFailure!;
+  Future<ChatConversation> openBookingChat(String bookingId) => _open('booking:$bookingId');
+
+  @override
+  Future<ChatConversation> openOrderChat({required String orderId, required ChatRole counterpart}) =>
+      _open('open:$orderId:${counterpart.apiValue}');
+
+  Future<ChatConversation> _open(String call) async {
+    calls.add(call);
+    if (openFailure case final failure?) throw failure;
     return detail;
   }
 
@@ -125,9 +128,9 @@ class FakeChatApi implements ChatApi {
   }
 
   @override
-  Future<ChatTicket> ticket() async {
+  Future<RealtimeTicket> ticket() async {
     calls.add('ticket');
-    return const ChatTicket(ticket: 't', expiresInSeconds: 30, endpoint: '/ws', partyTopic: '/topic/x');
+    return const RealtimeTicket(ticket: 't', expiresInSeconds: 30, endpoint: '/ws', partyTopic: '/topic/x');
   }
 
   @override

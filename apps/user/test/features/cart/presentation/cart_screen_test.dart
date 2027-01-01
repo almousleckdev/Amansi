@@ -712,7 +712,7 @@ void main() {
     await tester.tap(row);
     await tester.pumpAndSettle();
     expect(find.text(l10n.checkoutAvailableCodes), findsOneWidget);
-    await tester.tap(find.byKey(const Key('available-AWA10')));
+    await tester.tap(find.text(l10n.couponUseAction));
     await tester.pumpAndSettle();
 
     expect(checkout.quoteRequests.last.couponCodes, ['AWA10']);
@@ -750,5 +750,77 @@ void main() {
     );
     expect(find.text('Testing promotion'), findsOneWidget);
     expect(find.text('-1,500 FCFA'), findsOneWidget);
+  });
+
+  testWidgets('the best coupon of the customer is used without asking, and sent with the order', (tester) async {
+    final checkout = FakeCheckoutRepository()
+      ..quoteResult = buildQuote(
+        discounts: const [
+          DiscountLineDto(
+            source: 'COUPON',
+            label: 'BEST1000',
+            target: 'FOOD',
+            amount: MoneyDto(amountMinorUnits: 1000, currency: 'XOF'),
+          ),
+        ],
+      );
+    final promotions = FakePromotionsRepository()
+      ..held = [buildCustomerCoupon(code: 'SMALL500', value: 500), buildCustomerCoupon(code: 'BEST1000')];
+    await _pump(tester, address: buildAddress(isDefault: true), checkout: checkout, promotions: promotions);
+
+    expect(checkout.quoteRequests.map((request) => request.couponCodes), everyElement(['BEST1000']));
+    await tester.tap(find.text(_l10n(tester).checkoutAction));
+    await tester.pumpAndSettle();
+
+    expect(checkout.placedRequests.single.couponCodes, ['BEST1000']);
+  });
+
+  testWidgets('a refused coupon leaves its place to the next one, then to none, without an error', (tester) async {
+    final checkout = FakeCheckoutRepository()
+      ..quoteResult = buildQuote(
+        rejectedCodes: const [RejectedCodeDto(code: 'X', reason: 'CANNOT_COMBINE')],
+      );
+    final promotions = FakePromotionsRepository()
+      ..held = [buildCustomerCoupon(code: 'FIRST1000'), buildCustomerCoupon(code: 'THEN500', value: 500)];
+    await _pump(tester, address: buildAddress(isDefault: true), checkout: checkout, promotions: promotions);
+
+    expect(
+      checkout.quoteRequests.map((request) => request.couponCodes.join()),
+      containsAllInOrder(['FIRST1000', 'THEN500', '']),
+    );
+    expect(find.text(_l10n(tester).checkoutCouponEmpty), findsOneWidget);
+  });
+
+  testWidgets('a customer picks another coupon, and one above the basket cannot be picked', (tester) async {
+    final checkout = FakeCheckoutRepository();
+    final promotions = FakePromotionsRepository()
+      ..held = [
+        buildCustomerCoupon(code: 'SMALL500', value: 500),
+        buildCustomerCoupon(code: 'TOOHIGH1', value: 9000, minimumOrder: 90000),
+      ];
+    await _pump(tester, address: buildAddress(isDefault: true), checkout: checkout, promotions: promotions);
+
+    final row = find.text(_l10n(tester).checkoutCouponLabel);
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('held-TOOHIGH1')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('held-TOOHIGH1')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('held-SMALL500')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('held-SMALL500')), findsNothing);
+    expect(checkout.quoteRequests.last.couponCodes, ['SMALL500']);
+  });
+
+  testWidgets('the order still goes through when the coupons cannot be read', (tester) async {
+    final checkout = FakeCheckoutRepository();
+    final promotions = FakePromotionsRepository()..couponError = const ApiException(kind: ApiErrorKind.network);
+    await _pump(tester, address: buildAddress(isDefault: true), checkout: checkout, promotions: promotions);
+
+    expect(checkout.quoteRequests.last.couponCodes, isEmpty);
+    expect(find.text(_l10n(tester).checkoutAction), findsOneWidget);
   });
 }

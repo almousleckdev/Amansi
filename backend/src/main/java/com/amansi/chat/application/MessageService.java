@@ -38,6 +38,7 @@ public class MessageService {
     private final MessageRepository messages;
     private final ParticipantStateRepository states;
     private final OrderChatContextProvider orders;
+    private final RestaurantThreads threads;
     private final MessageAttachments attachments;
     private final ConversationAccessPolicy policy;
     private final ConversationLifecycleService lifecycle;
@@ -52,13 +53,14 @@ public class MessageService {
 
     MessageService(
             ConversationRepository conversations, MessageRepository messages, ParticipantStateRepository states,
-            OrderChatContextProvider orders, MessageAttachments attachments, ConversationAccessPolicy policy, ConversationLifecycleService lifecycle,
+            OrderChatContextProvider orders, RestaurantThreads threads, MessageAttachments attachments, ConversationAccessPolicy policy, ConversationLifecycleService lifecycle,
             MessageViewFactory views, ChatEventPublisher events, ChatPresence presence, ChatOfflinePusher pusher,
             AfterCommit afterCommit, RateLimiter rateLimiter, TransactionTemplate transaction, Clock clock) {
         this.conversations = conversations;
         this.messages = messages;
         this.states = states;
         this.orders = orders;
+        this.threads = threads;
         this.attachments = attachments;
         this.policy = policy;
         this.lifecycle = lifecycle;
@@ -130,8 +132,7 @@ public class MessageService {
         if (duplicate.isPresent()) {
             return new SendResult(views.viewsOf(conversation, actor, List.of(duplicate.get())).get(0), true);
         }
-        if (!conversation.isActive() || (conversation.isRestaurantThread()
-                && orders.activeBetween(conversation.first().id(), conversation.second().id()).isEmpty())) {
+        if (!conversation.isActive() || (conversation.isRestaurantThread() && !threads.isOpen(conversation))) {
             throw new ChatEndedException();
         }
         var now = clock.instant();

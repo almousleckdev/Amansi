@@ -7,12 +7,12 @@ import 'package:user_app/features/support/presentation/screens/customer_support_
 import 'package:user_app/features/user_auth/presentation/providers/session_provider.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
-import '../../core/platform/support/fake_external_actions.dart';
+import '../../core/platform/support/fake_sharing_actions.dart';
 import '../../support/chat_test_overrides.dart';
 import '../../support/push_test_overrides.dart';
 
 void main() {
-  Future<AppLocalizations> pump(WidgetTester tester, FakeExternalActions external) async {
+  Future<AppLocalizations> pump(WidgetTester tester, FakeSharingActions external) async {
     tester.view.physicalSize = const Size(800, 2000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -36,7 +36,7 @@ void main() {
   }
 
   testWidgets('calls the Naddina support number', (tester) async {
-    final external = FakeExternalActions();
+    final external = FakeSharingActions();
     final l10n = await pump(tester, external);
 
     await tester.tap(find.text(l10n.callSupportAction));
@@ -46,7 +46,7 @@ void main() {
   });
 
   testWidgets('opens WhatsApp on the support number', (tester) async {
-    final external = FakeExternalActions();
+    final external = FakeSharingActions();
     final l10n = await pump(tester, external);
 
     await tester.tap(find.text(l10n.whatsappSupportAction));
@@ -56,7 +56,7 @@ void main() {
   });
 
   testWidgets('opens an email to the support address', (tester) async {
-    final external = FakeExternalActions();
+    final external = FakeSharingActions();
     final l10n = await pump(tester, external);
 
     await tester.tap(find.text(l10n.emailSupportAction));
@@ -66,7 +66,7 @@ void main() {
   });
 
   testWidgets('the help centre opens the website help page', (tester) async {
-    final external = FakeExternalActions();
+    final external = FakeSharingActions();
     final l10n = await pump(tester, external);
 
     await tester.tap(find.text(l10n.supportHelpCenterRow));
@@ -76,7 +76,7 @@ void main() {
   });
 
   testWidgets('Help and feedback opens the feedback screen', (tester) async {
-    final l10n = await pump(tester, FakeExternalActions());
+    final l10n = await pump(tester, FakeSharingActions());
 
     await tester.tap(find.text(l10n.helpFeedbackTitle));
     await tester.pumpAndSettle();

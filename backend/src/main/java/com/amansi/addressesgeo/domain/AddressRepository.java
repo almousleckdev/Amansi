@@ -10,6 +10,8 @@ public interface AddressRepository {
 
     List<Address> findByCustomerId(UUID customerId);
 
+    List<Address> findDefaultsAfter(UUID customerId, int limit);
+
     int countByCustomerId(UUID customerId);
 
     void save(Address address);

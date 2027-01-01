@@ -12,6 +12,8 @@ dependencies:
     sdk: flutter
   amansi_design_system:
     path: ../design_system
+  amansi_external_links:
+    path: ../external_links
   dio: ^5.7.0
   geolocator: ^14.0.2
   google_maps_flutter: ^2.18.1

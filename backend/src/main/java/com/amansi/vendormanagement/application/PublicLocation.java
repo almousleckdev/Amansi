@@ -29,5 +29,6 @@ public record PublicLocation(
     @Nullable Double distanceMeters,
     @Nullable Boolean deliverable,
     boolean canOrder,
-    @Nullable String cannotOrderReason) {
+    @Nullable String cannotOrderReason,
+    @Nullable Instant newSince) {
 }

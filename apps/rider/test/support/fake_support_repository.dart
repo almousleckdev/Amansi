@@ -1,4 +1,4 @@
-import 'package:rider_app/features/support/data/feedback_kind.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:rider_app/features/support/data/support_category.dart';
 import 'package:rider_app/features/support/data/support_contacts_dto.dart';
 import 'package:rider_app/features/support/data/support_repository.dart';

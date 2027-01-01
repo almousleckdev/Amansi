@@ -1,5 +1,5 @@
+import 'package:amansi_network/amansi_network.dart';
 import '../../../../core/providers/network_providers.dart';
-import '../../../../core/state/refreshable_controller.dart';
 import '../../data/location_status.dart';
 import '../../data/new_location.dart';
 import '../../data/opening_day.dart';

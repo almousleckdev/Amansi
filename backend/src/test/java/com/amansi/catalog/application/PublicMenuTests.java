@@ -17,7 +17,7 @@ class PublicMenuTests {
     private static PublicProduct product(String name) {
         return new PublicProduct(
             UUID.randomUUID(), name, null, Money.of(1000, CurrencyCode.XOF), UUID.randomUUID(), "Mains", List.of(),
-            List.of());
+            List.of(), false);
     }
 
     @Test

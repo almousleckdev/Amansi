@@ -40,11 +40,21 @@ class StorefrontDeliveryAreaPolicyTests {
             LOCATION_ID, UUID.randomUUID(), "Sky Buffet", "ACI 2000", "Bamako", "District", 12.6392, -8.0029,
             LocationStatus.OPEN, 0, OpeningHours.everyDay(LocalTime.of(8, 0), LocalTime.of(22, 0)), "Sky Buffet",
             "+22370000000", null, null,
-            BusinessType.RESTAURANT, BusinessStatus.ACTIVE, distanceMeters);
+            BusinessType.RESTAURANT, BusinessStatus.ACTIVE, distanceMeters, null);
     }
 
     private static StorefrontLocationQueryService serviceWith(DeliveryAreaPolicy policy, @Nullable Double distance) {
         PublicLocationReader reader = new PublicLocationReader() {
+            @Override
+            public java.util.List<PublicLocationSnapshot> findApprovedAfter(GeoPoint pin, int radiusMeters, java.time.Instant approvedAfter, int limit) {
+                return java.util.List.of();
+            }
+
+            @Override
+            public java.util.Map<UUID, java.util.List<UUID>> categoryIdsOf(java.util.Collection<UUID> businessIds) {
+                return java.util.Map.of();
+            }
+
             @Override
             public Page<PublicLocationSnapshot> findPage(@Nullable GeoPoint pin, int radiusMeters, PageRequest pageRequest, @Nullable Set<UUID> categoryIds) {
                 return new Page<>(List.of(snapshotAt(distance)), 0, 20, 1);

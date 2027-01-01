@@ -3,6 +3,7 @@ package com.amansi.booking.infrastructure;
 import com.amansi.booking.domain.Booking;
 import com.amansi.booking.domain.BookingTableRepository;
 import com.amansi.booking.domain.TableBooking;
+import org.jspecify.annotations.Nullable;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -30,15 +31,24 @@ class BookingTableRepositoryImpl implements BookingTableRepository {
 
     @Override
     public void hold(Booking booking, Set<UUID> tableIds) {
+        replace(booking, tableIds, null);
+    }
+
+    @Override
+    public void move(Booking booking, Set<UUID> tableIds, Instant movedAt) {
+        replace(booking, tableIds, Timestamp.from(movedAt));
+    }
+
+    private void replace(Booking booking, Set<UUID> tableIds, @Nullable Timestamp movedAt) {
         forget(booking.id());
         jdbc.batchUpdate(
             """
-            insert into booking.booking_table (booking_id, table_id, business_id, starts_at, ends_at)
-            values (?, ?, ?, ?, ?)
+            insert into booking.booking_table (booking_id, table_id, business_id, starts_at, ends_at, moved_at)
+            values (?, ?, ?, ?, ?, ?)
             """,
             tableIds.stream().map(tableId -> new Object[] {
                 booking.id(), tableId, booking.businessId(), Timestamp.from(booking.startsAt()),
-                Timestamp.from(booking.endsAt())}).toList());
+                Timestamp.from(booking.endsAt()), movedAt}).toList());
     }
 
     @Override
@@ -64,6 +74,20 @@ class BookingTableRepositoryImpl implements BookingTableRepository {
                 });
         }
         return tables;
+    }
+
+    @Override
+    public Map<UUID, Instant> movesOf(Collection<UUID> bookingIds) {
+        var moves = new HashMap<UUID, Instant>();
+        if (!bookingIds.isEmpty()) {
+            named.query(
+                "select distinct booking_id, moved_at from booking.booking_table where booking_id in (:ids) and moved_at is not null",
+                Map.of("ids", bookingIds),
+                rs -> {
+                    moves.put(rs.getObject("booking_id", UUID.class), rs.getTimestamp("moved_at").toInstant());
+                });
+        }
+        return moves;
     }
 
     @Override
