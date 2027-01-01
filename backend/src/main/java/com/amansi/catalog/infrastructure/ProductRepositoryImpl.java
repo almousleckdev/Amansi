@@ -50,6 +50,7 @@ class ProductRepositoryImpl implements ProductRepository {
             entity.setDescription(product.description());
             entity.setBasePriceMinorUnits(product.basePrice().amountMinorUnits());
             entity.setBasePriceCurrency(product.basePrice().currency().name());
+            entity.setPriceRaisedAt(product.priceRaisedAt());
             entity.setStatus(product.status().name());
             entity.clearOptionGroups();
             entity.clearImages();
@@ -94,7 +95,7 @@ class ProductRepositoryImpl implements ProductRepository {
             Money.of(entity.getBasePriceMinorUnits(), CurrencyCode.valueOf(entity.getBasePriceCurrency())),
             ProductStatus.valueOf(entity.getStatus()),
             entity.getImages().stream().map(image -> new ProductImage(image.getId(), image.getUrl())).toList(),
-            optionGroups, entity.getCreatedAt());
+            optionGroups, entity.getCreatedAt(), entity.getPriceRaisedAt());
     }
 
     private OptionGroup toDomain(OptionGroupJpaEntity entity) {

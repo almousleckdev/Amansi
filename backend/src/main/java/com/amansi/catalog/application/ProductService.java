@@ -1,5 +1,7 @@
 package com.amansi.catalog.application;
 
+import com.amansi.catalog.domain.MenuGroup;
+import com.amansi.catalog.domain.MenuGroupRepository;
 import com.amansi.catalog.domain.OptionGroup;
 import com.amansi.catalog.domain.Product;
 import com.amansi.catalog.domain.ProductImage;
@@ -14,6 +16,7 @@ import com.amansi.platformadmin.application.ProductCategoryService;
 import com.amansi.sharedkernel.Money;
 import com.amansi.sharedkernel.TenantId;
 import org.jspecify.annotations.Nullable;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -31,18 +34,24 @@ public class ProductService {
     private static final Set<String> ACCEPTED_IMAGE_TYPES = Set.of("image/jpeg", "image/png", "image/webp");
 
     private final ProductRepository repository;
+    private final MenuGroupRepository menuGroups;
     private final ProductCategoryService productCategoryService;
     private final DocumentStorageService storageService;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     public ProductService(
             ProductRepository repository,
+            MenuGroupRepository menuGroups,
             ProductCategoryService productCategoryService,
             DocumentStorageService storageService,
+            ApplicationEventPublisher events,
             Clock clock) {
         this.repository = repository;
+        this.menuGroups = menuGroups;
         this.productCategoryService = productCategoryService;
         this.storageService = storageService;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -79,7 +88,12 @@ public class ProductService {
     @RequiresVendorPermission(VendorPermission.MENU_UPDATE)
     public void updatePrice(UUID productId, Money newPrice) {
         var product = findForChangeOrThrow(productId);
-        product.updatePrice(newPrice);
+        if (product.isRaisedBy(newPrice)) {
+            events.publishEvent(new DishPriceRaiseRequested(
+                product.businessId().value(), productId,
+                MenuGroup.idsOfThoseWith(productId, menuGroups.findByBusinessId(product.businessId()))));
+        }
+        product.updatePrice(newPrice, clock.instant());
         repository.save(product);
     }
 

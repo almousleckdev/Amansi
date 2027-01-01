@@ -1833,7 +1833,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get campaignTitle => 'Campaign';
 
   @override
-  String get newOfferAction => 'New offer';
+  String get newOfferAction => 'New promotion';
 
   @override
   String get newCouponAction => 'New coupon';
@@ -1864,9 +1864,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offerDraftStatus => 'Draft';
-
-  @override
-  String get offerPendingStatus => 'Waiting for Naddina';
 
   @override
   String get offerActiveStatus => 'Live';
@@ -1946,9 +1943,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get publishAction => 'Publish';
 
   @override
-  String get sendAgainAction => 'Send again';
-
-  @override
   String get pauseOfferAction => 'Pause';
 
   @override
@@ -1987,15 +1981,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get endOfferMessage =>
       'This is final: your customers will no longer get it and you cannot undo it.';
-
-  @override
-  String offerSentMessage(String kind) {
-    String _temp0 = intl.Intl.selectLogic(kind, {
-      'coupon': 'Coupon',
-      'other': 'Offer',
-    });
-    return '$_temp0 sent to Naddina for approval';
-  }
 
   @override
   String get offerOnlineMessage => 'Live for your customers';
@@ -2051,7 +2036,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get offerDatesSection => 'The dates';
 
   @override
-  String get offerLimitsSection => 'The limits';
+  String get offerLimitsSection => 'More settings';
 
   @override
   String get offerNameLabel => 'Name customers see';
@@ -2096,10 +2081,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get discountKindLabel => 'Kind of discount';
 
   @override
-  String get percentageChoice => 'A percentage';
+  String get percentageChoice => 'Percentage';
 
   @override
-  String get fixedChoice => 'A fixed amount';
+  String get fixedChoice => 'Fixed amount';
 
   @override
   String get percentageLabel => 'Percentage';
@@ -2108,7 +2093,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get discountAmountLabel => 'Amount of the discount';
 
   @override
-  String get percentageTooHigh => '100% at most';
+  String get percentageTooHigh => '70% at most';
 
   @override
   String get amountAboveZero => 'The number must be above zero';
@@ -2175,10 +2160,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offerBudgetLabel => 'Total budget';
-
-  @override
-  String get approvalNote =>
-      'A large discount, or one without a limit per customer, is checked by Naddina before it goes live.';
 
   @override
   String get yesAnswer => 'Yes';
@@ -2735,5 +2716,316 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 booking',
     );
     return '$_temp0, $guests';
+  }
+
+  @override
+  String get soonOffersTitle => 'Soon';
+
+  @override
+  String get offlineOffersTitle => 'Not online';
+
+  @override
+  String get overOffersTitle => 'Finished';
+
+  @override
+  String get repeatOfferAction => 'Do it again';
+
+  @override
+  String get pauseReasonFact => 'Reason';
+
+  @override
+  String get offerSalesFact => 'Sales';
+
+  @override
+  String get offerNewCustomersFact => 'New customers';
+
+  @override
+  String promotionOrdersCaption(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'orders',
+      one: 'order',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String promotionNewCustomersCaption(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'new customers',
+      one: 'new customer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String promotionSalesCaption(String currency) {
+    return '$currency of sales';
+  }
+
+  @override
+  String promotionGivenCaption(String currency) {
+    return '$currency discounted';
+  }
+
+  @override
+  String get offerScheduledMessage =>
+      'Published. It starts on the date you chose.';
+
+  @override
+  String get publishedAtOnceNote =>
+      'Published at once. You can stop it whenever you want.';
+
+  @override
+  String get occasionQuestion => 'What are you celebrating?';
+
+  @override
+  String get occasionRestaurantGroup => 'Your restaurant';
+
+  @override
+  String get occasionFeastGroup => 'Feasts';
+
+  @override
+  String get occasionMomentGroup => 'The right moment';
+
+  @override
+  String get openingOfferName => 'Opening offer';
+
+  @override
+  String get anniversaryOfferName => 'Our anniversary';
+
+  @override
+  String get occasionOpening => 'Opening';
+
+  @override
+  String get occasionOpeningHint => 'You have just arrived';
+
+  @override
+  String get occasionNewDish => 'New dish';
+
+  @override
+  String get occasionNewDishHint => 'Let people taste it';
+
+  @override
+  String get occasionNewAddress => 'New address';
+
+  @override
+  String get occasionNewAddressHint => 'Tell the neighbourhood';
+
+  @override
+  String get occasionAnniversary => 'Your anniversary';
+
+  @override
+  String get occasionAnniversaryHint => 'One more year';
+
+  @override
+  String get occasionNewYear => 'New Year';
+
+  @override
+  String get occasionNewYearHint => 'Start the year well';
+
+  @override
+  String get occasionRamadan => 'Ramadan and Korité';
+
+  @override
+  String get occasionRamadanHint => 'Iftar and feast';
+
+  @override
+  String get occasionTabaski => 'Tabaski';
+
+  @override
+  String get occasionTabaskiHint => 'The family feast';
+
+  @override
+  String get occasionIndependence => 'Independence Day';
+
+  @override
+  String get occasionIndependenceHint => 'The national day';
+
+  @override
+  String get occasionOtherFeast => 'Another feast';
+
+  @override
+  String get occasionOtherFeastHint => 'Christmas, Maouloud, Valentine\'s Day…';
+
+  @override
+  String get occasionQuietHours => 'Quiet hours';
+
+  @override
+  String get occasionQuietHoursHint => 'Fill the afternoon';
+
+  @override
+  String get occasionMatchNight => 'Match night';
+
+  @override
+  String get occasionMatchNightHint => 'Dishes to share';
+
+  @override
+  String get occasionFestival => 'Festival, concert';
+
+  @override
+  String get occasionFestivalHint => 'An event in town';
+
+  @override
+  String get occasionOther => 'Other';
+
+  @override
+  String get occasionOtherHint => 'Write the title';
+
+  @override
+  String get promotedDishesTitle => 'What is on offer?';
+
+  @override
+  String get wholeMenuChoice => 'Whole menu';
+
+  @override
+  String get groupsTab => 'Categories';
+
+  @override
+  String get dishesTab => 'Dishes';
+
+  @override
+  String wholeMenuNote(String dishes) {
+    return 'The discount applies to the whole order. Your menu: $dishes.';
+  }
+
+  @override
+  String get noGroupsNote => 'Your menu has no categories yet. Choose dishes.';
+
+  @override
+  String groupCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count categories',
+      one: '1 category',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String allDishesChosen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dishes, all chosen',
+      one: '1 dish, chosen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String someDishesChosen(int chosen, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      chosen,
+      locale: localeName,
+      other: '$chosen dishes',
+      one: '1 dish',
+    );
+    return '$_temp0 of $total';
+  }
+
+  @override
+  String continueWithDishes(String dishes) {
+    return 'Continue with $dishes';
+  }
+
+  @override
+  String showDishesAction(String group) {
+    return 'Show the dishes of $group';
+  }
+
+  @override
+  String get discountTitle => 'The discount';
+
+  @override
+  String get anotherPercentage => 'Other';
+
+  @override
+  String minusPercent(String percent) {
+    return '-$percent%';
+  }
+
+  @override
+  String discountExampleTitle(String dish, String price) {
+    return 'For $dish at $price';
+  }
+
+  @override
+  String get customerPaysFact => 'The customer pays';
+
+  @override
+  String get discountPaidByYouFact => 'The discount, paid by you';
+
+  @override
+  String get youReceiveFact => 'You receive';
+
+  @override
+  String recentlyRaisedNote(String dishes) {
+    return 'Price raised less than 7 days ago: $dishes. Remove them or wait.';
+  }
+
+  @override
+  String get promotedDishesFact => 'On offer';
+
+  @override
+  String get promotionHoursSection => 'Days and hours';
+
+  @override
+  String get everyDay => 'every day';
+
+  @override
+  String get wholeDayChoice => 'All day';
+
+  @override
+  String get chosenHoursChoice => 'Some hours';
+
+  @override
+  String fromDayToDay(String first, String last) {
+    return '$first to $last';
+  }
+
+  @override
+  String fromHourToHour(String from, String until) {
+    return '$from to $until';
+  }
+
+  @override
+  String get fromHourLabel => 'From';
+
+  @override
+  String get untilHourLabel => 'Until';
+
+  @override
+  String get sameHoursMessage => 'The two times must differ';
+
+  @override
+  String get chooseADayMessage => 'Choose at least one day.';
+
+  @override
+  String get discountTooHighMessage =>
+      'The discount cannot exceed 70% of the price of a dish.';
+
+  @override
+  String get promotionWithoutDishMessage =>
+      'There is no dish in this promotion.';
+
+  @override
+  String get priceRaisedRecentlyMessage =>
+      'The price of a dish was raised less than 7 days ago. Remove it or wait.';
+
+  @override
+  String get dishInPromotionMessage =>
+      'This dish is on offer. End the promotion before raising its price.';
+
+  @override
+  String get notificationOfferPausedTitle => 'Offer paused';
+
+  @override
+  String notificationOfferPausedMessage(String offer) {
+    return 'Naddina paused \"$offer\".';
   }
 }

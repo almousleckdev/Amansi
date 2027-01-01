@@ -3,7 +3,6 @@ package com.amansi.promotions.application;
 import com.amansi.platform.api.ConflictException;
 import com.amansi.platform.api.ResourceNotFoundException;
 import com.amansi.platform.tenancy.TenantScoped;
-import com.amansi.promotions.domain.ApprovalPolicy;
 import com.amansi.promotions.domain.CampaignRepository;
 import com.amansi.promotions.domain.Coupon;
 import com.amansi.promotions.domain.CouponDetails;
@@ -31,15 +30,13 @@ public class VendorCouponService {
 
     private final CouponRepository coupons;
     private final CampaignRepository campaigns;
-    private final ApprovalPolicy approvalPolicy;
     private final Clock clock;
 
     public VendorCouponService(
             @Qualifier("tenantCouponRepository") CouponRepository coupons,
-            @Qualifier("tenantCampaignRepository") CampaignRepository campaigns, ApprovalPolicy approvalPolicy, Clock clock) {
+            @Qualifier("tenantCampaignRepository") CampaignRepository campaigns, Clock clock) {
         this.coupons = coupons;
         this.campaigns = campaigns;
-        this.approvalPolicy = approvalPolicy;
         this.clock = clock;
     }
 
@@ -80,21 +77,21 @@ public class VendorCouponService {
     @TenantScoped
     @RequiresVendorPermission(VendorPermission.PROMOTION_MANAGE)
     public Coupon submit(UUID id) {
-        return act(id, (coupon, now) -> coupon.submit(approvalPolicy, now));
+        return act(id, Coupon::submit);
     }
 
     @Transactional
     @TenantScoped
     @RequiresVendorPermission(VendorPermission.PROMOTION_MANAGE)
     public Coupon pause(UUID id) {
-        return act(id, (coupon, now) -> coupon.pause(PromotionOwner.VENDOR, now));
+        return act(id, (coupon, now) -> coupon.pause(PromotionOwner.VENDOR, null, now));
     }
 
     @Transactional
     @TenantScoped
     @RequiresVendorPermission(VendorPermission.PROMOTION_MANAGE)
     public Coupon resume(UUID id) {
-        return act(id, (coupon, now) -> coupon.resume(PromotionOwner.VENDOR, approvalPolicy, now));
+        return act(id, (coupon, now) -> coupon.resume(PromotionOwner.VENDOR, now));
     }
 
     @Transactional

@@ -68,12 +68,12 @@ class OrderRepositoryImpl implements OrderRepository {
             jdbc.update("""
                 insert into cartordering.order_line
                     (id, order_id, business_id, product_id, product_name, unit_price_minor_units, quantity,
-                     line_total_minor_units, position, image_url)
-                values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                     line_total_minor_units, position, image_url, discount_minor_units, promotion_id)
+                values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 line.id(), order.id(), order.businessId(), line.productId(), line.productName(),
                 line.unitPrice().amountMinorUnits(), line.quantity(), line.lineTotal().amountMinorUnits(), position++,
-                line.imageUrl());
+                line.imageUrl(), line.discount().amountMinorUnits(), line.promotionId());
             for (var option : line.options()) {
                 jdbc.update("""
                     insert into cartordering.order_line_option
@@ -97,6 +97,13 @@ class OrderRepositoryImpl implements OrderRepository {
     public boolean existsByCustomerId(UUID customerId) {
         return Boolean.TRUE.equals(jdbc.queryForObject(
             "select exists (select 1 from cartordering.orders where customer_id = ?)", Boolean.class, customerId));
+    }
+
+    @Override
+    public boolean existsByCustomerIdAndBusinessId(UUID customerId, UUID businessId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject(
+            "select exists (select 1 from cartordering.orders where customer_id = ? and business_id = ?)", Boolean.class,
+            customerId, businessId));
     }
 
     @Override

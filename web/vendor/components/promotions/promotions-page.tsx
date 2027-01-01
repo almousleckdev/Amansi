@@ -18,7 +18,7 @@ import { OfferActions } from "@/components/promotions/offer-actions";
 import { OfferStatusBadge } from "@/components/promotions/offer-status-badge";
 import { PromotionFormDialog } from "@/components/promotions/promotion-form-dialog";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
-import { OFFERS_PAGE_SIZE, OFFER_STATUS_OPTIONS, describeDiscount, describeWindow, formatFcfa, offerActionMessage } from "@/lib/promotions/presentation";
+import { OFFERS_PAGE_SIZE, OFFER_STATUS_OPTIONS, describeCoverage, describeDiscount, describeWindow, formatFcfa } from "@/lib/promotions/presentation";
 import { PROMOTIONS_KEY, actOnOffer, fetchPromotions } from "@/lib/promotions/queries";
 import type { OfferStatus } from "@/lib/promotions/offer-status";
 import type { Promotion } from "@/lib/promotions/promotion";
@@ -43,8 +43,8 @@ export function PromotionsPage() {
 
   const act = useMutation({
     mutationFn: ({ id, action }: { id: string; action: string }) => actOnOffer("promotions", id, action),
-    onSuccess: async (offer) => {
-      toast.success(offerActionMessage(offer.status));
+    onSuccess: async () => {
+      toast.success("Done.");
       await queryClient.invalidateQueries({ queryKey: PROMOTIONS_KEY });
     },
     onError: (failure) => toast.error(failure instanceof ApiError ? failure.message : "That did not work."),
@@ -63,7 +63,7 @@ export function PromotionsPage() {
     <div className="flex flex-1 flex-col gap-5">
       <PageHeader
         title="Promotions"
-        description="Discounts that apply by themselves when an order qualifies. A very generous promotion waits for Naddina to approve it."
+        description="Discounts that apply by themselves when an order qualifies. A promotion is live as soon as you publish it. The discount is at most 70 %."
         actions={
           can("PROMOTION_MANAGE") ? (
             <Button size="sm" onClick={() => setEditing("new")}>
@@ -108,6 +108,9 @@ export function PromotionsPage() {
                 {promotion.minimumOrder ? ` from ${formatFcfa(promotion.minimumOrder)} of food` : ""}
                 {promotion.audience === "NEW_CUSTOMERS" ? ", new customers only" : ""}
               </p>
+              {describeCoverage(promotion) ? (
+                <p className="text-xs text-muted-foreground">{describeCoverage(promotion)}. Change it in the restaurant app.</p>
+              ) : null}
               <p className="text-xs text-muted-foreground">
                 {describeWindow(promotion.validFrom, promotion.validUntil)}{promotion.scope === "LOCATIONS" ? " · some locations" : ""}
               </p>
@@ -118,12 +121,16 @@ export function PromotionsPage() {
                 <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm">Naddina refused it: {promotion.rejectionReason}</p>
               ) : null}
               {promotion.pausedByPlatform ? (
-                <p className="rounded-xl border bg-muted p-3 text-sm">Naddina paused it. Contact us to put it back.</p>
+                <p className="rounded-xl border bg-muted p-3 text-sm">
+                  Naddina paused it. Contact us to put it back.
+                  {promotion.pauseReason ? ` Reason: ${promotion.pauseReason}` : null}
+                </p>
               ) : null}
               <OfferActions
                 pausedByPlatform={promotion.pausedByPlatform}
                 status={promotion.status}
                 canManage={can("PROMOTION_MANAGE")}
+                canEdit={describeCoverage(promotion) === null}
                 onAct={(action) => act.mutate({ id: promotion.id, action })}
                 onEdit={() => setEditing(promotion)}
               />

@@ -17,6 +17,10 @@ class OfferResults extends StatelessWidget {
       children: [
         AmansiFactRow(label: l10n.offerUsesFact, value: '${record.uses}'),
         AmansiFactRow(label: l10n.offerAmountGivenFact, value: offerAmount(record.amountGiven, l10n.localeName)),
+        if (record.sales case final sales?)
+          AmansiFactRow(label: l10n.offerSalesFact, value: offerAmount(sales, l10n.localeName)),
+        if (record.newCustomers case final customers?)
+          AmansiFactRow(label: l10n.offerNewCustomersFact, value: '$customers'),
       ],
     );
   }

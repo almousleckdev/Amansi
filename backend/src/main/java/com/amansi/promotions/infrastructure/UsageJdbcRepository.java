@@ -3,6 +3,7 @@ package com.amansi.promotions.infrastructure;
 import com.amansi.promotions.domain.AppliedDiscount;
 import com.amansi.promotions.domain.DiscountSource;
 import com.amansi.promotions.domain.OfferUsage;
+import com.amansi.promotions.domain.PromotedOrder;
 import com.amansi.promotions.domain.UsageRepository;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -17,6 +18,16 @@ import java.util.UUID;
 
 @Repository
 class UsageJdbcRepository implements UsageRepository {
+
+    private static final String RESERVE_PROMOTION = """
+        insert into promotions.promotion_application
+            (id, promotion_id, customer_id, order_id, status, amount_minor_units, food_subtotal_minor_units, first_at_restaurant, reserved_at)
+        values (:id, :offer, :customer, :order, 'RESERVED', :amount, :food, :first, :now)
+        """;
+    private static final String RESERVE_COUPON = """
+        insert into promotions.coupon_redemption (id, coupon_id, customer_id, order_id, status, amount_minor_units, reserved_at)
+        values (:id, :offer, :customer, :order, 'RESERVED', :amount, :now)
+        """;
 
     private final NamedParameterJdbcTemplate jdbc;
 
@@ -56,15 +67,13 @@ class UsageJdbcRepository implements UsageRepository {
     }
 
     @Override
-    public void reserve(UUID orderId, UUID customerId, List<AppliedDiscount> discounts, Instant now) {
+    public void reserve(UUID orderId, UUID customerId, List<AppliedDiscount> discounts, PromotedOrder order, Instant now) {
         for (var discount : discounts) {
-            var promotion = discount.source() == DiscountSource.PROMOTION;
-            jdbc.update("insert into promotions." + (promotion ? "promotion_application" : "coupon_redemption")
-                    + " (id, " + (promotion ? "promotion_id" : "coupon_id") + ", customer_id, order_id, status, amount_minor_units, reserved_at)"
-                    + " values (:id, :offer, :customer, :order, 'RESERVED', :amount, :now)",
-                new MapSqlParameterSource().addValue("id", UUID.randomUUID()).addValue("offer", discount.sourceId())
-                    .addValue("customer", customerId).addValue("order", orderId).addValue("amount", discount.amount())
-                    .addValue("now", java.sql.Timestamp.from(now)));
+            var parameters = new MapSqlParameterSource().addValue("id", UUID.randomUUID()).addValue("offer", discount.sourceId())
+                .addValue("customer", customerId).addValue("order", orderId).addValue("amount", discount.amount())
+                .addValue("food", order.foodSubtotal()).addValue("first", order.firstAtRestaurant())
+                .addValue("now", java.sql.Timestamp.from(now));
+            jdbc.update(discount.source() == DiscountSource.PROMOTION ? RESERVE_PROMOTION : RESERVE_COUPON, parameters);
         }
     }
 

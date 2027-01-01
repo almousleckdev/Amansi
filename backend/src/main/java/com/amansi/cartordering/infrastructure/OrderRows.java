@@ -121,7 +121,7 @@ final class OrderRows {
             });
         named.query("""
             select id, order_id, product_id, product_name, unit_price_minor_units, quantity, line_total_minor_units,
-                   image_url
+                   image_url, discount_minor_units, promotion_id
             from cartordering.order_line
             where order_id in (:ids)
             order by position, id
@@ -135,7 +135,8 @@ final class OrderRows {
                     lineId, (UUID) rs.getObject("product_id"), rs.getString("product_name"),
                     Money.of(rs.getLong("unit_price_minor_units"), currency), rs.getInt("quantity"),
                     Money.of(rs.getLong("line_total_minor_units"), currency),
-                    optionsByLine.getOrDefault(lineId, List.of()), rs.getString("image_url")));
+                    optionsByLine.getOrDefault(lineId, List.of()), rs.getString("image_url"),
+                    Money.of(rs.getLong("discount_minor_units"), currency), (UUID) rs.getObject("promotion_id")));
             });
         var discountsByOrder = new HashMap<UUID, List<OrderDiscount>>();
         named.query("""

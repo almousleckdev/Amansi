@@ -41,7 +41,10 @@ Write next to each line: OK, or what happened, with the phone model and the time
 - [ ] The Ready tab shows the rider, then the number to check when the rider arrives.
 - [ ] Customer phone, locked, on Android and iPhone: the card shows the chef and the promised time, then the rider before, at and after the restaurant.
 - [ ] The bell opens from Orders; signing out works from Restaurant.
-- [ ] Create an offer, publish it, and see it in the customer app.
+- [ ] Create a promotion on the whole menu in the three steps, publish it, and see it in the customer app.
+- [ ] Create a promotion on one dish: the example shows what the customer pays. Order that dish: the checkout shows the discount (the menu shows it only from step P-4).
+- [ ] As an admin, pause that promotion: the restaurant receives the reason and cannot put it back online.
+- [ ] Tap "Refaire" on a finished promotion and publish it again.
 - [ ] Answer a customer in the chat, then a review and a booking.
 - [ ] With no table saved, open Réservations: the start page appears. Add tables, then check that the client app shows "Réserver".
 - [ ] Accept a booking on another table than the proposed one, find it in the agenda, mark the customer as arrived, then free the table.

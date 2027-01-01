@@ -28,7 +28,7 @@ public class ActivePromotionService {
         var now = clock.instant();
         return locations.businessOf(locationId)
             .map(businessId -> promotions.liveAt(businessId, locationId, now).stream()
-                .filter(promotion -> promotion.appliesTo(businessId, locationId))
+                .filter(promotion -> promotion.isForEveryDishAllDay() && promotion.appliesTo(businessId, locationId))
                 .toList())
             .orElse(List.of());
     }

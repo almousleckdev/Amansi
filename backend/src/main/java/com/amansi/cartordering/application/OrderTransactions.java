@@ -9,6 +9,7 @@ import com.amansi.cartordering.domain.OrderStatus;
 import com.amansi.customeridentity.application.CustomerScoped;
 import com.amansi.promotions.application.PromotionUsageService;
 import com.amansi.promotions.domain.PricedOrder;
+import com.amansi.promotions.domain.PromotedOrder;
 import com.amansi.platform.api.ConflictException;
 import com.amansi.platform.api.DomainException;
 import com.amansi.platform.api.ResourceNotFoundException;
@@ -55,7 +56,7 @@ public class OrderTransactions {
     @Transactional
     @CustomerScoped
     public Order place(UUID customerId, UUID cartId, Instant cartUpdatedAt, OrderDraft draft) {
-        return place(customerId, cartId, cartUpdatedAt, draft, new PricedOrder(List.of(), List.of(), List.of(), 0), null);
+        return place(customerId, cartId, cartUpdatedAt, draft, new PricedOrder(List.of(), List.of(), List.of(), List.of(), 0), null);
     }
 
     @Transactional(readOnly = true)
@@ -75,13 +76,16 @@ public class OrderTransactions {
         if (!cart.id().equals(cartId) || !cart.updatedAt().equals(cartUpdatedAt)) {
             throw new ConflictException("the cart changed while the order was being placed", "CART_CHANGED", Map.of());
         }
+        var firstAtRestaurant = !orders.existsByCustomerIdAndBusinessId(customerId, draft.businessId());
         var now = clock.instant();
         for (int attempt = 0; attempt < MAX_REFERENCE_ATTEMPTS; attempt++) {
             var order = Order.place(draft, OrderReference.generate(random), now);
             if (orders.insert(order, requestId)) {
                 cart.markConverted(now);
                 carts.save(cart);
-                usage.reserve(order.id(), customerId, promotions);
+                usage.reserve(
+                    order.id(), customerId, promotions,
+                    new PromotedOrder(draft.quote().subtotal().amountMinorUnits(), firstAtRestaurant));
                 return order;
             }
         }

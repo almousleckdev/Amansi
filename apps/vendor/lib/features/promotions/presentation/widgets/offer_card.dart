@@ -8,10 +8,11 @@ import 'offer_results.dart';
 import 'offer_status_pill.dart';
 
 class OfferCard extends StatelessWidget {
-  const OfferCard({super.key, required this.offer, required this.onTap});
+  const OfferCard({super.key, required this.offer, required this.onTap, this.onRepeat});
 
   final Offer offer;
   final VoidCallback onTap;
+  final VoidCallback? onRepeat;
 
   @override
   Widget build(BuildContext context) {
@@ -20,12 +21,17 @@ class OfferCard extends StatelessWidget {
       onTap: onTap,
       child: AmansiSectionCard(
         title: offer.title,
-        subtitle: offer.summary(l10n),
+        subtitle: offer.summary(context),
         trailing: OfferStatusPill(offer: offer),
         child: Column(
           children: [
             AmansiFactRow(label: l10n.offerDatesFact, value: offer.dates(l10n)),
             OfferResults(record: offer.record),
+            if (onRepeat != null)
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: AmansiTextButton(label: l10n.repeatOfferAction, onPressed: onRepeat),
+              ),
           ],
         ),
       ),

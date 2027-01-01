@@ -21,4 +21,6 @@ public interface PromotionRepository {
     List<Promotion> liveAt(UUID businessId, UUID locationId, Instant now);
 
     List<Promotion> liveEverywhere(Instant now);
+
+    List<Promotion> publishedOf(UUID businessId, Instant now);
 }

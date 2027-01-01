@@ -12,6 +12,7 @@ import '../../data/offer.dart';
 import '../../data/promotion.dart';
 import '../words/audience_words.dart';
 import '../words/offer_amount.dart';
+import '../words/promotion_words.dart';
 
 class OfferFacts extends ConsumerWidget {
   const OfferFacts({super.key, required this.offer});
@@ -41,6 +42,8 @@ class OfferFacts extends ConsumerWidget {
         (l10n.totalLimitLabel, count(offer.details.totalLimit)),
       ],
       if (offer is Promotion) ...[
+        (l10n.promotedDishesFact, offer.details.selection.describe(l10n)),
+        if (offer.details.hours case final hours?) (l10n.promotionHoursSection, hours.describe(context)),
         (l10n.audienceLabel, offer.details.audience.label(l10n)),
         (
           l10n.scopeLabel,

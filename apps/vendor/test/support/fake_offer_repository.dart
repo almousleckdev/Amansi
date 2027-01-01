@@ -6,11 +6,16 @@ import 'package:vendor_app/features/promotions/data/offer_details.dart';
 import 'package:vendor_app/features/promotions/data/offer_kind.dart';
 import 'package:vendor_app/features/promotions/data/offer_repository.dart';
 import 'package:vendor_app/features/promotions/data/offer_status.dart';
+import 'package:vendor_app/features/promotions/data/promotion_details.dart';
+import 'package:vendor_app/features/promotions/data/promotion_preview.dart';
 
 class FakeOfferRepository implements OfferRepository {
   List<Offer> offers = [];
   ApiException? listFailure;
   ApiException? actionFailure;
+  ApiException? publishFailure;
+  PromotionPreview previewAnswer = const PromotionPreview();
+  final List<PromotionDetails> previewed = [];
   OfferStatus answer = OfferStatus.active;
   final List<String> actions = [];
   final List<(String?, OfferDetails)> saved = [];
@@ -27,16 +32,23 @@ class FakeOfferRepository implements OfferRepository {
   }
 
   @override
-  Future<void> save(OfferDetails details, {String? id}) async {
+  Future<String> save(OfferDetails details, {String? id}) async {
     if (actionFailure case final failure?) throw failure;
     saved.add((id, details));
+    return id ?? 'new';
   }
 
   @override
-  Future<OfferStatus> act(Offer offer, OfferAction action) async {
-    if (actionFailure case final failure?) throw failure;
-    actions.add('${action.apiName} ${offer.record.id}');
+  Future<OfferStatus> act(OfferKind kind, String id, OfferAction action) async {
+    if ((actionFailure ?? publishFailure) case final failure?) throw failure;
+    actions.add('${action.apiName} $id');
     return answer;
+  }
+
+  @override
+  Future<PromotionPreview> preview(PromotionDetails details) async {
+    previewed.add(details);
+    return previewAnswer;
   }
 
   @override

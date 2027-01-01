@@ -10,6 +10,9 @@ import 'package:vendor_app/features/promotions/data/offer_status.dart';
 import 'package:vendor_app/features/promotions/data/promotion.dart';
 import 'package:vendor_app/features/promotions/data/promotion_audience.dart';
 import 'package:vendor_app/features/promotions/data/promotion_details.dart';
+import 'package:vendor_app/features/promotions/data/promotion_hours.dart';
+import 'package:vendor_app/features/promotions/data/promotion_occasion.dart';
+import 'package:vendor_app/features/promotions/data/promotion_selection.dart';
 
 import 'test_orders.dart';
 
@@ -24,6 +27,9 @@ OfferRecord testRecord(
   bool pausedByPlatform = false,
   int uses = 0,
   int amountGiven = 0,
+  int? sales,
+  int? newCustomers,
+  String? pauseReason,
 }) => OfferRecord(
   id: id,
   status: status,
@@ -31,6 +37,9 @@ OfferRecord testRecord(
   pausedByPlatform: pausedByPlatform,
   uses: uses,
   amountGiven: amountGiven,
+  sales: sales,
+  newCustomers: newCustomers,
+  pauseReason: pauseReason,
 );
 
 Promotion testPromotion({
@@ -40,6 +49,9 @@ Promotion testPromotion({
   OfferPeriod? period,
   List<String> locationIds = const [],
   String? campaignId,
+  PromotionOccasion occasion = PromotionOccasion.other,
+  PromotionSelection selection = const PromotionSelection.wholeMenu(),
+  PromotionHours? hours,
 }) => Promotion(
   record ?? testRecord('midi'),
   PromotionDetails(
@@ -49,6 +61,9 @@ Promotion testPromotion({
     audience: PromotionAudience.everyone,
     locationIds: locationIds,
     campaignId: campaignId,
+    occasion: occasion,
+    selection: selection,
+    hours: hours,
     customerLimit: 1,
   ),
 );

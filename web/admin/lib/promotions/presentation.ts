@@ -6,12 +6,12 @@ import type { FundingParty } from "./funding-party";
 import type { OfferOwner } from "./offer-owner";
 import type { OfferStatus } from "./offer-status";
 import type { PromotionAudience } from "./promotion-audience";
+import type { PromotionCoverage } from "./promotion-coverage";
 
 export const OFFERS_PAGE_SIZE = 20;
 
 export const OFFER_STATUS_LABELS: Record<OfferStatus, string> = {
   DRAFT: "Draft",
-  PENDING_APPROVAL: "Waiting for approval",
   ACTIVE: "Live",
   PAUSED: "Paused",
   ENDED: "Ended",
@@ -61,9 +61,17 @@ export function describeWindow(from: string, until: string): string {
   return `${WHEN.format(new Date(from))} to ${WHEN.format(new Date(until))}`;
 }
 
-export function offerStatusVariant(status: OfferStatus | CampaignStatus): "default" | "secondary" | "destructive" | "outline" {
+export function offerStatusVariant(status: OfferStatus | CampaignStatus): "default" | "secondary" | "destructive" {
   if (status === "ACTIVE") return "default";
   if (status === "REJECTED") return "destructive";
-  if (status === "PENDING_APPROVAL") return "outline";
   return "secondary";
+}
+
+export function describeCoverage({ selection, itemIds, activeDays, activeFrom, activeUntil }: PromotionCoverage): string | null {
+  const one = itemIds.length === 1;
+  const dishes =
+    selection === "MENU" ? null : `On ${itemIds.length} chosen ${selection === "GROUPS" ? (one ? "menu group" : "menu groups") : one ? "dish" : "dishes"}`;
+  const days = activeDays && activeDays.length < 7 ? activeDays.map((day) => day.charAt(0) + day.slice(1, 3).toLowerCase()).join(", ") : null;
+  const hours = activeFrom && activeUntil ? `${activeFrom.slice(0, 5)} to ${activeUntil.slice(0, 5)}` : null;
+  return [dishes, days, hours].filter(Boolean).join(", ") || null;
 }

@@ -93,6 +93,8 @@ export function describeNotification({ type, params }: Pick<VendorNotification, 
       return { title: "Offer approved", body: `"${params.offerName}" was approved.`, href: offersPage(params) };
     case "OFFER_REJECTED":
       return { title: "Offer declined", body: `"${params.offerName}" was declined: ${params.reason}`, href: offersPage(params) };
+    case "OFFER_PAUSED":
+      return { title: "Offer paused", body: `Naddina paused "${params.offerName}": ${params.reason}`, href: offersPage(params) };
     default:
       return { title: "Notification", body: null, href: "/dashboard" };
   }

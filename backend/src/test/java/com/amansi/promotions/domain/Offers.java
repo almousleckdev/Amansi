@@ -1,7 +1,11 @@
 package com.amansi.promotions.domain;
 
+import org.jspecify.annotations.Nullable;
+
 import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 final class Offers {
@@ -24,7 +28,8 @@ final class Offers {
     }
 
     static PromotionDetails details(DiscountTerms terms, Funding funding, PromotionScope scope, List<UUID> locations) {
-        return new PromotionDetails(null, "Offer", null, scope, locations, PromotionAudience.EVERYONE, terms, funding, null, null, null, OPEN, 0);
+        return new PromotionDetails(null, "Offer", null, scope, locations, PromotionAudience.EVERYONE, terms, funding, null, null, null, OPEN, 0,
+            PromotionOccasion.OTHER, PromotionSelection.wholeMenu(), null);
     }
 
     static Promotion platformPromotion(DiscountTerms terms) {
@@ -37,14 +42,14 @@ final class Offers {
     static Promotion vendorPromotion(DiscountTerms terms) {
         var promotion = Promotion.create(
             PromotionOwner.VENDOR, BUSINESS, ADMIN, details(terms, Funding.vendor(), PromotionScope.BUSINESS, List.of()), NOW);
-        promotion.submit(new ApprovalPolicy(10_000, 1_000_000, false), NOW);
+        promotion.submit(NOW);
         return promotion;
     }
 
     static Promotion with(PromotionDetails details, PromotionOwner owner) {
         var promotion = Promotion.create(owner, owner == PromotionOwner.VENDOR ? BUSINESS : null, ADMIN, details, NOW);
         if (owner == PromotionOwner.VENDOR) {
-            promotion.submit(new ApprovalPolicy(10_000, 1_000_000, false), NOW);
+            promotion.submit(NOW);
         } else {
             promotion.activate(ADMIN, NOW);
         }
@@ -53,12 +58,12 @@ final class Offers {
 
     static Promotion consentedPromotion(PromotionDetails details) {
         return Promotion.restore(
-            UUID.randomUUID(), PromotionOwner.PLATFORM, null, ADMIN, NOW, OfferLifecycle.restore(OfferStatus.ACTIVE, ADMIN, NOW, null, false), details, NOW);
+            UUID.randomUUID(), PromotionOwner.PLATFORM, null, ADMIN, NOW, OfferLifecycle.restore(OfferStatus.ACTIVE, ADMIN, NOW, null, false, null), details, NOW);
     }
 
     static Coupon consentedCoupon(CouponDetails details) {
         return Coupon.restore(
-            UUID.randomUUID(), CouponSource.MANUAL, PromotionOwner.PLATFORM, null, ADMIN, NOW, OfferLifecycle.restore(OfferStatus.ACTIVE, ADMIN, NOW, null, false), details, NOW);
+            UUID.randomUUID(), CouponSource.MANUAL, PromotionOwner.PLATFORM, null, ADMIN, NOW, OfferLifecycle.restore(OfferStatus.ACTIVE, ADMIN, NOW, null, false, null), details, NOW);
     }
 
     static CouponDetails couponDetails(String code, DiscountTerms terms, Funding funding) {
@@ -73,7 +78,7 @@ final class Offers {
 
     static Coupon vendorCoupon(String code, DiscountTerms terms) {
         var coupon = Coupon.create(CouponSource.MANUAL, PromotionOwner.VENDOR, BUSINESS, ADMIN, couponDetails(code, terms, Funding.vendor()), NOW);
-        coupon.submit(new ApprovalPolicy(10_000, 1_000_000, false), NOW);
+        coupon.submit(NOW);
         return coupon;
     }
 
@@ -84,6 +89,29 @@ final class Offers {
     }
 
     static PricingContext order(long food, long delivery, long commission, String... codes) {
-        return new PricingContext(UUID.randomUUID(), false, BUSINESS, LOCATION, food, delivery, commission, List.of(codes), NOW);
+        return orderOf(List.of(dish(food)), delivery, commission, codes);
+    }
+
+    static PricingContext orderOf(List<OrderedDish> dishes, long delivery, long commission, String... codes) {
+        return orderAt(NOW, dishes, delivery, commission, codes);
+    }
+
+    static PricingContext orderAt(Instant moment, List<OrderedDish> dishes, long delivery, long commission, String... codes) {
+        return new PricingContext(
+            UUID.randomUUID(), false, BUSINESS, LOCATION, dishes, delivery, commission, List.of(codes), moment, ZoneOffset.UTC);
+    }
+
+    static OrderedDish dish(long price) {
+        return new OrderedDish(UUID.randomUUID(), Set.of(), 1, price);
+    }
+
+    static Promotion dishPromotion(DiscountTerms terms, UUID... dishes) {
+        return with(dishDetails(terms, PromotionSelection.dishes(List.of(dishes)), null), PromotionOwner.VENDOR);
+    }
+
+    static PromotionDetails dishDetails(DiscountTerms terms, PromotionSelection selection, @Nullable Long budget) {
+        return new PromotionDetails(
+            null, "Offer", null, PromotionScope.BUSINESS, List.of(), PromotionAudience.EVERYONE, terms, Funding.vendor(), null, null,
+            budget, OPEN, 0, PromotionOccasion.OTHER, selection, null);
     }
 }

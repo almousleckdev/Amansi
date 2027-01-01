@@ -27,7 +27,8 @@ enum NotificationType {
   businessReactivated('BUSINESS_REACTIVATED'),
   businessDeactivated('BUSINESS_DEACTIVATED'),
   offerApproved('OFFER_APPROVED'),
-  offerRejected('OFFER_REJECTED');
+  offerRejected('OFFER_REJECTED'),
+  offerPaused('OFFER_PAUSED');
 
   const NotificationType(this.apiValue);
 
@@ -56,7 +57,7 @@ enum NotificationType {
     bookingAttendanceDue,
   }.contains(this);
 
-  bool get isAboutAnOffer => const {offerApproved, offerRejected}.contains(this);
+  bool get isAboutAnOffer => const {offerApproved, offerRejected, offerPaused}.contains(this);
 
   bool get isAboutTheSubscription =>
       const {subscriptionDueSoon, subscriptionOverdue, subscriptionLapsed, subscriptionPaid}.contains(this);

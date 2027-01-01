@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { actOnOffer } from "@/lib/promotions/queries";
 import { ApiError } from "@/types/api-error";
 
-type RejectOfferDialogProps = {
+type PauseOfferDialogProps = {
   resource: "promotions" | "coupons";
   id: string;
   title: string;
@@ -19,18 +19,18 @@ type RejectOfferDialogProps = {
   onClose: () => void;
 };
 
-export function RejectOfferDialog({ resource, id, title, queryKey, onClose }: RejectOfferDialogProps) {
+export function PauseOfferDialog({ resource, id, title, queryKey, onClose }: PauseOfferDialogProps) {
   const queryClient = useQueryClient();
   const [reason, setReason] = useState("");
 
   const mutation = useMutation({
-    mutationFn: () => actOnOffer(resource, id, "reject", { reason: reason.trim() }),
+    mutationFn: () => actOnOffer(resource, id, "pause", { reason: reason.trim() }),
     onSuccess: async () => {
-      toast.success("Refused. The restaurant can see the reason.");
+      toast.success("Paused. The restaurant can see the reason.");
       await queryClient.invalidateQueries({ queryKey });
       onClose();
     },
-    onError: (error) => toast.error(error instanceof ApiError ? error.message : "Could not refuse this offer."),
+    onError: (error) => toast.error(error instanceof ApiError ? error.message : "Could not pause this offer."),
   });
 
   return (
@@ -44,12 +44,12 @@ export function RejectOfferDialog({ resource, id, title, queryKey, onClose }: Re
           className="flex flex-col gap-4"
         >
           <DialogHeader>
-            <DialogTitle>Refuse {title}</DialogTitle>
-            <DialogDescription>The restaurant sees your reason, can change the offer and send it again.</DialogDescription>
+            <DialogTitle>Pause {title}</DialogTitle>
+            <DialogDescription>Customers stop getting this discount now. The restaurant sees your reason and only Naddina can resume the offer.</DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="reject-offer-reason">Reason</Label>
-            <Textarea id="reject-offer-reason" rows={3} maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} />
+            <Label htmlFor="pause-offer-reason">Reason</Label>
+            <Textarea id="pause-offer-reason" rows={3} maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} />
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={mutation.isPending}>
@@ -57,7 +57,7 @@ export function RejectOfferDialog({ resource, id, title, queryKey, onClose }: Re
             </Button>
             <Button type="submit" variant="destructive" disabled={mutation.isPending || reason.trim() === ""}>
               {mutation.isPending ? <Loader2 className="animate-spin" /> : null}
-              Refuse
+              Pause
             </Button>
           </DialogFooter>
         </form>

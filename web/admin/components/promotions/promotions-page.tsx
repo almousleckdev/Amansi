@@ -17,7 +17,7 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { OfferActions } from "@/components/promotions/offer-actions";
 import { OfferStatusBadge } from "@/components/promotions/offer-status-badge";
 import { PromotionFormDialog } from "@/components/promotions/promotion-form-dialog";
-import { RejectOfferDialog } from "@/components/promotions/reject-offer-dialog";
+import { PauseOfferDialog } from "@/components/promotions/pause-offer-dialog";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { formatFcfa } from "@/lib/settings/presentation";
 import {
@@ -27,6 +27,7 @@ import {
   OFFER_STATUS_OPTIONS,
   OWNER_LABELS,
   OWNER_OPTIONS,
+  describeCoverage,
   describeDiscount,
   describeWindow,
 } from "@/lib/promotions/presentation";
@@ -47,7 +48,7 @@ export function PromotionsPage() {
   const debouncedSearch = useDebouncedValue(search);
   const [page, setPage] = useState(0);
   const [editing, setEditing] = useState<Promotion | "new" | null>(null);
-  const [refusing, setRefusing] = useState<Promotion | null>(null);
+  const [pausing, setPausing] = useState<Promotion | null>(null);
 
   const query = { status, owner, funding, search: debouncedSearch, page };
   const { data, isLoading, isError, error, refetch } = useQuery({
@@ -79,7 +80,7 @@ export function PromotionsPage() {
     <div className="flex flex-1 flex-col gap-5">
       <PageHeader
         title="Promotions"
-        description="Discounts that apply by themselves when an order qualifies. Restaurant promotions that are too generous wait here for your approval."
+        description="Discounts that apply by themselves when an order qualifies. Restaurants publish their own, up to 70 %. You can pause any of them with a reason."
         actions={
           can("PROMOTION_MANAGE") ? (
             <Button size="sm" onClick={() => setEditing("new")}>
@@ -131,12 +132,16 @@ export function PromotionsPage() {
                 {promotion.minimumOrder ? ` from ${formatFcfa(promotion.minimumOrder)} of food` : ""}
                 {promotion.audience === "NEW_CUSTOMERS" ? ", new customers only" : ""}
               </p>
+              {describeCoverage(promotion) ? <p className="text-xs text-muted-foreground">{describeCoverage(promotion)}</p> : null}
               <p className="text-xs text-muted-foreground">
                 {describeWindow(promotion.validFrom, promotion.validUntil)} · {FUNDING_LABELS[promotion.funding]}
               </p>
               <p className="text-xs text-muted-foreground">
                 Used {promotion.uses} {promotion.uses === 1 ? "time" : "times"}, {formatFcfa(promotion.amountGiven)} given
               </p>
+              {promotion.status === "PAUSED" && promotion.pauseReason ? (
+                <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm">Paused by Naddina: {promotion.pauseReason}</p>
+              ) : null}
               {promotion.rejectionReason ? (
                 <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm">Refused: {promotion.rejectionReason}</p>
               ) : null}
@@ -144,10 +149,9 @@ export function PromotionsPage() {
                 status={promotion.status}
                 owner={promotion.owner}
                 canManage={can("PROMOTION_MANAGE")}
-                canApprove={can("PROMOTION_APPROVE")}
                 onAct={(action) => act.mutate({ id: promotion.id, action })}
                 onEdit={() => setEditing(promotion)}
-                onReject={() => setRefusing(promotion)}
+                onPauseWithReason={() => setPausing(promotion)}
               />
             </li>
           ))}
@@ -161,8 +165,8 @@ export function PromotionsPage() {
       {editing ? (
         <PromotionFormDialog key={editing === "new" ? "new" : editing.id} promotion={editing === "new" ? null : editing} onClose={() => setEditing(null)} />
       ) : null}
-      {refusing ? (
-        <RejectOfferDialog resource="promotions" id={refusing.id} title={refusing.name} queryKey={PROMOTIONS_KEY} onClose={() => setRefusing(null)} />
+      {pausing ? (
+        <PauseOfferDialog resource="promotions" id={pausing.id} title={pausing.name} queryKey={PROMOTIONS_KEY} onClose={() => setPausing(null)} />
       ) : null}
     </div>
   );

@@ -5,10 +5,14 @@ import com.amansi.promotions.domain.OfferFilter;
 import com.amansi.promotions.domain.Promotion;
 import com.amansi.promotions.domain.PromotionAudience;
 import com.amansi.promotions.domain.PromotionDetails;
+import com.amansi.promotions.domain.PromotionOccasion;
 import com.amansi.promotions.domain.PromotionOwner;
 import com.amansi.promotions.domain.PromotionRepository;
+import com.amansi.promotions.domain.PromotionResults;
 import com.amansi.promotions.domain.PromotionScope;
+import com.amansi.promotions.domain.PromotionSelection;
 import com.amansi.promotions.domain.PromotionView;
+import com.amansi.promotions.domain.SelectionKind;
 import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
@@ -17,22 +21,32 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
 class PromotionJdbcRepository implements PromotionRepository {
 
     private static final String SELECT = """
-        select p.*, b.display_name as business_name,
-               (select count(*) from promotions.promotion_application a where a.promotion_id = p.id and a.status <> 'RELEASED') as uses,
-               coalesce((select sum(a.amount_minor_units) from promotions.promotion_application a
-                         where a.promotion_id = p.id and a.status <> 'RELEASED'), 0) as amount_given
+        select p.*, b.display_name as business_name, usage.uses, usage.amount_given, usage.sales, usage.new_customers,
+               array(select l.location_id from promotions.promotion_location l where l.promotion_id = p.id) as location_ids,
+               array(select i.item_id from promotions.promotion_item i where i.promotion_id = p.id) as item_ids
         from promotions.promotion p
         left join vendormanagement.business b on b.id = p.business_id
+        cross join lateral (
+            select count(*) as uses, coalesce(sum(a.amount_minor_units), 0) as amount_given,
+                   case when count(*) = count(a.food_subtotal_minor_units)
+                        then coalesce(sum(a.food_subtotal_minor_units), 0) end as sales,
+                   case when count(*) = count(a.first_at_restaurant)
+                        then count(distinct a.customer_id) filter (where a.first_at_restaurant) end as new_customers
+            from promotions.promotion_application a
+            where a.promotion_id = p.id and a.status <> 'RELEASED') usage
+        """;
+
+    private static final String LIVE = """
+         left join promotions.campaign c on c.id = p.campaign_id
+         where p.status = 'ACTIVE' and p.valid_from <= :now and p.valid_until > :now
+           and (p.campaign_id is null or (c.status = 'ACTIVE' and c.valid_from <= :now and c.valid_until > :now))
         """;
 
     private final NamedParameterJdbcTemplate jdbc;
@@ -43,18 +57,20 @@ class PromotionJdbcRepository implements PromotionRepository {
 
     @Override
     public void insert(Promotion promotion) {
-        var details = promotion.details();
         jdbc.update("""
             insert into promotions.promotion
                 (id, owner, business_id, campaign_id, name, description, scope, audience, target, kind, value,
                  max_discount_minor_units, minimum_order_minor_units, funding, platform_share_basis_points, per_customer_limit,
                  total_usage_limit, total_budget_minor_units, valid_from, valid_until, priority, status, created_by, approved_by,
-                 approved_at, rejection_reason, paused_by_platform, created_at, updated_at)
+                 approved_at, rejection_reason, paused_by_platform, pause_reason, occasion, selection,
+                 active_days, active_from, active_until, created_at, updated_at)
             values (:id, :owner, :businessId, :campaignId, :name, :description, :scope, :audience, :target, :kind, :value,
                     :maxDiscount, :minimumOrder, :funding, :share, :perCustomerLimit, :totalUsageLimit, :totalBudget, :validFrom,
-                    :validUntil, :priority, :status, :createdBy, :approvedBy, :approvedAt, :rejectionReason, :pausedByPlatform, :createdAt, :updatedAt)
+                    :validUntil, :priority, :status, :createdBy, :approvedBy, :approvedAt, :rejectionReason, :pausedByPlatform, :pauseReason, :occasion,
+                    :selection, cast(:activeDays as text[]), :activeFrom, :activeUntil, :createdAt, :updatedAt)
             """, parameters(promotion).addValue("createdAt", OfferColumns.timestamp(promotion.createdAt())));
-        replaceLocations(promotion.id(), details.locationIds());
+        replaceLocations(promotion);
+        replaceItems(promotion);
     }
 
     @Override
@@ -66,18 +82,21 @@ class PromotionJdbcRepository implements PromotionRepository {
                 minimum_order_minor_units = :minimumOrder, funding = :funding, platform_share_basis_points = :share,
                 per_customer_limit = :perCustomerLimit, total_usage_limit = :totalUsageLimit, total_budget_minor_units = :totalBudget,
                 valid_from = :validFrom, valid_until = :validUntil, priority = :priority, status = :status, approved_by = :approvedBy,
-                approved_at = :approvedAt, rejection_reason = :rejectionReason, paused_by_platform = :pausedByPlatform, updated_at = :updatedAt
+                approved_at = :approvedAt, rejection_reason = :rejectionReason, paused_by_platform = :pausedByPlatform,
+                pause_reason = :pauseReason, occasion = :occasion, selection = :selection, active_days = cast(:activeDays as text[]),
+                active_from = :activeFrom, active_until = :activeUntil, updated_at = :updatedAt
             where id = :id
             """, parameters(promotion)) == 1;
         if (updated) {
-            replaceLocations(promotion.id(), promotion.locationIds());
+            replaceLocations(promotion);
+            replaceItems(promotion);
         }
         return updated;
     }
 
     @Override
     public Optional<Promotion> findById(UUID id) {
-        return load(jdbc.query(SELECT + " where p.id = :id", new MapSqlParameterSource("id", id), this::viewOf))
+        return jdbc.query(SELECT + " where p.id = :id", new MapSqlParameterSource("id", id), this::viewOf)
             .stream().map(PromotionView::promotion).findFirst();
     }
 
@@ -105,9 +124,9 @@ class PromotionJdbcRepository implements PromotionRepository {
             conditions.append(" and (p.name ilike :text escape '\\' or b.display_name ilike :text escape '\\')");
             parameters.addValue("text", "%" + OfferColumns.escapeLike(filter.search().trim()) + "%");
         }
-        var items = load(jdbc.query(
-            SELECT + conditions + " order by (p.status = 'PENDING_APPROVAL') desc, p.created_at desc, p.id limit :limit offset :offset",
-            parameters, this::viewOf));
+        var items = jdbc.query(
+            SELECT + conditions + " order by p.created_at desc, p.id limit :limit offset :offset",
+            parameters, this::viewOf);
         var total = jdbc.queryForObject(
             "select count(*) from promotions.promotion p left join vendormanagement.business b on b.id = p.business_id" + conditions,
             parameters, Long.class);
@@ -116,86 +135,75 @@ class PromotionJdbcRepository implements PromotionRepository {
 
     @Override
     public List<Promotion> liveAt(UUID businessId, UUID locationId, Instant now) {
-        return liveWhere(businessId, locationId, now);
+        return promotionsWhere(LIVE + """
+             and (p.business_id is null or p.business_id = :business)
+             and (p.scope <> 'LOCATIONS' or exists (
+                 select 1 from promotions.promotion_location l where l.promotion_id = p.id and l.location_id = :location))
+            """, at(now).addValue("business", businessId).addValue("location", locationId));
     }
 
     @Override
     public List<Promotion> liveEverywhere(Instant now) {
-        return load(jdbc.query(SELECT + """
-             left join promotions.campaign c on c.id = p.campaign_id
-             where p.status = 'ACTIVE' and p.valid_from <= :now and p.valid_until > :now
-               and (p.campaign_id is null or (c.status = 'ACTIVE' and c.valid_from <= :now and c.valid_until > :now))
-            """, new MapSqlParameterSource("now", OfferColumns.timestamp(now)), this::viewOf)).stream().map(PromotionView::promotion).toList();
+        return promotionsWhere(LIVE, at(now));
     }
 
-    private List<Promotion> liveWhere(UUID businessId, UUID locationId, Instant now) {
-        var parameters = new MapSqlParameterSource().addValue("business", businessId).addValue("now", OfferColumns.timestamp(now));
-        var scoped = " and (p.scope <> 'LOCATIONS' or exists (select 1 from promotions.promotion_location l where l.promotion_id = p.id and l.location_id = :location))";
-        parameters.addValue("location", locationId);
-        return load(jdbc.query(SELECT + """
-             left join promotions.campaign c on c.id = p.campaign_id
-             where p.status = 'ACTIVE' and p.valid_from <= :now and p.valid_until > :now
-               and (p.campaign_id is null or (c.status = 'ACTIVE' and c.valid_from <= :now and c.valid_until > :now))
-               and (p.business_id is null or p.business_id = :business)
-            """ + scoped, parameters, this::viewOf)).stream().map(PromotionView::promotion).toList();
+    @Override
+    public List<Promotion> publishedOf(UUID businessId, Instant now) {
+        return promotionsWhere(
+            " where p.business_id = :business and p.status = 'ACTIVE' and p.valid_until > :now", at(now).addValue("business", businessId));
+    }
+
+    private List<Promotion> promotionsWhere(String conditions, MapSqlParameterSource parameters) {
+        return jdbc.query(SELECT + conditions, parameters, this::viewOf).stream().map(PromotionView::promotion).toList();
+    }
+
+    private static MapSqlParameterSource at(Instant now) {
+        return new MapSqlParameterSource("now", OfferColumns.timestamp(now));
     }
 
     private PromotionView viewOf(ResultSet rs, int rowNum) throws SQLException {
         var details = new PromotionDetails(
             (UUID) rs.getObject("campaign_id"), rs.getString("name"), rs.getString("description"),
-            PromotionScope.valueOf(rs.getString("scope")), List.of(), PromotionAudience.valueOf(rs.getString("audience")),
+            PromotionScope.valueOf(rs.getString("scope")), OfferColumns.idsOf(rs, "location_ids"), PromotionAudience.valueOf(rs.getString("audience")),
             OfferColumns.termsOf(rs), OfferColumns.fundingOf(rs), OfferColumns.intOrNull(rs, "per_customer_limit"),
             OfferColumns.intOrNull(rs, "total_usage_limit"), OfferColumns.longOrNull(rs, "total_budget_minor_units"),
-            OfferColumns.windowOf(rs), rs.getInt("priority"));
+            OfferColumns.windowOf(rs), rs.getInt("priority"), PromotionOccasion.valueOf(rs.getString("occasion")),
+            new PromotionSelection(SelectionKind.valueOf(rs.getString("selection")), OfferColumns.idsOf(rs, "item_ids")),
+            OfferColumns.hoursOf(rs));
         var promotion = Promotion.restore(
             (UUID) rs.getObject("id"), PromotionOwner.valueOf(rs.getString("owner")), (UUID) rs.getObject("business_id"),
             (UUID) rs.getObject("created_by"), rs.getTimestamp("created_at").toInstant(), OfferColumns.lifecycleOf(rs), details,
             rs.getTimestamp("updated_at").toInstant());
-        return new PromotionView(promotion, rs.getString("business_name"), rs.getLong("uses"), rs.getLong("amount_given"));
+        return new PromotionView(promotion, rs.getString("business_name"), new PromotionResults(
+            rs.getLong("uses"), rs.getLong("amount_given"), OfferColumns.longOrNull(rs, "sales"),
+            OfferColumns.longOrNull(rs, "new_customers")));
     }
 
-    private List<PromotionView> load(List<PromotionView> views) {
-        if (views.isEmpty()) {
-            return views;
-        }
-        var ids = views.stream().map(view -> view.promotion().id()).toList();
-        var locations = new HashMap<UUID, List<UUID>>();
-        jdbc.query("select promotion_id, location_id from promotions.promotion_location where promotion_id in (:ids)",
-            new MapSqlParameterSource("ids", ids), rs -> {
-                locations.computeIfAbsent((UUID) rs.getObject("promotion_id"), key -> new ArrayList<>()).add((UUID) rs.getObject("location_id"));
-            });
-        return views.stream().map(view -> {
-            var promotion = view.promotion();
-            var found = locations.getOrDefault(promotion.id(), List.of());
-            if (found.isEmpty()) {
-                return view;
-            }
-            var details = promotion.details();
-            var withLocations = new PromotionDetails(
-                details.campaignId(), details.name(), details.description(), details.scope(), found, details.audience(),
-                details.terms(), details.funding(), details.perCustomerLimit(), details.totalUsageLimit(), details.totalBudget(),
-                details.window(), details.priority());
-            return new PromotionView(
-                Promotion.restore(
-                    promotion.id(), promotion.owner(), promotion.businessId(), promotion.createdBy(), promotion.createdAt(),
-                    promotion.lifecycle(), withLocations, promotion.updatedAt()),
-                view.businessName(), view.uses(), view.amountGiven());
-        }).toList();
-    }
-
-    private void replaceLocations(UUID promotionId, List<UUID> locationIds) {
-        jdbc.update("delete from promotions.promotion_location where promotion_id = :id", new MapSqlParameterSource("id", promotionId));
-        for (var locationId : locationIds) {
+    private void replaceLocations(Promotion promotion) {
+        jdbc.update("delete from promotions.promotion_location where promotion_id = :id", new MapSqlParameterSource("id", promotion.id()));
+        for (var locationId : promotion.details().locationIds()) {
             jdbc.update(
                 "insert into promotions.promotion_location (promotion_id, location_id) values (:id, :location)",
-                new MapSqlParameterSource().addValue("id", promotionId).addValue("location", locationId));
+                new MapSqlParameterSource().addValue("id", promotion.id()).addValue("location", locationId));
         }
+    }
+
+    private void replaceItems(Promotion promotion) {
+        jdbc.update("delete from promotions.promotion_item where promotion_id = :id", new MapSqlParameterSource("id", promotion.id()));
+        jdbc.batchUpdate(
+            "insert into promotions.promotion_item (promotion_id, business_id, item_id) values (:id, :business, :item)",
+            promotion.selection().itemIds().stream()
+                .map(itemId -> new MapSqlParameterSource()
+                    .addValue("id", promotion.id()).addValue("business", promotion.businessId()).addValue("item", itemId))
+                .toArray(MapSqlParameterSource[]::new));
     }
 
     private static MapSqlParameterSource parameters(Promotion promotion) {
         var details = promotion.details();
         var lifecycle = promotion.lifecycle();
         return OfferColumns.termsParameters(details.terms(), details.funding(), details.window())
+            .addValues(OfferColumns.hoursParameters(details.hours()).getValues())
+            .addValue("occasion", details.occasion().name()).addValue("selection", details.selection().kind().name())
             .addValue("id", promotion.id()).addValue("owner", promotion.owner().name())
             .addValue("businessId", promotion.businessId()).addValue("campaignId", details.campaignId())
             .addValue("name", details.name()).addValue("description", details.description())
@@ -205,7 +213,7 @@ class PromotionJdbcRepository implements PromotionRepository {
             .addValue("status", lifecycle.status().name()).addValue("createdBy", promotion.createdBy())
             .addValue("approvedBy", lifecycle.approvedBy())
             .addValue("approvedAt", lifecycle.approvedAt() == null ? null : OfferColumns.timestamp(lifecycle.approvedAt()))
-            .addValue("rejectionReason", lifecycle.rejectionReason())
+            .addValue("rejectionReason", lifecycle.rejectionReason()).addValue("pauseReason", lifecycle.pauseReason())
             .addValue("pausedByPlatform", lifecycle.isPausedByPlatform())
             .addValue("updatedAt", OfferColumns.timestamp(promotion.updatedAt()));
     }

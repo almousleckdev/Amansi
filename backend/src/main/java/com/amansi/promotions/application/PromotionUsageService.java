@@ -5,6 +5,7 @@ import com.amansi.promotions.domain.DiscountSource;
 import com.amansi.promotions.domain.OfferLimit;
 import com.amansi.promotions.domain.OfferUsage;
 import com.amansi.promotions.domain.PricedOrder;
+import com.amansi.promotions.domain.PromotedOrder;
 import com.amansi.promotions.domain.UsageRepository;
 import org.springframework.modulith.NamedInterface;
 import org.springframework.stereotype.Service;
@@ -28,7 +29,7 @@ public class PromotionUsageService {
     }
 
     @Transactional
-    public void reserve(UUID orderId, UUID customerId, PricedOrder priced) {
+    public void reserve(UUID orderId, UUID customerId, PricedOrder priced, PromotedOrder order) {
         if (priced.discounts().isEmpty()) {
             return;
         }
@@ -42,7 +43,7 @@ public class PromotionUsageService {
                     "a discount on this order is no longer available", "OFFER_NO_LONGER_AVAILABLE", Map.of("offerId", limit.offerId().toString()));
             }
         }
-        usage.reserve(orderId, customerId, priced.discounts(), clock.instant());
+        usage.reserve(orderId, customerId, priced.discounts(), order, clock.instant());
     }
 
     @Transactional

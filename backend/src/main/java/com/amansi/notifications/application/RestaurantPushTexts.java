@@ -78,6 +78,9 @@ final class RestaurantPushTexts {
             case OFFER_REJECTED -> new LocalizedPushText(
                 "Offre refusée", "Ouvrez l'application pour voir la raison.",
                 "Offer declined", "Open the app to see the reason.");
+            case OFFER_PAUSED -> new LocalizedPushText(
+                "Offre mise en pause", "Ouvrez l'application pour voir la raison.",
+                "Offer paused", "Open the app to see the reason.");
             default -> throw new IllegalArgumentException("not a restaurant notification: " + type);
         };
     }

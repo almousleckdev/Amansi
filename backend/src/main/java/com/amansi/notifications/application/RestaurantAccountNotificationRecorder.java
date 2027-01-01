@@ -2,7 +2,7 @@ package com.amansi.notifications.application;
 
 import com.amansi.notifications.domain.Notification;
 import com.amansi.notifications.domain.NotificationType;
-import com.amansi.promotions.application.VendorOfferReviewed;
+import com.amansi.promotions.application.VendorOfferPaused;
 import com.amansi.vendormanagement.application.VendorApplicationApproved;
 import com.amansi.vendormanagement.application.VendorApplicationRejected;
 import com.amansi.vendormanagement.application.VendorBusinessDeactivated;
@@ -13,7 +13,6 @@ import org.springframework.stereotype.Component;
 
 import java.time.Clock;
 import java.util.Map;
-import java.util.Objects;
 import java.util.UUID;
 
 @Component
@@ -53,14 +52,9 @@ class RestaurantAccountNotificationRecorder {
     }
 
     @ApplicationModuleListener
-    void on(VendorOfferReviewed event) {
-        if (event.approved()) {
-            record(event.businessId(), NotificationType.OFFER_APPROVED, Map.of(
-                "kind", event.kind().name(), "offerName", event.offerName()));
-            return;
-        }
-        record(event.businessId(), NotificationType.OFFER_REJECTED, Map.of(
-            "kind", event.kind().name(), "offerName", event.offerName(), "reason", Objects.requireNonNullElse(event.reason(), "")));
+    void on(VendorOfferPaused event) {
+        record(event.businessId(), NotificationType.OFFER_PAUSED, Map.of(
+            "kind", event.kind().name(), "offerName", event.offerName(), "reason", event.reason()));
     }
 
     private void record(UUID businessId, NotificationType type, Map<String, String> params) {

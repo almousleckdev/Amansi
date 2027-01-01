@@ -33,7 +33,7 @@ public class OfferCatalogService {
     public List<LocationOffers> forLocations(List<UUID> locationIds) {
         var businessOf = locations.businessesOf(locationIds);
         var now = clock.instant();
-        var livePromotions = promotions.liveEverywhere(now);
+        var livePromotions = promotions.liveEverywhere(now).stream().filter(Promotion::isForEveryDishAllDay).toList();
         var liveCoupons = coupons.liveListed(now);
         return locationIds.stream()
             .filter(businessOf::containsKey)

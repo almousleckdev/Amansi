@@ -3,6 +3,8 @@ package com.amansi.promotions.domain;
 import org.jspecify.annotations.Nullable;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
 
@@ -14,92 +16,52 @@ public final class Promotion {
     private final UUID createdBy;
     private final Instant createdAt;
     private final OfferLifecycle lifecycle;
-    private @Nullable UUID campaignId;
-    private String name;
-    private @Nullable String description;
-    private PromotionScope scope;
-    private List<UUID> locationIds;
-    private PromotionAudience audience;
-    private DiscountTerms terms;
-    private Funding funding;
-    private @Nullable Integer perCustomerLimit;
-    private @Nullable Integer totalUsageLimit;
-    private @Nullable Long totalBudget;
-    private OfferWindow window;
-    private int priority;
+    private PromotionDetails details;
     private Instant updatedAt;
 
     private Promotion(
             UUID id, PromotionOwner owner, @Nullable UUID businessId, UUID createdBy, Instant createdAt, OfferLifecycle lifecycle,
-            @Nullable UUID campaignId, String name, @Nullable String description, PromotionScope scope, List<UUID> locationIds,
-            PromotionAudience audience, DiscountTerms terms, Funding funding, @Nullable Integer perCustomerLimit,
-            @Nullable Integer totalUsageLimit, @Nullable Long totalBudget, OfferWindow window, int priority, Instant updatedAt) {
+            PromotionDetails details, Instant updatedAt) {
         this.id = id;
         this.owner = owner;
         this.businessId = businessId;
         this.createdBy = createdBy;
         this.createdAt = createdAt;
         this.lifecycle = lifecycle;
-        this.campaignId = campaignId;
-        this.name = name;
-        this.description = description;
-        this.scope = scope;
-        this.locationIds = List.copyOf(locationIds);
-        this.audience = audience;
-        this.terms = terms;
-        this.funding = funding;
-        this.perCustomerLimit = perCustomerLimit;
-        this.totalUsageLimit = totalUsageLimit;
-        this.totalBudget = totalBudget;
-        this.window = window;
-        this.priority = priority;
+        this.details = details;
         this.updatedAt = updatedAt;
     }
 
     public static Promotion create(
             PromotionOwner owner, @Nullable UUID businessId, UUID createdBy, PromotionDetails details, Instant now) {
-        OfferRules.validate(owner, businessId, details.terms(), details.funding());
-        requireScopeFits(owner, details.scope(), details.locationIds());
-        return new Promotion(
-            UUID.randomUUID(), owner, businessId, createdBy, now, OfferLifecycle.draft(), details.campaignId(), details.name().trim(),
-            details.description(), details.scope(), details.locationIds(), details.audience(), details.terms(), details.funding(),
-            details.perCustomerLimit(), details.totalUsageLimit(), details.totalBudget(), details.window(), details.priority(), now);
+        requireAllowed(owner, businessId, details);
+        return new Promotion(UUID.randomUUID(), owner, businessId, createdBy, now, OfferLifecycle.draft(), details, now);
     }
 
     public static Promotion restore(
             UUID id, PromotionOwner owner, @Nullable UUID businessId, UUID createdBy, Instant createdAt, OfferLifecycle lifecycle,
             PromotionDetails details, Instant updatedAt) {
-        return new Promotion(
-            id, owner, businessId, createdBy, createdAt, lifecycle, details.campaignId(), details.name(), details.description(),
-            details.scope(), details.locationIds(), details.audience(), details.terms(), details.funding(), details.perCustomerLimit(),
-            details.totalUsageLimit(), details.totalBudget(), details.window(), details.priority(), updatedAt);
+        return new Promotion(id, owner, businessId, createdBy, createdAt, lifecycle, details, updatedAt);
     }
 
-    public void revise(PromotionDetails details, Instant now) {
-        lifecycle.requireEditable();
+    public static void requireAllowed(PromotionOwner owner, @Nullable UUID businessId, PromotionDetails details) {
         OfferRules.validate(owner, businessId, details.terms(), details.funding());
         requireScopeFits(owner, details.scope(), details.locationIds());
-        if (owner == PromotionOwner.VENDOR && !details.equals(details())) {
-            lifecycle.withdrawApproval();
+        if (owner == PromotionOwner.PLATFORM && !details.selection().isWholeMenu()) {
+            throw new IllegalArgumentException("only a restaurant chooses dishes");
         }
-        this.campaignId = details.campaignId();
-        this.name = details.name().trim();
-        this.description = details.description();
-        this.scope = details.scope();
-        this.locationIds = List.copyOf(details.locationIds());
-        this.audience = details.audience();
-        this.terms = details.terms();
-        this.funding = details.funding();
-        this.perCustomerLimit = details.perCustomerLimit();
-        this.totalUsageLimit = details.totalUsageLimit();
-        this.totalBudget = details.totalBudget();
-        this.window = details.window();
-        this.priority = details.priority();
-        this.updatedAt = now;
     }
 
-    public void submit(ApprovalPolicy policy, Instant now) {
-        lifecycle.submit(needsApproval(policy));
+    public void revise(PromotionDetails changed, Instant now) {
+        lifecycle.requireEditable();
+        requireAllowed(owner, businessId, changed);
+        details = changed;
+        updatedAt = now;
+    }
+
+    public void submit(Instant now) {
+        requireAllowed(owner, businessId, details);
+        lifecycle.submit();
         updatedAt = now;
     }
 
@@ -108,23 +70,15 @@ public final class Promotion {
         updatedAt = now;
     }
 
-    public void approve(UUID adminId, Instant now) {
-        lifecycle.approve(adminId, now);
+    public void pause(PromotionOwner by, @Nullable String reason, Instant now) {
+        PlatformPause.requireReason(owner, by, reason);
+        lifecycle.pause(by, reason);
         updatedAt = now;
     }
 
-    public void reject(String reason, Instant now) {
-        lifecycle.reject(reason);
-        updatedAt = now;
-    }
-
-    public void pause(PromotionOwner by, Instant now) {
-        lifecycle.pause(by);
-        updatedAt = now;
-    }
-
-    public void resume(PromotionOwner by, ApprovalPolicy policy, Instant now) {
-        lifecycle.resume(by, needsApproval(policy));
+    public void resume(PromotionOwner by, Instant now) {
+        requireAllowed(owner, businessId, details);
+        lifecycle.resume(by);
         updatedAt = now;
     }
 
@@ -133,16 +87,26 @@ public final class Promotion {
         updatedAt = now;
     }
 
-    private boolean needsApproval(ApprovalPolicy policy) {
-        return owner == PromotionOwner.VENDOR && policy.requiresApproval(terms, perCustomerLimit != null);
-    }
-
     public boolean appliesTo(UUID orderBusinessId, UUID orderLocationId) {
-        return switch (scope) {
+        return switch (details.scope()) {
             case PLATFORM_WIDE -> true;
             case BUSINESS -> orderBusinessId.equals(businessId);
-            case LOCATIONS -> orderBusinessId.equals(businessId) && locationIds.contains(orderLocationId);
+            case LOCATIONS -> orderBusinessId.equals(businessId) && details.locationIds().contains(orderLocationId);
         };
+    }
+
+    public boolean runsAt(Instant moment, ZoneId zone) {
+        var hours = details.hours();
+        return details.window().contains(moment) && (hours == null || hours.includes(LocalDateTime.ofInstant(moment, zone)));
+    }
+
+    public boolean isForEveryDishAllDay() {
+        return details.selection().isWholeMenu() && details.hours() == null;
+    }
+
+    public long budgetLeft(OfferUsage usage) {
+        var budget = details.totalBudget();
+        return budget == null ? Long.MAX_VALUE : Math.max(0, budget - usage.amountSpent());
     }
 
     private static void requireScopeFits(PromotionOwner owner, PromotionScope scope, List<UUID> locationIds) {
@@ -190,48 +154,42 @@ public final class Promotion {
     }
 
     public PromotionDetails details() {
-        return new PromotionDetails(
-            campaignId, name, description, scope, locationIds, audience, terms, funding, perCustomerLimit, totalUsageLimit,
-            totalBudget, window, priority);
+        return details;
     }
 
     public DiscountTerms terms() {
-        return terms;
+        return details.terms();
     }
 
     public Funding funding() {
-        return funding;
+        return details.funding();
     }
 
     public PromotionAudience audience() {
-        return audience;
+        return details.audience();
+    }
+
+    public PromotionSelection selection() {
+        return details.selection();
     }
 
     public String name() {
-        return name;
+        return details.name();
     }
 
     public @Nullable Integer perCustomerLimit() {
-        return perCustomerLimit;
+        return details.perCustomerLimit();
     }
 
     public @Nullable Integer totalUsageLimit() {
-        return totalUsageLimit;
+        return details.totalUsageLimit();
     }
 
     public @Nullable Long totalBudget() {
-        return totalBudget;
-    }
-
-    public OfferWindow window() {
-        return window;
+        return details.totalBudget();
     }
 
     public int priority() {
-        return priority;
-    }
-
-    public List<UUID> locationIds() {
-        return locationIds;
+        return details.priority();
     }
 }

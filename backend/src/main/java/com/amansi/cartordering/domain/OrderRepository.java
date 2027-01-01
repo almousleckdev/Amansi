@@ -14,6 +14,8 @@ public interface OrderRepository {
 
     boolean existsByCustomerId(UUID customerId);
 
+    boolean existsByCustomerIdAndBusinessId(UUID customerId, UUID businessId);
+
     boolean update(Order order, OrderStatus expectedStatus);
 
     Optional<Order> findByIdAndCustomerId(UUID orderId, UUID customerId);

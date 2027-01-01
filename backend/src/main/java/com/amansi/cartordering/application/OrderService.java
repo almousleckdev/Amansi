@@ -11,11 +11,13 @@ import com.amansi.cartordering.domain.OrderLine;
 import com.amansi.cartordering.domain.OrderLineOption;
 import com.amansi.cartordering.domain.OrderPricing;
 import com.amansi.cartordering.domain.PricingConfig;
+import com.amansi.catalog.application.PublicMenu;
 import com.amansi.catalog.application.StorefrontMenuQueryService;
 import com.amansi.platform.api.ConflictException;
 import com.amansi.platform.api.DomainException;
 import com.amansi.platform.api.RequestAlreadyUsedException;
 import com.amansi.platform.api.ResourceNotFoundException;
+import com.amansi.promotions.domain.OrderedDish;
 import com.amansi.promotions.domain.PricedOrder;
 import com.amansi.promotions.application.PricingRequest;
 import com.amansi.promotions.application.PricingService;
@@ -31,6 +33,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -41,7 +44,7 @@ public class OrderService {
 
     private static final String OUTSIDE_DELIVERY_AREA = "OUTSIDE_DELIVERY_AREA";
     private static final String BELOW_MINIMUM_ORDER = "BELOW_MINIMUM_ORDER";
-    private static final PricedOrder NO_PROMOTIONS = new PricedOrder(List.of(), List.of(), List.of(), 0);
+    private static final PricedOrder NO_PROMOTIONS = new PricedOrder(List.of(), List.of(), List.of(), List.of(), 0);
 
     private final CartTransactions cartTransactions;
     private final OrderTransactions transactions;
@@ -141,7 +144,7 @@ public class OrderService {
         var location = priced.location().orElseThrow();
         var draft = new OrderDraft(
             customerId, priced.cart().businessId(), priced.cart().locationId(), location.businessDisplayName(),
-            location.name(), delivery, quote, orderLinesOf(priced.lines()), location.businessLogoUrl(),
+            location.name(), delivery, quote, orderLinesOf(priced.lines(), priced.promotions()), location.businessLogoUrl(),
             discountsOf(priced.promotions(), quote.subtotal().currency()));
         return transactions.place(
             customerId, priced.cart().id(), priced.cart().updatedAt(), draft, priced.promotions(), requestId);
@@ -220,7 +223,8 @@ public class OrderService {
     private Optional<OrderServicePriced> price(UUID customerId, DeliveryAddress delivery, List<String> couponCodes) {
         return cartTransactions.findActive(customerId).map(cart -> {
             var location = locations.find(cart.locationId(), delivery.pin());
-            var products = menus.menuOf(cart.businessId()).productsById();
+            var menu = menus.menuOf(cart.businessId());
+            var products = menu.productsById();
             var lines = cart.lines().stream().map(line -> CartPricing.lineView(line, products)).toList();
             var subtotal = lines.stream()
                 .filter(LineView::available)
@@ -240,7 +244,7 @@ public class OrderService {
                 return new OrderServicePriced(cart, delivery, location, lines, quote, NO_PROMOTIONS, reason);
             }
             var promotions = promotionPricing.price(new PricingRequest(
-                customerId, !transactions.hasOrdered(customerId), cart.businessId(), cart.locationId(), subtotal.amountMinorUnits(),
+                customerId, !transactions.hasOrdered(customerId), cart.businessId(), cart.locationId(), dishesOf(lines, menu),
                 quote.deliveryFee().amountMinorUnits(), quote.commission().amountMinorUnits(), couponCodes));
             var discounted = quote.withDiscount(Money.of(promotions.totalDiscount(), quote.subtotal().currency()));
             return new OrderServicePriced(cart, delivery, location, lines, discounted, promotions, null);
@@ -267,14 +271,26 @@ public class OrderService {
             .toList();
     }
 
-    private static List<OrderLine> orderLinesOf(List<LineView> lines) {
+    private static List<OrderedDish> dishesOf(List<LineView> lines, PublicMenu menu) {
         return lines.stream()
-            .map(line -> OrderLine.of(
-                line.productId(), line.productName(), line.currentUnitPrice(), line.quantity(),
-                line.options().stream()
-                    .map(option -> new OrderLineOption(option.id(), option.name(), option.priceDelta()))
-                    .toList(),
-                line.imageUrl()))
+            .map(line -> new OrderedDish(
+                line.productId(), menu.groupIdsOf(line.productId()), line.quantity(), line.currentUnitPrice().amountMinorUnits()))
             .toList();
+    }
+
+    private static List<OrderLine> orderLinesOf(List<LineView> lines, PricedOrder promotions) {
+        var orderLines = new ArrayList<>(lines.stream().map(OrderService::orderLineOf).toList());
+        promotions.lineDiscounts().forEach(discount -> orderLines.set(
+            discount.line(), orderLines.get(discount.line()).discountedBy(discount.promotionId(), discount.amount())));
+        return orderLines;
+    }
+
+    private static OrderLine orderLineOf(LineView line) {
+        return OrderLine.of(
+            line.productId(), line.productName(), line.currentUnitPrice(), line.quantity(),
+            line.options().stream()
+                .map(option -> new OrderLineOption(option.id(), option.name(), option.priceDelta()))
+                .toList(),
+            line.imageUrl());
     }
 }

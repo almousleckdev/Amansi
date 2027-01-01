@@ -24,6 +24,10 @@ public record Funding(FundingParty party, @Nullable Integer platformShareBasisPo
         return new Funding(FundingParty.VENDOR, null);
     }
 
+    public boolean chargesRestaurant() {
+        return party != FundingParty.PLATFORM;
+    }
+
     public FundingSplit split(long amount) {
         return switch (party) {
             case PLATFORM -> new FundingSplit(amount, 0);

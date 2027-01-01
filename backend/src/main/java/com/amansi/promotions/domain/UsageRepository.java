@@ -14,7 +14,7 @@ public interface UsageRepository {
 
     void lockOffers(Collection<UUID> offerIds);
 
-    void reserve(UUID orderId, UUID customerId, List<AppliedDiscount> discounts, Instant now);
+    void reserve(UUID orderId, UUID customerId, List<AppliedDiscount> discounts, PromotedOrder order, Instant now);
 
     int consume(UUID orderId, Instant now);
 

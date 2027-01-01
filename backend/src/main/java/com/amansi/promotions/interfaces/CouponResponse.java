@@ -35,6 +35,7 @@ public record CouponResponse(
     OfferStatus status,
     @Nullable String rejectionReason,
     boolean pausedByPlatform,
+    @Nullable String pauseReason,
     long uses,
     long amountGiven,
     Instant createdAt) {
@@ -54,6 +55,7 @@ public record CouponResponse(
             details.terms().target(), details.terms().kind(), details.terms().value(), details.terms().maxDiscount(),
             details.terms().minimumOrder(), details.funding().party(), details.funding().platformShareBasisPoints(),
             details.usageLimitTotal(), details.usageLimitPerCustomer(), details.listed(), details.window().from(), details.window().until(),
-            coupon.status(), coupon.lifecycle().rejectionReason(), coupon.lifecycle().isPausedByPlatform(), uses, amountGiven, coupon.createdAt());
+            coupon.status(), coupon.lifecycle().rejectionReason(), coupon.lifecycle().isPausedByPlatform(),
+            coupon.lifecycle().pauseReason(), uses, amountGiven, coupon.createdAt());
     }
 }

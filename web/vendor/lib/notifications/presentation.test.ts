@@ -63,6 +63,12 @@ describe("describeNotification", () => {
     });
   });
 
+  it("gives the reason Naddina paused an offer", () => {
+    expect(describeNotification({ type: "OFFER_PAUSED", params: { kind: "PROMOTION", offerName: "Lunch", reason: "Misleading price" } }).body).toBe(
+      'Naddina paused "Lunch": Misleading price',
+    );
+  });
+
   it("gives the reason of a suspension", () => {
     expect(describeNotification({ type: "BUSINESS_SUSPENDED", params: { reason: "Complaints" } }).body).toBe("Complaints");
   });

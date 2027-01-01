@@ -1,6 +1,7 @@
 package com.amansi.promotions.interfaces;
 
 import com.amansi.identityinfrastructure.infrastructure.AuthenticatedActorContext;
+import com.amansi.promotions.application.PromotionPreviewService;
 import com.amansi.promotions.application.VendorOfferRemovalService;
 import com.amansi.promotions.application.VendorPromotionService;
 import com.amansi.promotions.domain.CampaignFilter;
@@ -36,10 +37,13 @@ public class VendorPromotionController {
 
     private final VendorPromotionService service;
     private final VendorOfferRemovalService removal;
+    private final PromotionPreviewService previews;
 
-    public VendorPromotionController(VendorPromotionService service, VendorOfferRemovalService removal) {
+    public VendorPromotionController(
+            VendorPromotionService service, VendorOfferRemovalService removal, PromotionPreviewService previews) {
         this.service = service;
         this.removal = removal;
+        this.previews = previews;
     }
 
     @GetMapping
@@ -56,9 +60,14 @@ public class VendorPromotionController {
         return PromotionResponse.from(service.create(currentStaff(), request.toDetails(PromotionOwner.VENDOR)));
     }
 
+    @PostMapping("/preview")
+    public PromotionPreviewResponse preview(@Valid @RequestBody PromotionRequest request) {
+        return PromotionPreviewResponse.from(previews.preview(request.toDetails(PromotionOwner.VENDOR)));
+    }
+
     @PutMapping("/{id}")
     public PromotionResponse update(@PathVariable UUID id, @Valid @RequestBody PromotionRequest request) {
-        return PromotionResponse.from(service.update(id, request.toDetails(PromotionOwner.VENDOR)));
+        return PromotionResponse.from(service.update(id, request.toDetails(PromotionOwner.VENDOR), request.choosesDishes()));
     }
 
     @PostMapping("/{id}/submit")

@@ -3,6 +3,7 @@ package com.amansi.promotions.domain;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -129,8 +130,8 @@ class PricingEngineTests {
 
     @Test
     void aTieIsBrokenByPriorityThenByIdSoTheResultNeverChanges() {
-        var lowDetails = new PromotionDetails(null, "Low", null, PromotionScope.PLATFORM_WIDE, List.of(), PromotionAudience.EVERYONE, fixed(DiscountTarget.FOOD, 500), Funding.platform(), null, null, null, Offers.OPEN, 1);
-        var highDetails = new PromotionDetails(null, "High", null, PromotionScope.PLATFORM_WIDE, List.of(), PromotionAudience.EVERYONE, fixed(DiscountTarget.FOOD, 500), Funding.platform(), null, null, null, Offers.OPEN, 9);
+        var lowDetails = new PromotionDetails(null, "Low", null, PromotionScope.PLATFORM_WIDE, List.of(), PromotionAudience.EVERYONE, fixed(DiscountTarget.FOOD, 500), Funding.platform(), null, null, null, Offers.OPEN, 1, PromotionOccasion.OTHER, PromotionSelection.wholeMenu(), null);
+        var highDetails = new PromotionDetails(null, "High", null, PromotionScope.PLATFORM_WIDE, List.of(), PromotionAudience.EVERYONE, fixed(DiscountTarget.FOOD, 500), Funding.platform(), null, null, null, Offers.OPEN, 9, PromotionOccasion.OTHER, PromotionSelection.wholeMenu(), null);
         var low = Offers.with(lowDetails, PromotionOwner.PLATFORM);
         var high = Offers.with(highDetails, PromotionOwner.PLATFORM);
 
@@ -176,7 +177,7 @@ class PricingEngineTests {
     @Test
     void aCouponIsRefusedWithThePreciseReason() {
         var paused = Offers.platformCoupon("PAUSED10", fixed(DiscountTarget.FOOD, 100));
-        paused.pause(PromotionOwner.PLATFORM, NOW);
+        paused.pause(PromotionOwner.PLATFORM, "Checked by Naddina", NOW);
         var future = Offers.withDetails(new CouponDetails("FUTURE10", null, null, fixed(DiscountTarget.FOOD, 100), Funding.platform(),
             new OfferWindow(NOW.plusSeconds(60), NOW.plus(Duration.ofDays(1))), null, null));
         var expired = Offers.withDetails(new CouponDetails("OLDCODE10", null, null, fixed(DiscountTarget.FOOD, 100), Funding.platform(),
@@ -184,8 +185,8 @@ class PricingEngineTests {
         var minimum = Offers.withDetails(new CouponDetails("BIGORDER", null, null,
             new DiscountTerms(DiscountTarget.FOOD, DiscountKind.FIXED, 100, null, 20_000L), Funding.platform(), Offers.OPEN, null, null));
         var other = Offers.vendorCoupon("OTHERSHOP", fixed(DiscountTarget.FOOD, 100));
-        var elsewhere = new PricingContext(UUID.randomUUID(), false, UUID.randomUUID(), LOCATION, 10_000, 0, 0,
-            List.of("PAUSED10", "FUTURE10", "OLDCODE10", "BIGORDER", "OTHERSHOP", "NOSUCHCODE"), NOW);
+        var elsewhere = new PricingContext(UUID.randomUUID(), false, UUID.randomUUID(), LOCATION, List.of(Offers.dish(10_000)), 0, 0,
+            List.of("PAUSED10", "FUTURE10", "OLDCODE10", "BIGORDER", "OTHERSHOP", "NOSUCHCODE"), NOW, ZoneOffset.UTC);
 
         var priced = price(elsewhere, List.of(), paused, future, expired, minimum, other);
 
@@ -226,9 +227,9 @@ class PricingEngineTests {
 
     @Test
     void aPromotionOnlyAppliesInsideItsWindowScopeAudienceAndMinimum() {
-        var firstOrder = new PromotionDetails(null, "First", null, PromotionScope.PLATFORM_WIDE, List.of(), PromotionAudience.NEW_CUSTOMERS, fixed(DiscountTarget.FOOD, 500), Funding.platform(), null, null, null, Offers.OPEN, 0);
-        var atTwoLocations = new PromotionDetails(null, "Elsewhere", null, PromotionScope.LOCATIONS, List.of(UUID.randomUUID()), PromotionAudience.EVERYONE, fixed(DiscountTarget.FOOD, 500), Funding.vendor(), null, null, null, Offers.OPEN, 0);
-        var minimum = new PromotionDetails(null, "Big", null, PromotionScope.PLATFORM_WIDE, List.of(), PromotionAudience.EVERYONE, new DiscountTerms(DiscountTarget.FOOD, DiscountKind.FIXED, 500, null, 50_000L), Funding.platform(), null, null, null, Offers.OPEN, 0);
+        var firstOrder = new PromotionDetails(null, "First", null, PromotionScope.PLATFORM_WIDE, List.of(), PromotionAudience.NEW_CUSTOMERS, fixed(DiscountTarget.FOOD, 500), Funding.platform(), null, null, null, Offers.OPEN, 0, PromotionOccasion.OTHER, PromotionSelection.wholeMenu(), null);
+        var atTwoLocations = new PromotionDetails(null, "Elsewhere", null, PromotionScope.LOCATIONS, List.of(UUID.randomUUID()), PromotionAudience.EVERYONE, fixed(DiscountTarget.FOOD, 500), Funding.vendor(), null, null, null, Offers.OPEN, 0, PromotionOccasion.OTHER, PromotionSelection.wholeMenu(), null);
+        var minimum = new PromotionDetails(null, "Big", null, PromotionScope.PLATFORM_WIDE, List.of(), PromotionAudience.EVERYONE, new DiscountTerms(DiscountTarget.FOOD, DiscountKind.FIXED, 500, null, 50_000L), Funding.platform(), null, null, null, Offers.OPEN, 0, PromotionOccasion.OTHER, PromotionSelection.wholeMenu(), null);
         var promotions = List.of(
             Offers.with(firstOrder, PromotionOwner.PLATFORM),
             Offers.with(atTwoLocations, PromotionOwner.VENDOR),
@@ -236,9 +237,9 @@ class PricingEngineTests {
 
         var regular = price(order(10_000, 0, 0), promotions);
         var newcomer = PricingEngine.price(
-            new PricingContext(UUID.randomUUID(), true, BUSINESS, LOCATION, 10_000, 0, 0, List.of(), NOW), promotions, NO_USAGE, Map.of(), NO_USAGE);
+            new PricingContext(UUID.randomUUID(), true, BUSINESS, LOCATION, List.of(Offers.dish(10_000)), 0, 0, List.of(), NOW, ZoneOffset.UTC), promotions, NO_USAGE, Map.of(), NO_USAGE);
         var later = PricingEngine.price(
-            new PricingContext(UUID.randomUUID(), true, BUSINESS, LOCATION, 10_000, 0, 0, List.of(), NOW.plus(Duration.ofDays(1))), promotions, NO_USAGE, Map.of(), NO_USAGE);
+            new PricingContext(UUID.randomUUID(), true, BUSINESS, LOCATION, List.of(Offers.dish(10_000)), 0, 0, List.of(), NOW.plus(Duration.ofDays(1)), ZoneOffset.UTC), promotions, NO_USAGE, Map.of(), NO_USAGE);
 
         assertThat(regular.discounts()).isEmpty();
         assertThat(newcomer.discounts()).singleElement().satisfies(discount -> assertThat(discount.label()).isEqualTo("First"));
@@ -248,7 +249,7 @@ class PricingEngineTests {
     @Test
     void aPausedOrEndedPromotionNeverApplies() {
         var paused = Offers.vendorPromotion(fixed(DiscountTarget.FOOD, 500));
-        paused.pause(PromotionOwner.PLATFORM, NOW);
+        paused.pause(PromotionOwner.PLATFORM, "Checked by Naddina", NOW);
         var ended = Offers.vendorPromotion(fixed(DiscountTarget.FOOD, 500));
         ended.end(NOW);
 
@@ -257,7 +258,7 @@ class PricingEngineTests {
 
     @Test
     void promotionLimitsPerCustomerTotalAndBudget() {
-        var details = new PromotionDetails(null, "Limited", null, PromotionScope.PLATFORM_WIDE, List.of(), PromotionAudience.EVERYONE, fixed(DiscountTarget.FOOD, 1_000), Funding.platform(), 1, 100, 5_000L, Offers.OPEN, 0);
+        var details = new PromotionDetails(null, "Limited", null, PromotionScope.PLATFORM_WIDE, List.of(), PromotionAudience.EVERYONE, fixed(DiscountTarget.FOOD, 1_000), Funding.platform(), 1, 100, 5_000L, Offers.OPEN, 0, PromotionOccasion.OTHER, PromotionSelection.wholeMenu(), null);
         var promotion = Offers.with(details, PromotionOwner.PLATFORM);
         var context = order(10_000, 0, 0);
 
@@ -294,7 +295,7 @@ class PricingEngineTests {
                 coupons.add(Offers.consentedCoupon(Offers.couponDetails(code, terms, funding)));
                 codes.add(code);
             }
-            var context = new PricingContext(UUID.randomUUID(), random.nextBoolean(), BUSINESS, LOCATION, food, delivery, commission, codes, NOW);
+            var context = new PricingContext(UUID.randomUUID(), random.nextBoolean(), BUSINESS, LOCATION, List.of(Offers.dish(food)), delivery, commission, codes, NOW, ZoneOffset.UTC);
 
             var byCode = new java.util.HashMap<String, Coupon>();
             coupons.forEach(coupon -> byCode.put(coupon.code(), coupon));

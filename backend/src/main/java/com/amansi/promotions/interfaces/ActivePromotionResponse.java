@@ -26,6 +26,6 @@ public record ActivePromotionResponse(
         return new ActivePromotionResponse(
             promotion.id(), promotion.name(), promotion.details().description(), terms.target(), terms.kind(), terms.value(),
             terms.maxDiscount(), terms.minimumOrder(), promotion.audience() == PromotionAudience.NEW_CUSTOMERS,
-            promotion.window().until());
+            promotion.details().window().until());
     }
 }

@@ -5,8 +5,8 @@ class OpeningDay {
 
   factory OpeningDay.fromJson(Map<String, dynamic> json) => OpeningDay(
     weekday: _codes.indexOf(json['dayOfWeek'] as String) + 1,
-    opensAt: _minutesOf(json['opensAt'] as String),
-    closesAt: _minutesOf(json['closesAt'] as String),
+    opensAt: minutesOf(json['opensAt'] as String),
+    closesAt: minutesOf(json['closesAt'] as String),
   );
 
   static const wholeWeek = [
@@ -32,7 +32,7 @@ class OpeningDay {
       if (day.isOpen) day.toJson(),
   ];
 
-  static int _minutesOf(String clock) {
+  static int minutesOf(String clock) {
     final parts = clock.split(':');
     return int.parse(parts[0]) * 60 + int.parse(parts[1]);
   }

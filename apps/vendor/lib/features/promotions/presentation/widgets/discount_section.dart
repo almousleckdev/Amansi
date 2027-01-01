@@ -9,24 +9,46 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/discount_kind.dart';
 import '../drafts/discount_draft.dart';
 import '../words/offer_amount.dart';
-import 'limit_field.dart';
 
-class DiscountSection extends StatelessWidget {
+class DiscountSection extends StatefulWidget {
   const DiscountSection({super.key, required this.draft});
-
-  static final _percentFormatters = [FilteringTextInputFormatter.allow(RegExp(r'^\d{0,3}([.,]\d{0,2})?'))];
 
   final DiscountDraft draft;
 
+  @override
+  State<DiscountSection> createState() => _DiscountSectionState();
+}
+
+class _DiscountSectionState extends State<DiscountSection> {
+  static const _usualPercentages = ['10', '20', '30'];
+  static const _another = '';
+  static final _percentFormatters = [FilteringTextInputFormatter.allow(RegExp(r'^\d{0,3}([.,]\d{0,2})?'))];
+
+  late bool _writes = _isUnusual;
+
+  DiscountDraft get _draft => widget.draft;
+
+  bool get _isUnusual => _draft.value.text.isNotEmpty && !_usualPercentages.contains(_draft.value.text);
+
   String? _problem(AppLocalizations l10n) {
-    if (draft.isValueZero) return l10n.amountAboveZero;
-    return draft.isPercentageTooHigh ? l10n.percentageTooHigh : null;
+    if (_draft.isValueZero) return l10n.amountAboveZero;
+    return _draft.isPercentageTooHigh ? l10n.percentageTooHigh : null;
+  }
+
+  void _choosePercentage(String percentage) {
+    setState(() => _writes = percentage == _another);
+    _draft.value.text = percentage;
+  }
+
+  void _chooseKind(DiscountKind kind) {
+    setState(() => _writes = false);
+    _draft.chooseKind(kind);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final percentage = draft.isPercentage;
+    final percentage = _draft.isPercentage;
     return ApplicationSection(
       title: l10n.offerDiscountSection,
       children: [
@@ -37,27 +59,29 @@ class DiscountSection extends StatelessWidget {
             DiscountKind.percentage => l10n.percentageChoice,
             DiscountKind.fixed => l10n.fixedChoice,
           },
-          isSelected: (kind) => kind == draft.kind,
-          onSelected: draft.chooseKind,
+          isSelected: (kind) => kind == _draft.kind,
+          onSelected: _chooseKind,
         ),
-        ApplicationLabel(
-          label: percentage ? l10n.percentageLabel : l10n.discountAmountLabel,
-          child: ApplicationTextField(
-            controller: draft.value,
-            hint: '0',
-            keyboardType: TextInputType.numberWithOptions(decimal: percentage),
-            inputFormatters: percentage ? _percentFormatters : wholeAmountFormatters,
-            unit: percentage ? '%' : offerCurrencySymbol,
-            error: _problem(l10n),
+        if (percentage)
+          ChipChoice(
+            label: l10n.percentageLabel,
+            choices: const [..._usualPercentages, _another],
+            describe: (value) => value == _another ? l10n.anotherPercentage : l10n.minusPercent(value),
+            isSelected: (value) => value == _another ? _writes : !_writes && value == _draft.value.text,
+            onSelected: _choosePercentage,
           ),
-        ),
-        if (percentage) LimitField(label: l10n.maxDiscountLabel, field: draft.maxDiscount, unit: offerCurrencySymbol),
-        LimitField(
-          label: l10n.minimumOrderLabel,
-          field: draft.minimumOrder,
-          hint: l10n.noMinimum,
-          unit: offerCurrencySymbol,
-        ),
+        if (!percentage || _writes)
+          ApplicationLabel(
+            label: percentage ? l10n.percentageLabel : l10n.discountAmountLabel,
+            child: ApplicationTextField(
+              controller: _draft.value,
+              hint: '0',
+              keyboardType: TextInputType.numberWithOptions(decimal: percentage),
+              inputFormatters: percentage ? _percentFormatters : wholeAmountFormatters,
+              unit: percentage ? '%' : offerCurrencySymbol,
+              error: _problem(l10n),
+            ),
+          ),
         MutedNote(l10n.discountCostNote),
       ],
     );

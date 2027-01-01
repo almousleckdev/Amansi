@@ -4,9 +4,10 @@ import type { DiscountTarget } from "./discount-target";
 import type { DiscountKind } from "./discount-kind";
 import type { FundingParty } from "./funding-party";
 import type { PromotionAudience } from "./promotion-audience";
+import type { PromotionCoverage } from "./promotion-coverage";
 import type { PromotionScope } from "./promotion-scope";
 
-export type Promotion = OfferTerms & {
+export type Promotion = OfferTerms & PromotionCoverage & {
   id: string;
   name: string;
   description: string | null;
@@ -31,6 +32,7 @@ type OfferTerms = {
   validUntil: string;
   status: OfferStatus;
   rejectionReason: string | null;
+  pauseReason: string | null;
   uses: number;
   amountGiven: number;
   createdAt: string;

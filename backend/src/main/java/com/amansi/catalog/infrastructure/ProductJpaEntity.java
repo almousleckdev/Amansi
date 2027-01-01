@@ -47,6 +47,9 @@ public class ProductJpaEntity {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
+    @Column(name = "price_raised_at")
+    private Instant priceRaisedAt;
+
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @OrderBy("displayOrder asc")
     @Fetch(FetchMode.SUBSELECT)
@@ -83,6 +86,7 @@ public class ProductJpaEntity {
     public String getBasePriceCurrency() { return basePriceCurrency; }
     public String getStatus() { return status; }
     public Instant getCreatedAt() { return createdAt; }
+    public Instant getPriceRaisedAt() { return priceRaisedAt; }
     public List<OptionGroupJpaEntity> getOptionGroups() { return optionGroups; }
     public List<ProductImageJpaEntity> getImages() { return images; }
 
@@ -91,6 +95,7 @@ public class ProductJpaEntity {
     public void setDescription(String description) { this.description = description; }
     public void setBasePriceMinorUnits(long basePriceMinorUnits) { this.basePriceMinorUnits = basePriceMinorUnits; }
     public void setBasePriceCurrency(String basePriceCurrency) { this.basePriceCurrency = basePriceCurrency; }
+    public void setPriceRaisedAt(Instant priceRaisedAt) { this.priceRaisedAt = priceRaisedAt; }
     public void setStatus(String status) { this.status = status; }
 
     public void addOptionGroup(OptionGroupJpaEntity optionGroup) {

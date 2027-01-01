@@ -22,7 +22,7 @@ public class StorefrontSeed {
     public void reset() {
         DeadlockRetry.run(() -> jdbc.execute("""
             truncate paymentscommission.payment_webhook_event, paymentscommission.payment, paymentscommission.tip,
-                promotions.coupon_redemption, promotions.promotion_application, promotions.promotion_location,
+                promotions.coupon_redemption, promotions.promotion_application, promotions.promotion_location, promotions.promotion_item,
                 promotions.coupon, promotions.promotion, promotions.campaign,
                 cartordering.order_discount, cartordering.order_line_option, cartordering.order_line, cartordering.orders,
                 cartordering.cart_line_option, cartordering.cart_line, cartordering.cart,
