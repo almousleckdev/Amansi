@@ -77,7 +77,7 @@ void main() {
   testWidgets('says so when the restaurant does not take bookings', (tester) async {
     await _pump(tester, FakeBookingRepository(), acceptsBookings: false);
 
-    expect(find.text(_l10n(tester).bookingNotAcceptingMessage), findsOneWidget);
+    expect(find.text('Ce restaurant ne prend pas de réservation en ligne pour le moment.'), findsOneWidget);
     expect(find.text(_l10n(tester).bookingHeroAction), findsNothing);
   });
 

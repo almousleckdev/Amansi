@@ -34,6 +34,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -479,5 +480,68 @@ class PromotionControllerIntegrationTests extends PostgresRedisIntegrationTest {
         resumeExpecting("/api/v1/admin/campaigns/" + id, manager, "ACTIVE");
         act(path + "/pause", owner, 200);
         resumeExpecting(path, owner, "ACTIVE");
+    }
+
+    private void remove(String path, String token, int expected) throws Exception {
+        mockMvc.perform(delete(path).header("Authorization", token)).andExpect(status().is(expected));
+    }
+
+    private void expectListed(String path, String token, int count) throws Exception {
+        mockMvc.perform(get(path).header("Authorization", token))
+            .andExpect(jsonPath("$.items", hasSize(count)))
+            .andExpect(jsonPath("$.total").value(count));
+    }
+
+    @Test
+    void anEndedPromotionLeavesTheListOfTheRestaurantAndStaysWithTheAdmins() throws Exception {
+        var id = create(VENDOR_PROMOTIONS, owner, promotion("Midi", "PERCENTAGE", 1000));
+        remove(VENDOR_PROMOTIONS + "/" + id, owner, 409);
+
+        act(VENDOR_PROMOTIONS + "/" + id + "/end", owner, 200);
+        remove(VENDOR_PROMOTIONS + "/" + id, staff, 403);
+        remove(VENDOR_PROMOTIONS + "/" + id, otherOwner, 404);
+        expectListed(VENDOR_PROMOTIONS, owner, 1);
+        remove(VENDOR_PROMOTIONS + "/" + id, owner, 204);
+
+        expectListed(VENDOR_PROMOTIONS, owner, 0);
+        expectListed(ADMIN_PROMOTIONS, manager, 1);
+        remove(VENDOR_PROMOTIONS + "/" + id, owner, 204);
+    }
+
+    @Test
+    void aPromotionWhoseDatesHavePassedCanBeRemovedAndNeverComesBack() throws Exception {
+        var over = promotion("Hier", "PERCENTAGE", 1000);
+        over.put("validFrom", Instant.now().minus(Duration.ofDays(3)).toString());
+        over.put("validUntil", Instant.now().minus(Duration.ofDays(1)).toString());
+        var id = create(VENDOR_PROMOTIONS, owner, over);
+        act(VENDOR_PROMOTIONS + "/" + id + "/submit", owner, 200);
+
+        remove(VENDOR_PROMOTIONS + "/" + id, owner, 204);
+
+        expectListed(VENDOR_PROMOTIONS, owner, 0);
+        act(VENDOR_PROMOTIONS + "/" + id + "/pause", owner, 409);
+        mockMvc.perform(get(ADMIN_PROMOTIONS).header("Authorization", manager))
+            .andExpect(jsonPath("$.items[0].status").value("ENDED"));
+    }
+
+    @Test
+    void endedCouponsAndCampaignsAreRemovedTheSameWay() throws Exception {
+        var coupon = promotion("Bamako", "PERCENTAGE", 1000);
+        coupon.put("code", "BAMAKO10");
+        var couponId = create(VENDOR_COUPONS, owner, coupon);
+        var campaigns = "/api/v1/vendor/campaigns";
+        var campaignId = create(campaigns, owner, Map.of(
+            "name", "Ramadan", "validFrom", Instant.now().toString(),
+            "validUntil", Instant.now().plus(Duration.ofDays(3)).toString()));
+
+        for (var path : List.of(VENDOR_COUPONS + "/" + couponId, campaigns + "/" + campaignId)) {
+            remove(path, owner, 409);
+            act(path + "/end", owner, 200);
+            remove(path, owner, 204);
+        }
+
+        expectListed(VENDOR_COUPONS, owner, 0);
+        expectListed(campaigns, owner, 0);
+        expectListed(ADMIN_COUPONS, manager, 1);
     }
 }

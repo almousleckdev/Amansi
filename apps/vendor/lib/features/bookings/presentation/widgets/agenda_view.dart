@@ -1,3 +1,4 @@
+import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,14 +7,23 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/booking_agenda.dart';
 import '../providers/agenda_provider.dart';
 import '../refresh_bookings.dart';
+import '../../data/vendor_booking.dart';
 import 'agenda_booking_row.dart';
 import 'agenda_day_strip.dart';
 import 'busy_hours_card.dart';
 
 class AgendaView extends ConsumerWidget {
-  const AgendaView({super.key});
+  const AgendaView({super.key, required this.notices});
 
-  List<Widget> _day(AppLocalizations l10n, BookingAgenda? agenda) {
+  final List<Widget> notices;
+
+  static String _summary(BuildContext context, List<VendorBooking> bookings) {
+    final guests = bookings.fold(0, (total, entry) => total + entry.booking.partySize);
+    return AppLocalizations.of(context).dayBookings(bookings.length, BookingStrings.of(context).guests(guests));
+  }
+
+  List<Widget> _day(BuildContext context, BookingAgenda? agenda) {
+    final l10n = AppLocalizations.of(context);
     if (agenda == null || agenda.bookings.isEmpty) {
       return [
         AmansiEmptyState(
@@ -24,9 +34,8 @@ class AgendaView extends ConsumerWidget {
       ];
     }
     return [
-      BusyHoursCard(hours: agenda.hours, seats: agenda.seats),
-      const SizedBox(height: AmansiSpacing.m),
       AmansiSectionCard(
+        title: _summary(context, agenda.bookings),
         child: Column(
           children: [
             for (final (index, entry) in agenda.bookings.indexed) ...[
@@ -36,29 +45,28 @@ class AgendaView extends ConsumerWidget {
           ],
         ),
       ),
+      const SizedBox(height: AmansiSpacing.m),
+      BusyHoursCard(hours: agenda.hours, seats: agenda.seats),
     ];
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    return Column(
-      children: [
-        const AgendaDayStrip(),
-        Expanded(
-          child: ref
-              .watch(agendaProvider)
-              .when(
-                loading: () => const ShimmerListView(),
-                error: (error, _) => ApiErrorRetry(error: error, onRetry: () => ref.invalidate(agendaProvider)),
-                data: (agenda) => AmansiRefreshableList(
-                  onRefresh: () => refreshBookings(ref),
-                  padding: const EdgeInsets.all(AmansiSpacing.m),
-                  children: _day(l10n, agenda),
-                ),
-              ),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context, WidgetRef ref) => AmansiRefreshableList(
+    onRefresh: () => refreshBookings(ref),
+    children: [
+      ...notices,
+      const SizedBox(height: AmansiSpacing.m),
+      const AgendaDayStrip(),
+      Padding(
+        padding: const EdgeInsets.all(AmansiSpacing.m),
+        child: ref
+            .watch(agendaProvider)
+            .when(
+              loading: () => const ShimmerCard(),
+              error: (error, _) => ApiErrorRetry(error: error, onRetry: () => ref.invalidate(agendaProvider)),
+              data: (agenda) => Column(children: _day(context, agenda)),
+            ),
+      ),
+    ],
+  );
 }

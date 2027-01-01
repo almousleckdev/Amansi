@@ -1,11 +1,13 @@
 package com.amansi.promotions.interfaces;
 
 import com.amansi.identityinfrastructure.infrastructure.AuthenticatedActorContext;
+import com.amansi.promotions.application.VendorOfferRemovalService;
 import com.amansi.promotions.application.VendorPromotionService;
 import com.amansi.promotions.domain.CampaignFilter;
 import com.amansi.promotions.domain.CampaignStatus;
 import com.amansi.promotions.domain.FundingParty;
 import com.amansi.promotions.domain.OfferFilter;
+import com.amansi.promotions.domain.OfferKind;
 import com.amansi.promotions.domain.OfferStatus;
 import com.amansi.promotions.domain.PromotionOwner;
 import com.amansi.sharedkernel.Page;
@@ -13,6 +15,7 @@ import com.amansi.sharedkernel.PageRequest;
 import jakarta.validation.Valid;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -32,16 +35,18 @@ public class VendorPromotionController {
     private static final int MAX_PAGE_SIZE = 50;
 
     private final VendorPromotionService service;
+    private final VendorOfferRemovalService removal;
 
-    public VendorPromotionController(VendorPromotionService service) {
+    public VendorPromotionController(VendorPromotionService service, VendorOfferRemovalService removal) {
         this.service = service;
+        this.removal = removal;
     }
 
     @GetMapping
     public Page<PromotionResponse> list(
             @RequestParam(required = false) @Nullable OfferStatus status, @RequestParam(required = false) @Nullable String search,
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
-        return service.search(new OfferFilter(status, null, null, search), PageRequest.of(page, size, MAX_PAGE_SIZE))
+        return service.search(new OfferFilter(status, null, null, search, true), PageRequest.of(page, size, MAX_PAGE_SIZE))
             .map(PromotionResponse::from);
     }
 
@@ -74,6 +79,12 @@ public class VendorPromotionController {
     @PostMapping("/{id}/end")
     public PromotionResponse end(@PathVariable UUID id) {
         return PromotionResponse.from(service.end(id));
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void remove(@PathVariable UUID id) {
+        removal.remove(OfferKind.PROMOTION, id);
     }
 
     private static UUID currentStaff() {

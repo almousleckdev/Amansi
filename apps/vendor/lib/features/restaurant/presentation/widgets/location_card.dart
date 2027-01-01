@@ -53,7 +53,7 @@ class LocationCard extends StatelessWidget {
                 ),
                 AmansiMenuRow(
                   icon: AmansiIcons.table,
-                  title: l10n.tablesAndRulesTitle,
+                  title: l10n.bookingSetupTitle,
                   onTap: () => open(BookingSetupScreen(location: location)),
                 ),
               ],

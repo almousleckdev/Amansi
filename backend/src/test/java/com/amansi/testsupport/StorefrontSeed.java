@@ -274,6 +274,23 @@ public class StorefrontSeed {
         jdbc.update("update vendormanagement.location set booking_capacity_per_slot = ? where id = ?", capacityPerSlot, locationId);
     }
 
+    public UUID diningTable(UUID businessId, UUID locationId, int number, boolean active) {
+        var id = UUID.randomUUID();
+        jdbc.update("""
+            insert into vendormanagement.dining_table (id, business_id, location_id, number, seats, active)
+            values (?, ?, ?, ?, 4, ?)
+            """, id, businessId, locationId, number, active);
+        return id;
+    }
+
+    public void bookingsSwitchedOff(UUID businessId, UUID locationId) {
+        jdbc.update("""
+            insert into vendormanagement.booking_settings
+                (location_id, business_id, accepts_bookings, visit_minutes, min_notice_hours, largest_party)
+            values (?, ?, false, 120, 2, 20)
+            """, locationId, businessId);
+    }
+
     public UUID booking(
             UUID customerId, UUID businessId, UUID locationId, Instant startsAt, int partySize, String status) {
         var id = UUID.randomUUID();

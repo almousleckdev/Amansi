@@ -45,6 +45,11 @@ Write next to each line: OK, or what happened, with the phone model and the time
 - [ ] Answer a customer in the chat, then a review and a booking.
 - [ ] With no table saved, open Réservations: the start page appears. Add tables, then check that the client app shows "Réserver".
 - [ ] Accept a booking on another table than the proposed one, find it in the agenda, mark the customer as arrived, then free the table.
+- [ ] In the client app, open that restaurant: "Réserver" is there. Switch bookings off, reload: the message replaces it.
+- [ ] In Bookings, close bookings in the settings: the day says why customers cannot book. Open them again.
+- [ ] In "Mes tables", tap "+": a table of that size is added. Change a rule: it is still changed after closing the app.
+- [ ] "Voir comme un client" shows the same times as the client app for the same day and number of guests.
+- [ ] Read a chat, go back: Messages has no back arrow. In Promotions, swipe a finished offer left, then another right.
 - [ ] Add a booking for a customer who calls ("+" in Réservations) and find it in the agenda and on the web panel.
 - [ ] Accept a booking about two hours ahead: the card with the countdown appears on a locked Android phone and a locked iPhone, rings 30 minutes before, says the table is ready at the time, and disappears when the restaurant marks the customer as arrived.
 - [ ] Have an order and a booking at the same time: each keeps its own card, and a tap opens the right one.

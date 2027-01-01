@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../tokens/amansi_colors.dart';
 import '../tokens/amansi_spacing.dart';
 import 'amansi_back_button.dart';
+import 'amansi_can_go_back.dart';
 import 'amansi_platform.dart';
 
 class AmansiAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -31,8 +32,7 @@ class AmansiAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget _titleContent() =>
       titleWidget ?? Text(title ?? '', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600));
 
-  Widget? _leading(BuildContext context) =>
-      leading ?? (Navigator.of(context).canPop() ? const AmansiBackButton() : null);
+  Widget? _leading(BuildContext context) => leading ?? (amansiCanGoBack(context) ? const AmansiBackButton() : null);
 
   Widget _leadingWithTitle(Widget? resolvedLeading) => Row(
     mainAxisSize: MainAxisSize.min,

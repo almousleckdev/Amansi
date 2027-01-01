@@ -125,4 +125,10 @@ void main() {
     expect(await offers.act(testCoupon(), OfferAction.submit), OfferStatus.pendingApproval);
     expect((server.method, server.path), ('POST', '/api/v1/vendor/coupons/bamako/submit'));
   });
+
+  test('a finished offer is removed from its own list', () async {
+    await offers.remove(testCampaign());
+
+    expect((server.method, server.path), ('DELETE', '/api/v1/vendor/campaigns/${testCampaign().record.id}'));
+  });
 }

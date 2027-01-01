@@ -90,6 +90,9 @@ class PromotionJdbcRepository implements PromotionRepository {
             conditions.append(" and p.status = :status");
             parameters.addValue("status", filter.status().name());
         }
+        if (filter.hidingRemoved()) {
+            conditions.append(" and p.removed_at is null");
+        }
         if (filter.owner() != null) {
             conditions.append(" and p.owner = :owner");
             parameters.addValue("owner", filter.owner().name());

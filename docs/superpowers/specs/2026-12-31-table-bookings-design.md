@@ -123,6 +123,19 @@ Each step is its own branch and pull request, tests first.
 
 Parts 3b (reminders), 4 (parties) and 6 (customer app) follow.
 
+## Simpler screens in the restaurant app
+
+Approved by the Project Owner on 2026-12-31 (design canvas, page "Réservations plus simples"), after the first screens were
+found confusing on a phone. No rule above changes.
+
+- **The day** is the first screen: whether customers can book and why not, the requests to answer, the days, the bookings.
+  Requests and history are lists of their own.
+- **Settings** is one page: bookings open or closed, "Voir comme un client", tables, opening hours, rules.
+- **Each change is saved at once.** If the server refuses, the former value comes back with the reason.
+- **Tables** are grouped by size, one square each. "+" adds the next number with that size. Unused tables are apart.
+- **Rules** are questions with an example. A value saved before that is not in the short list stays shown and kept.
+- **"Voir comme un client"** reads the same public list of free times as the customer app, so the two cannot differ.
+
 ## Tests that must exist
 
 - 19:00 for two hours refuses the same table at 20:00 and 20:30, and allows 21:00.

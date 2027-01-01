@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../adaptive/amansi_can_go_back.dart';
 import '../adaptive/amansi_back_button.dart';
 import '../adaptive/amansi_icon_button.dart';
 import '../icons/amansi_icons.dart';
@@ -7,7 +8,14 @@ import '../tokens/amansi_colors.dart';
 import '../tokens/amansi_spacing.dart';
 
 class AmansiAuthLayout extends StatelessWidget {
-  const AmansiAuthLayout({super.key, required this.title, required this.children, this.description, this.header, this.footer});
+  const AmansiAuthLayout({
+    super.key,
+    required this.title,
+    required this.children,
+    this.description,
+    this.header,
+    this.footer,
+  });
 
   static const _topBarHeight = 48.0;
 
@@ -48,7 +56,7 @@ class AmansiAuthLayout extends StatelessWidget {
                     height: _topBarHeight,
                     child: Padding(
                       padding: const EdgeInsets.only(left: AmansiSpacing.s),
-                      child: Navigator.of(context).canPop() ? _leave(context) : null,
+                      child: amansiCanGoBack(context) ? _leave(context) : null,
                     ),
                   ),
                   Expanded(

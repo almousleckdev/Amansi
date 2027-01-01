@@ -7,6 +7,18 @@ class BookingSetup {
   final BookingSettings settings;
   final List<DiningTable> tables;
 
+  BookingSetup withSettings(BookingSettings settings) => BookingSetup(settings: settings, tables: tables);
+
+  List<DiningTable> get unused => _byNumber(tables.where((table) => !table.active));
+
+  Map<int, List<DiningTable>> get bySize {
+    final sizes = {for (final table in _inUse) table.table.seats}.toList()..sort();
+    return {for (final seats in sizes) seats: _byNumber(_inUse.where((table) => table.table.seats == seats))};
+  }
+
+  static List<DiningTable> _byNumber(Iterable<DiningTable> tables) =>
+      [...tables]..sort((one, other) => one.table.number.compareTo(other.table.number));
+
   Iterable<DiningTable> get _inUse => tables.where((table) => table.active);
 
   int get tablesInUse => _inUse.length;

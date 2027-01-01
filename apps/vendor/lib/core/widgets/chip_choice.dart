@@ -5,29 +5,37 @@ import 'package:flutter/widgets.dart';
 class ChipChoice<T> extends StatelessWidget {
   const ChipChoice({
     super.key,
-    required this.label,
+    this.label,
     required this.choices,
     required this.describe,
     required this.isSelected,
     required this.onSelected,
+    this.backgroundColor = AmansiColors.surface,
   });
 
-  final String label;
+  final String? label;
   final Iterable<T> choices;
   final String Function(T choice) describe;
   final bool Function(T choice) isSelected;
   final ValueChanged<T> onSelected;
+  final Color backgroundColor;
 
   @override
-  Widget build(BuildContext context) => ApplicationLabel(
-    label: label,
-    child: Wrap(
+  Widget build(BuildContext context) {
+    final chips = Wrap(
       spacing: AmansiSpacing.s,
       runSpacing: AmansiSpacing.s,
       children: [
         for (final choice in choices)
-          AmansiFilterChip(label: describe(choice), selected: isSelected(choice), onTap: () => onSelected(choice)),
+          AmansiFilterChip(
+            label: describe(choice),
+            selected: isSelected(choice),
+            backgroundColor: backgroundColor,
+            onTap: () => onSelected(choice),
+          ),
       ],
-    ),
-  );
+    );
+    final label = this.label;
+    return label == null ? chips : ApplicationLabel(label: label, child: chips);
+  }
 }

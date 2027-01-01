@@ -38,4 +38,11 @@ class FakeOfferRepository implements OfferRepository {
     actions.add('${action.apiName} ${offer.record.id}');
     return answer;
   }
+
+  @override
+  Future<void> remove(Offer offer) async {
+    if (actionFailure case final failure?) throw failure;
+    actions.add('remove ${offer.record.id}');
+    offers = offers.where((known) => known.record.id != offer.record.id).toList();
+  }
 }

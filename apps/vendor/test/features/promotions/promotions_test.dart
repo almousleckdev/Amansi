@@ -84,6 +84,61 @@ void main() {
     expect(find.text('En cours'), findsNothing);
   });
 
+  Future<void> swipe(WidgetTester tester, String title, double distance) async {
+    await tester.drag(find.text(title), Offset(distance, 0));
+    await tester.pumpAndSettle();
+  }
+
+  for (final distance in [-380.0, 380.0]) {
+    testWidgets('a finished offer is swiped away by $distance', (tester) async {
+      app.offers.offers = [testPromotion(record: testRecord('fini', status: OfferStatus.ended))];
+      await open(tester);
+
+      await swipe(tester, 'Midi à petit prix', distance);
+      await tap(tester, 'Annuler');
+      expect(app.offers.actions, isEmpty);
+      expect(find.text('Midi à petit prix'), findsOneWidget);
+
+      await swipe(tester, 'Midi à petit prix', distance);
+      await tap(tester, 'Retirer');
+      expect(app.offers.actions, ['remove fini']);
+      expect(find.text('Midi à petit prix'), findsNothing);
+    }, variant: bothPlatforms);
+  }
+
+  testWidgets('a running offer cannot be swiped away', (tester) async {
+    app.offers.offers = [testPromotion()];
+    await open(tester);
+    await swipe(tester, 'Midi à petit prix', -380);
+    expect(find.text('Retirer'), findsNothing);
+    expect(find.textContaining('Glissez une offre'), findsNothing);
+  });
+
+  testWidgets('an offer whose dates have passed is swiped away too', (tester) async {
+    app.offers.offers = [testPromotion()];
+    app.now = testPeriod.end.add(const Duration(days: 1));
+    await open(tester);
+    expect(find.textContaining('Glissez une offre'), findsOneWidget);
+
+    await swipe(tester, 'Midi à petit prix', -380);
+    await tap(tester, 'Retirer');
+
+    expect(app.offers.actions, hasLength(1));
+  });
+
+  testWidgets('an offer the server keeps comes back in the list', (tester) async {
+    app.offers
+      ..offers = [testPromotion(record: testRecord('fini', status: OfferStatus.ended))]
+      ..actionFailure = const ApiException(kind: ApiErrorKind.network);
+    await open(tester);
+
+    await swipe(tester, 'Midi à petit prix', -380);
+    await tap(tester, 'Retirer');
+
+    expect(find.text('Midi à petit prix'), findsOneWidget);
+    await letMessageGo(tester);
+  });
+
   testWidgets('a new offer is saved as a draft', (tester) async {
     await open(tester);
     await tap(tester, 'Nouvelle offre');

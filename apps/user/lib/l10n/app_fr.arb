@@ -689,7 +689,6 @@
   "restaurantTabBook": "Réserver",
   "myBookingsTitle": "Mes réservations",
   "newBookingTitle": "Réserver une table",
-  "bookingNotAcceptingMessage": "Ce restaurant ne prend pas encore de réservations de table.",
   "bookingDateLabel": "Date",
   "bookingChooseDate": "Choisir une date",
   "bookingDoneAction": "OK",

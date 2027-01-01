@@ -23,6 +23,8 @@ abstract interface class BookingRepository {
 
   Future<List<TableChoice>> tableChoices(String bookingId);
 
+  Future<List<SlotDto>> timesForClients(String locationId, DateTime day, int guests);
+
   Future<List<SlotDto>> freeTimes(String locationId, DateTime day, int guests);
 
   Future<List<TableChoice>> freeTables(String locationId, DateTime startsAt, int guests);

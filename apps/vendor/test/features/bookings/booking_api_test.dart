@@ -73,6 +73,17 @@ void main() {
     expect(tables.single.proposed, isTrue);
   });
 
+  test('the times customers see are read where the customer app reads them', () async {
+    server.nextResponse = [
+      {'startsAt': '2026-12-31T19:30:00Z', 'available': true, 'remainingSeats': 6},
+    ];
+    final times = await bookings.timesForClients('l1', DateTime.utc(2026, 12, 31), 2);
+
+    expect(server.path, '/api/v1/customer/storefront/locations/l1/booking-slots');
+    expect(server.queryParameters, {'date': '2026-12-31', 'partySize': 2});
+    expect(times, hasLength(1));
+  });
+
   test('the waiting requests are counted', () async {
     server.nextResponse = {'REQUESTS': 3, 'UPCOMING': 1, 'HISTORY': 9};
 

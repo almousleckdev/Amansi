@@ -67,8 +67,21 @@ class ApiBookingRepository implements BookingRepository {
       '$_root/free-times',
       queryParameters: {'locationId': locationId, 'date': formatOperatingDate(day), 'partySize': guests},
     );
-    return [for (final slot in response.data as List<dynamic>) SlotDto.fromJson(slot as Map<String, dynamic>)];
+    return _times(response.data);
   }
+
+  @override
+  Future<List<SlotDto>> timesForClients(String locationId, DateTime day, int guests) async {
+    final response = await _client.get(
+      '${ApiActor.customer.apiRoot}/storefront/locations/$locationId/booking-slots',
+      queryParameters: {'date': formatOperatingDate(day), 'partySize': guests},
+    );
+    return _times(response.data);
+  }
+
+  static List<SlotDto> _times(Object? data) => [
+    for (final slot in data as List<dynamic>) SlotDto.fromJson(slot as Map<String, dynamic>),
+  ];
 
   @override
   Future<List<TableChoice>> freeTables(String locationId, DateTime startsAt, int guests) async {

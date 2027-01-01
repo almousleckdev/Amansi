@@ -37,7 +37,7 @@ public class AdminCampaignController {
             @RequestParam(required = false) @Nullable CampaignStatus status, @RequestParam(required = false) @Nullable PromotionOwner owner,
             @RequestParam(required = false) @Nullable String search,
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
-        return service.search(new CampaignFilter(status, owner, search), PageRequest.of(page, size, MAX_PAGE_SIZE)).map(CampaignResponse::from);
+        return service.search(new CampaignFilter(status, owner, search, false), PageRequest.of(page, size, MAX_PAGE_SIZE)).map(CampaignResponse::from);
     }
 
     @PostMapping

@@ -29,6 +29,10 @@ class RestaurantLocation {
 
   bool get online => status == LocationStatus.open;
 
+  int get daysOpen => openingDays.where((day) => day.isOpen).length;
+
+  bool get hasOpeningHours => daysOpen > 0;
+
   RestaurantLocation copyWith({RestaurantAddress? address, LocationStatus? status, List<OpeningDay>? openingDays}) =>
       RestaurantLocation(
         id: id,

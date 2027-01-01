@@ -79,10 +79,6 @@ public class Location {
         this.bookingCapacityPerSlot = capacityPerSlot;
     }
 
-    public boolean takesBookings() {
-        return bookingCapacityPerSlot > 0;
-    }
-
     public void open(Instant now, boolean businessIsActive) {
         if (!businessIsActive) {
             throw new DomainException("cannot open a location while its business is not ACTIVE");

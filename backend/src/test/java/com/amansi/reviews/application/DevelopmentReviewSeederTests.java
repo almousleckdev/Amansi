@@ -1,5 +1,9 @@
 package com.amansi.reviews.application;
 
+import com.amansi.vendormanagement.application.BookableLocations;
+import com.amansi.testsupport.BookingRules;
+import com.amansi.vendormanagement.domain.DiningTableRepository;
+import com.amansi.vendormanagement.domain.BookingSettings;
 import com.amansi.vendormanagement.application.SubscriptionService;
 import com.amansi.reviews.domain.Review;
 import com.amansi.reviews.domain.ReviewRepository;
@@ -92,7 +96,8 @@ class DevelopmentReviewSeederTests {
             }
         };
         return new StorefrontLocationQueryService(
-            reader, Clock.fixed(NOW, ZoneOffset.UTC), DeliveryAreaPolicy.enforcing(), new NearbyPolicy(10_000), mock(SubscriptionService.class), mock(com.amansi.platformadmin.application.CategoryQueryService.class));
+            reader, Clock.fixed(NOW, ZoneOffset.UTC), DeliveryAreaPolicy.enforcing(), new NearbyPolicy(10_000), mock(SubscriptionService.class), mock(com.amansi.platformadmin.application.CategoryQueryService.class),
+            new BookableLocations(BookingRules.everywhere(BookingSettings.usual()), mock(DiningTableRepository.class)));
     }
 
     private static DevelopmentReviewSeeder seeder(List<UUID> locations, InMemoryReviews reviews) {

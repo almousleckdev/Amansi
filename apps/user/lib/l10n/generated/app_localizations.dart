@@ -2540,12 +2540,6 @@ abstract class AppLocalizations {
   /// **'Réserver une table'**
   String get newBookingTitle;
 
-  /// No description provided for @bookingNotAcceptingMessage.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ce restaurant ne prend pas encore de réservations de table.'**
-  String get bookingNotAcceptingMessage;
-
   /// No description provided for @bookingDateLabel.
   ///
   /// In fr, this message translates to:

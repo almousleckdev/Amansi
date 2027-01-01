@@ -1,7 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/providers/network_providers.dart';
-import '../../data/booking_setup.dart';
 
-final bookingSetupProvider = FutureProvider.autoDispose.family<BookingSetup, String>(
-  (ref, locationId) => ref.watch(bookingSetupRepositoryProvider).setupOf(locationId),
+import '../../data/booking_setup.dart';
+import 'booking_setup_controller.dart';
+
+final bookingSetupProvider = AsyncNotifierProvider.autoDispose.family<BookingSetupController, BookingSetup, String>(
+  BookingSetupController.new,
 );
