@@ -12,9 +12,11 @@ import '../../data/table_visit.dart';
 import '../../data/visit_outcome.dart';
 import '../providers/table_visit_provider.dart';
 import '../widgets/cash_received_card.dart';
+import '../widgets/table_company.dart';
 import '../widgets/table_order_actions.dart';
 import '../widgets/table_visit_actions.dart';
 import '../widgets/table_visit_header.dart';
+import '../widgets/waiter_call_panel.dart';
 
 class TableVisitScreen extends ConsumerStatefulWidget {
   const TableVisitScreen({super.key, required this.visitId});
@@ -42,6 +44,11 @@ class _TableVisitScreenState extends ConsumerState<TableVisitScreen> with Period
     final account = ref.watch(vendorAccountProvider).valueOrNull;
     return [
       TableVisitHeader(visit: visit, now: ref.watch(clockProvider)()),
+      if (visit.openCall case final call?)
+        AmansiSectionCard(
+          child: WaiterCallPanel(visitId: visit.id, call: call),
+        ),
+      if (visit.waiting.isNotEmpty || visit.isShared) TableCompany(visit: visit),
       if (visit.outcome == VisitOutcome.leftUnpaid)
         AmansiReasonCard(
           title: '${l10n.leftUnpaidLabel}, ${visit.unpaidAmount.format(l10n.localeName)}',
@@ -51,6 +58,7 @@ class _TableVisitScreenState extends ConsumerState<TableVisitScreen> with Period
         TableOrderCard(
           key: ValueKey(order.id),
           order: order,
+          orderedBy: visit.isShared ? visit.personOf(order.orderedBy)?.name : null,
           actions: order.isInProgress
               ? TableOrderActions(tableNumber: visit.tableNumber, order: order, canCancel: true)
               : null,

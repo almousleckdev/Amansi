@@ -14,6 +14,8 @@ TableOrder testTableOrder(
   String? reason,
   bool unanswered = false,
   bool refundable = false,
+  String? orderedBy,
+  String? paidBy,
   required DateTime placedAt,
 }) {
   MoneyDto cfa(int amount) => MoneyDto(amountMinorUnits: amount, currency: 'XOF');
@@ -40,6 +42,8 @@ TableOrder testTableOrder(
     unanswered: unanswered,
     reason: reason,
     refundable: refundable,
+    orderedBy: orderedBy,
+    paidBy: paidBy,
     paymentDeadline: status == TableOrderStatus.pendingPayment ? placedAt.add(wait) : null,
     answerDeadline: status == TableOrderStatus.placed ? placedAt.add(wait) : null,
   );

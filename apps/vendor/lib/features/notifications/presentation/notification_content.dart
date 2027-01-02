@@ -1,6 +1,7 @@
 import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_push/amansi_push.dart';
+import 'package:amansi_table_orders/amansi_table_orders.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
@@ -110,6 +111,18 @@ class NotificationContent extends InboxNotice {
         AmansiColors.success,
         l10n.notificationTableBillPaidTitle(tableNumber),
         l10n.notificationTableBillPaidMessage,
+      ),
+      NotificationType.tableJoinAsked => (
+        AmansiIcons.personAdd,
+        AmansiColors.primary,
+        l10n.notificationTableJoinAskedTitle(tableNumber),
+        l10n.notificationTableJoinAskedMessage,
+      ),
+      NotificationType.tableWaiterCalled => (
+        AmansiIcons.table,
+        AmansiColors.accent,
+        l10n.notificationTableWaiterCalledTitle(tableNumber),
+        TableOrderStrings.of(context).callReason(TableCallReason.parse(params['reason'] ?? '')),
       ),
       NotificationType.bookingRequested => (
         AmansiIcons.calendar,

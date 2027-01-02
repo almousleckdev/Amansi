@@ -41,10 +41,34 @@ void main() {
       ),
     );
 
-    for (final text in ['ACI 2000', 'Retiré', 'Votre réponse', 'Modifier']) {
+    for (final text in ['Livraison, ACI 2000', 'Retiré', 'Votre réponse', 'Modifier']) {
       expect(find.text(text), findsOneWidget);
     }
     expect(find.text('Réponse du restaurant'), findsNothing);
+  });
+
+  testWidgets('a review after a visit says so and shows the marks that were given', (tester) async {
+    final visit = ReviewDto.fromJson({
+      'id': 'r',
+      'reviewerName': 'Awa T.',
+      'rating': 5,
+      'kind': 'ON_SITE',
+      'marks': {'food': 5, 'service': 3, 'atmosphere': null},
+      'createdAt': now.toIso8601String(),
+    });
+    await tester.pumpWidget(
+      reviewTestApp(
+        ReviewCard(
+          review: visit.withReply(ReviewReplyDto(body: 'Merci !', repliedAt: now)),
+          now: now,
+        ),
+      ),
+    );
+
+    expect(find.text('Sur place'), findsOneWidget);
+    expect(find.text('Plats'), findsOneWidget);
+    expect(find.text('Service'), findsOneWidget);
+    expect(find.text('Ambiance'), findsNothing);
   });
 
   testWidgets('a reviewer without a name still has an avatar', (tester) async {

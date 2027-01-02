@@ -1,7 +1,11 @@
+import 'package:amansi_reviews/amansi_reviews.dart';
+
 class OrderReviewDto {
   const OrderReviewDto({
     required this.id,
-    required this.orderId,
+    this.orderId,
+    this.kind = ReviewKind.delivery,
+    this.marks,
     required this.rating,
     this.comment,
     this.driverRating,
@@ -16,7 +20,9 @@ class OrderReviewDto {
 
   factory OrderReviewDto.fromJson(Map<String, dynamic> json) => OrderReviewDto(
     id: json['id'] as String,
-    orderId: json['orderId'] as String,
+    orderId: json['orderId'] as String?,
+    kind: ReviewKind.parse(json['kind']),
+    marks: VisitMarks.maybeFromJson(json['marks']),
     rating: (json['rating'] as num).toInt(),
     comment: json['comment'] as String?,
     driverRating: (json['driverRating'] as num?)?.toInt(),
@@ -30,7 +36,9 @@ class OrderReviewDto {
   );
 
   final String id;
-  final String orderId;
+  final String? orderId;
+  final ReviewKind kind;
+  final VisitMarks? marks;
   final int rating;
   final String? comment;
   final int? driverRating;

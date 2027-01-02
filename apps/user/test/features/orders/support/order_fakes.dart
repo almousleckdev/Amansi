@@ -1,11 +1,13 @@
 import 'package:amansi_live_tracking/amansi_live_tracking.dart';
 import 'package:amansi_network/amansi_network.dart';
+import 'package:amansi_reviews/amansi_reviews.dart';
 import 'package:flutter/widgets.dart';
 import 'package:user_app/features/orders/data/delivery_tracking_repository.dart';
 import 'package:user_app/features/orders/data/order_review_dto.dart';
 import 'package:user_app/features/orders/data/order_review_repository.dart';
 import 'package:user_app/features/orders/data/order_review_submission.dart';
 import 'package:user_app/features/orders/data/tracking_dto.dart';
+import 'package:user_app/features/orders/data/visit_to_review.dart';
 
 class FakeDeliveryTrackingRepository implements DeliveryTrackingRepository {
   final Map<String, TrackingDto?> trackings = {};
@@ -39,6 +41,19 @@ class FakeOrderReviewRepository implements OrderReviewRepository {
 
   @override
   Future<List<OrderReviewDto>> mine() async => reviews.values.toList();
+
+  final List<VisitToReview> visits = [];
+
+  @override
+  Future<List<VisitToReview>> visitsToReview() async => [...visits];
+
+  @override
+  Future<OrderReviewDto> writeForVisit(String visitId, OrderReviewSubmission submission) async {
+    if (writeError != null) throw writeError!;
+    submitted.add(submission);
+    visits.removeWhere((visit) => visit.id == visitId);
+    return OrderReviewDto(id: 'review-2', rating: submission.rating, kind: ReviewKind.onSite, marks: submission.marks);
+  }
 
   @override
   Future<OrderReviewDto> write(String orderId, OrderReviewSubmission submission) async {

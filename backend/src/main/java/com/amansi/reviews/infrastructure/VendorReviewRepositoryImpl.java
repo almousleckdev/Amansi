@@ -50,7 +50,8 @@ class VendorReviewRepositoryImpl implements VendorReviewRepository {
             conditions.append(filter.answered() ? " and p.review_id is not null" : " and p.review_id is null");
         }
         var items = jdbc.query("""
-            select r.id, r.customer_id, r.location_id, l.name as location_name, r.reviewer_name, r.rating, r.comment, r.created_at, r.hidden_at,
+            select r.id, r.customer_id, r.location_id, l.name as location_name, r.reviewer_name, r.rating, r.visit_id, r.food_rating,
+                   r.service_rating, r.atmosphere_rating, r.comment, r.created_at, r.hidden_at,
                    p.body, p.replied_at, p.updated_at,
                    exists (select 1 from reviews.review_report x
                            where x.review_id = r.id and x.reporter_type = 'VENDOR') as reported
@@ -58,7 +59,8 @@ class VendorReviewRepositoryImpl implements VendorReviewRepository {
             parameters,
             (rs, rowNum) -> new VendorReviewView(
                 (UUID) rs.getObject("id"), (UUID) rs.getObject("customer_id"), (UUID) rs.getObject("location_id"),
-                rs.getString("location_name"), rs.getString("reviewer_name"), rs.getInt("rating"), rs.getString("comment"),
+                rs.getString("location_name"), rs.getString("reviewer_name"), rs.getInt("rating"), ReviewRows.kindOf(rs),
+                ReviewRows.marksOf(rs), rs.getString("comment"),
                 rs.getTimestamp("created_at").toInstant(), rs.getTimestamp("hidden_at") != null,
                 rs.getString("body") == null
                     ? null

@@ -6,6 +6,7 @@ import 'review_photo_strip.dart';
 import 'review_reply_box.dart';
 import 'reviewer_avatar.dart';
 import 'strings/review_strings.dart';
+import 'visit_marks_list.dart';
 
 class ReviewCard extends StatelessWidget {
   const ReviewCard({
@@ -47,8 +48,10 @@ class ReviewCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(review.reviewerName, style: const TextStyle(fontWeight: FontWeight.w600)),
-                    if (place case final place?)
-                      Text(place, style: const TextStyle(color: AmansiColors.textMuted, fontSize: 12)),
+                    Text(
+                      [strings.kind(review.kind), ?place].join(', '),
+                      style: const TextStyle(color: AmansiColors.textMuted, fontSize: 12),
+                    ),
                     const SizedBox(height: AmansiSpacing.xs),
                     AmansiStarRating(value: review.rating, size: 14),
                   ],
@@ -63,6 +66,10 @@ class ReviewCard extends StatelessWidget {
             ],
           ),
           if (notice case final notice?) ...[const SizedBox(height: AmansiSpacing.s), notice],
+          if (review.marks case final marks?) ...[
+            const SizedBox(height: AmansiSpacing.s),
+            VisitMarksList(marks: marks),
+          ],
           if (review.comment case final comment?) ...[const SizedBox(height: AmansiSpacing.s), Text(comment)],
           if (review.imageUrls.isNotEmpty) ...[
             const SizedBox(height: AmansiSpacing.s),

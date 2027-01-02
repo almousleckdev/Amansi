@@ -41,7 +41,8 @@ class ReviewServiceTests {
     private final CustomerProfileService customers = mock(CustomerProfileService.class);
     private final ReviewRepository repository = mock(ReviewRepository.class);
     private final ReviewService service =
-        new ReviewService(orders, deliveries, customers, repository, event -> { }, new MutableClock(NOW));
+        new ReviewService(
+            orders, deliveries, repository, new ReviewDesk(customers, repository, event -> { }), new MutableClock(NOW));
 
     @BeforeEach
     void aDeliveredOrderWithADriverAndANamedCustomer() {

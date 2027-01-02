@@ -94,6 +94,30 @@ class NotificationContent extends InboxNotice {
         l10n.notificationTableServedTitle,
         l10n.notificationTableServedBody(restaurant),
       ),
+      NotificationType.tableJoinAsked => (
+        AmansiIcons.personAdd,
+        AmansiColors.primary,
+        l10n.notificationTableJoinAskedTitle,
+        l10n.notificationTableJoinAskedBody,
+      ),
+      NotificationType.tableJoinAccepted => (
+        AmansiIcons.table,
+        AmansiColors.success,
+        l10n.notificationTableJoinAcceptedTitle,
+        l10n.notificationTableJoinAcceptedBody(restaurant),
+      ),
+      NotificationType.tableJoinRefused => (
+        AmansiIcons.cancelled,
+        AmansiColors.danger,
+        l10n.notificationTableJoinRefusedTitle,
+        l10n.notificationTableJoinRefusedBody(restaurant),
+      ),
+      NotificationType.tableWaiterComing => (
+        AmansiIcons.table,
+        AmansiColors.primary,
+        l10n.notificationTableWaiterComingTitle,
+        l10n.notificationTableWaiterComingBody(restaurant),
+      ),
       NotificationType.tableOrderRefused => (
         AmansiIcons.cancelled,
         AmansiColors.danger,
@@ -147,6 +171,12 @@ class NotificationContent extends InboxNotice {
         AmansiColors.danger,
         l10n.notificationBookingUnansweredTitle,
         l10n.notificationBookingUnansweredBody(restaurant),
+      ),
+      NotificationType.visitReviewAsked => (
+        AmansiIcons.review,
+        AmansiColors.primary,
+        l10n.notificationVisitReviewTitle,
+        l10n.notificationVisitReviewBody(restaurant),
       ),
       NotificationType.reviewReply => (
         AmansiIcons.review,

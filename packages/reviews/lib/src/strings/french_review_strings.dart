@@ -1,3 +1,4 @@
+import '../review_kind.dart';
 import '../review_report_reason.dart';
 import 'review_strings.dart';
 
@@ -6,6 +7,21 @@ class FrenchReviewStrings extends ReviewStrings {
 
   @override
   String get restaurantReply => 'Réponse du restaurant';
+
+  @override
+  String kind(ReviewKind kind) => switch (kind) {
+    ReviewKind.delivery => 'Livraison',
+    ReviewKind.onSite => 'Sur place',
+  };
+
+  @override
+  String get food => 'Plats';
+
+  @override
+  String get service => 'Service';
+
+  @override
+  String get atmosphere => 'Ambiance';
 
   @override
   String get reportAction => 'Signaler';

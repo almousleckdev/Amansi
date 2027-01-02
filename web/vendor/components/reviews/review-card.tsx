@@ -3,7 +3,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { StarRating } from "@/components/reviews/star-rating";
-import { formatReviewDate } from "@/lib/reviews/presentation";
+import { VisitMarksList } from "@/components/reviews/visit-marks-list";
+import { REVIEW_KIND_LABELS, formatReviewDate } from "@/lib/reviews/presentation";
 import type { VendorReview } from "@/lib/reviews/vendor-review";
 import { cn } from "@/lib/utils";
 
@@ -27,7 +28,7 @@ export function ReviewCard({ review, canRespond, onReply, onReport }: ReviewCard
         <div className="min-w-0 flex-1">
           <p className="truncate font-medium">{review.reviewerName}</p>
           <p className="truncate text-xs text-muted-foreground">
-            {review.locationName} · {formatReviewDate(review.createdAt)}
+            {REVIEW_KIND_LABELS[review.kind]}, {review.locationName} · {formatReviewDate(review.createdAt)}
           </p>
         </div>
         <StarRating value={review.rating} />
@@ -38,6 +39,8 @@ export function ReviewCard({ review, canRespond, onReply, onReport }: ReviewCard
           Removed by Naddina
         </Badge>
       ) : null}
+
+      <VisitMarksList marks={review.marks} />
 
       {review.comment ? <p className="text-sm">{review.comment}</p> : <p className="text-sm text-muted-foreground">No comment.</p>}
 

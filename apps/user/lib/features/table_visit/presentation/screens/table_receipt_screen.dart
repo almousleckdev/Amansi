@@ -22,7 +22,7 @@ class TableReceiptScreen extends ConsumerStatefulWidget {
 class _TableReceiptScreenState extends ConsumerState<TableReceiptScreen> {
   final _receipt = GlobalKey();
 
-  String _fileName(AppLocalizations l10n) => '${l10n.receiptTitle} ${widget.visit.paidOrders.first.reference}';
+  String _fileName(AppLocalizations l10n) => '${l10n.receiptTitle} ${widget.visit.ordersIPaid.first.reference}';
 
   Future<void> _share() {
     final l10n = AppLocalizations.of(context);
@@ -31,7 +31,7 @@ class _TableReceiptScreenState extends ConsumerState<TableReceiptScreen> {
       ref,
       of: _receipt,
       fileName: _fileName(l10n),
-      text: l10n.receiptShareText(visit.restaurant.businessName, visit.paid.format(l10n.localeName)),
+      text: l10n.receiptShareText(visit.restaurant.businessName, visit.paidByMe.format(l10n.localeName)),
     );
   }
 

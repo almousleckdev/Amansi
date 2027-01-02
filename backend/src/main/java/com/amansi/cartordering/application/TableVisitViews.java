@@ -25,7 +25,8 @@ final class TableVisitViews {
             .collect(Collectors.groupingBy(TableOrder::visitId));
         return visits.stream()
             .map(visit -> new TableVisitView(
-                visit, new TableBill(byVisit.getOrDefault(visit.id(), List.of())), open.get(visit.id()), null))
+                visit, new TableBill(byVisit.getOrDefault(visit.id(), List.of())), open.get(visit.id()), null,
+                TableCompanyView.unknown(visit.id())))
             .toList();
     }
 }

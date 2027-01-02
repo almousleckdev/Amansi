@@ -26,12 +26,7 @@ public record TableVisit(
 
     public TableVisit free(TableBill bill, UUID staffAccountId, Instant now) {
         requireOpen();
-        bill.requireNothingInProgress();
-        if (!bill.dueInCash().isZero()) {
-            throw new ConflictException(
-                "cash is still due at this table", "TABLE_CASH_DUE",
-                Map.of("due", bill.dueInCash().amountMinorUnits()));
-        }
+        bill.requireNothingLeft();
         var outcome = bill.paid().isZero() ? TableVisitOutcome.NOTHING_ORDERED : TableVisitOutcome.SETTLED;
         return closedWith(new VisitClosing(now, outcome, 0, null, staffAccountId));
     }

@@ -1,3 +1,4 @@
+import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_live_tracking/amansi_live_tracking.dart';
 import 'package:amansi_realtime/testing.dart';
 import 'package:flutter/material.dart';
@@ -58,7 +59,7 @@ class OrdersHarness {
         ...overrides,
       ],
       child: MaterialApp(
-        theme: ThemeData(platform: platform),
+        theme: AmansiTheme.material().copyWith(platform: platform),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('fr'),

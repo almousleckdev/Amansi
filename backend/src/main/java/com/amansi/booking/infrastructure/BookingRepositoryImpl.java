@@ -242,6 +242,17 @@ class BookingRepositoryImpl implements BookingRepository {
             SELECT + " where id in (:ids) order by starts_at, id", Map.of("ids", ids), BookingRepositoryImpl::mapRow));
     }
 
+    @Override
+    public List<Booking> acceptedAt(UUID locationId, Instant from, Instant to) {
+        return withItems(named.query(
+            SELECT + """
+                 where location_id = :locationId and status = 'ACCEPTED' and starts_at between :from and :to
+                order by starts_at, id
+                """,
+            new MapSqlParameterSource("locationId", locationId).addValue("from", Timestamp.from(from))
+                .addValue("to", Timestamp.from(to)), BookingRepositoryImpl::mapRow));
+    }
+
     private List<Booking> withItems(List<BookingRow> rows) {
         if (rows.isEmpty()) {
             return List.of();

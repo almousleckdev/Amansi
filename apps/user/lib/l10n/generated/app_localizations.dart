@@ -827,13 +827,13 @@ abstract class AppLocalizations {
   /// No description provided for @myReviewsEmpty.
   ///
   /// In fr, this message translates to:
-  /// **'Vous n\'avez encore noté aucune commande'**
+  /// **'Vous n\'avez encore donné aucun avis'**
   String get myReviewsEmpty;
 
   /// No description provided for @myReviewsEmptyMessage.
   ///
   /// In fr, this message translates to:
-  /// **'Les avis que vous laissez après une livraison apparaissent ici.'**
+  /// **'Les avis que vous laissez après une livraison ou une visite apparaissent ici.'**
   String get myReviewsEmptyMessage;
 
   /// No description provided for @myReviewsRiderLabel.
@@ -1379,7 +1379,7 @@ abstract class AppLocalizations {
   /// No description provided for @bookingRemindersSubtitle.
   ///
   /// In fr, this message translates to:
-  /// **'La veille, puis sur l\'écran verrouillé avant l\'heure de votre table'**
+  /// **'La veille, avant l\'heure de votre table, puis pour donner votre avis'**
   String get bookingRemindersSubtitle;
 
   /// No description provided for @notificationReviewReplyTitle.
@@ -3395,7 +3395,7 @@ abstract class AppLocalizations {
   /// No description provided for @ordersToReviewEmpty.
   ///
   /// In fr, this message translates to:
-  /// **'Aucune commande à évaluer'**
+  /// **'Rien à évaluer pour le moment'**
   String get ordersToReviewEmpty;
 
   /// No description provided for @ordersRefundsEmpty.
@@ -5054,6 +5054,192 @@ abstract class AppLocalizations {
   /// **'Voir ma table'**
   String get tableSeeMyTable;
 
+  /// No description provided for @tableJoinMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette table est déjà ouverte. Demandez à rejoindre vos amis.'**
+  String get tableJoinMessage;
+
+  /// No description provided for @tableJoinAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejoindre la table'**
+  String get tableJoinAction;
+
+  /// No description provided for @tableJoinSentTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande envoyée'**
+  String get tableJoinSentTitle;
+
+  /// No description provided for @tableJoinSentMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une personne de la table ou le restaurant va vous accepter.'**
+  String get tableJoinSentMessage;
+
+  /// No description provided for @tableJoinCancelAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler la demande'**
+  String get tableJoinCancelAction;
+
+  /// No description provided for @tableJoinRefused.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre demande n\'a pas été acceptée.'**
+  String get tableJoinRefused;
+
+  /// No description provided for @tableJoinUnanswered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personne n\'a répondu. Vous pouvez demander de nouveau.'**
+  String get tableJoinUnanswered;
+
+  /// No description provided for @tableJoinClosedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre demande n\'a pas été acceptée. Parlez au serveur.'**
+  String get tableJoinClosedMessage;
+
+  /// No description provided for @tableJoinRequestNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette personne pourra commander et voir vos plats.'**
+  String get tableJoinRequestNote;
+
+  /// No description provided for @tableFullMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette table est complète.'**
+  String get tableFullMessage;
+
+  /// No description provided for @tableLeaveAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quitter la table'**
+  String get tableLeaveAction;
+
+  /// No description provided for @tableLeaveTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quitter cette table ?'**
+  String get tableLeaveTitle;
+
+  /// No description provided for @tableLeaveMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne verrez plus les plats de vos amis.'**
+  String get tableLeaveMessage;
+
+  /// No description provided for @tableStayAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rester'**
+  String get tableStayAction;
+
+  /// No description provided for @tablePayBeforeLeavingMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payez vos plats avant de quitter la table.'**
+  String get tablePayBeforeLeavingMessage;
+
+  /// No description provided for @tableShareWhole.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toute la table'**
+  String get tableShareWhole;
+
+  /// No description provided for @tableShareWithFriends.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount}, avec les plats de {names}'**
+  String tableShareWithFriends(String amount, String names);
+
+  /// No description provided for @tableShareNotServed.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount}, quand tous les plats seront servis'**
+  String tableShareNotServed(String amount);
+
+  /// No description provided for @tableFriendIsPaying.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} est en train de payer.'**
+  String tableFriendIsPaying(String name);
+
+  /// No description provided for @tablePaymentInProgressMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une autre personne est en train de payer.'**
+  String get tablePaymentInProgressMessage;
+
+  /// No description provided for @tableCallWaiterTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appeler le serveur'**
+  String get tableCallWaiterTitle;
+
+  /// No description provided for @tableCallWaiterAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appeler'**
+  String get tableCallWaiterAction;
+
+  /// No description provided for @tableWaiterTold.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le serveur est prévenu : {reason}'**
+  String tableWaiterTold(String reason);
+
+  /// No description provided for @tableWaiterComing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le serveur arrive : {reason}'**
+  String tableWaiterComing(String reason);
+
+  /// No description provided for @tableOrderBeforeCallingMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandez d\'abord, puis appelez le serveur.'**
+  String get tableOrderBeforeCallingMessage;
+
+  /// No description provided for @tableAlreadyCalledMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le serveur est déjà prévenu.'**
+  String get tableAlreadyCalledMessage;
+
+  /// No description provided for @tableReadyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bienvenue, votre table est prête'**
+  String get tableReadyTitle;
+
+  /// No description provided for @tableArrivalNoted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre arrivée est notée.'**
+  String get tableArrivalNoted;
+
+  /// No description provided for @tableYoursIsElsewhere.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Votre table est la {numbers}.} other{Vos tables sont les {numbers}.}}'**
+  String tableYoursIsElsewhere(int count, String numbers);
+
+  /// No description provided for @tableBookedDishesReady.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Votre plat choisi est déjà dans votre commande.} other{Vos {count} plats choisis sont déjà dans votre commande.}}'**
+  String tableBookedDishesReady(int count);
+
+  /// No description provided for @tableBookedDishesMissing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus au menu aujourd\'hui : {names}'**
+  String tableBookedDishesMissing(String names);
+
   /// No description provided for @tableInUseMessage.
   ///
   /// In fr, this message translates to:
@@ -5089,6 +5275,72 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Un prix vient de changer. Choisissez de nouveau vos plats.'**
   String get tablePricesChangedMessage;
+
+  /// No description provided for @visitReviewTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Évaluez votre visite'**
+  String get visitReviewTitle;
+
+  /// No description provided for @notificationTableJoinAskedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quelqu\'un veut rejoindre la table'**
+  String get notificationTableJoinAskedTitle;
+
+  /// No description provided for @notificationTableJoinAskedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrez la table pour accepter ou refuser.'**
+  String get notificationTableJoinAskedBody;
+
+  /// No description provided for @notificationTableJoinAcceptedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous êtes à table'**
+  String get notificationTableJoinAcceptedTitle;
+
+  /// No description provided for @notificationTableJoinAcceptedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez commander chez {restaurant}.'**
+  String notificationTableJoinAcceptedBody(String restaurant);
+
+  /// No description provided for @notificationTableJoinRefusedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande refusée'**
+  String get notificationTableJoinRefusedTitle;
+
+  /// No description provided for @notificationTableJoinRefusedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne pouvez pas rejoindre cette table chez {restaurant}.'**
+  String notificationTableJoinRefusedBody(String restaurant);
+
+  /// No description provided for @notificationTableWaiterComingTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le serveur arrive'**
+  String get notificationTableWaiterComingTitle;
+
+  /// No description provided for @notificationTableWaiterComingBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'{restaurant} a vu votre appel.'**
+  String notificationTableWaiterComingBody(String restaurant);
+
+  /// No description provided for @notificationVisitReviewTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment s\'est passé votre repas ?'**
+  String get notificationVisitReviewTitle;
+
+  /// No description provided for @notificationVisitReviewBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Donnez votre avis sur {restaurant}.'**
+  String notificationVisitReviewBody(String restaurant);
 
   /// No description provided for @receiptTitle.
   ///

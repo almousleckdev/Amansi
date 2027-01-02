@@ -4,8 +4,10 @@ import 'package:flutter/material.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../booking/presentation/screens/booking_screen.dart';
 import '../../../orders/presentation/screens/order_tracking_screen.dart';
+import '../../../orders/presentation/screens/orders_screen.dart';
 import '../../../referrals/presentation/screens/invite_friends_screen.dart';
 import '../../../restaurant/presentation/screens/restaurant_screen.dart';
+import '../../../table_visit/presentation/screens/table_visit_screen.dart';
 import '../../data/notification_dto.dart';
 import '../notification_content.dart';
 
@@ -33,6 +35,11 @@ class NotificationDetailScreen extends StatelessWidget {
     ];
     final (actionLabel, destination) = switch ((orderId, params['bookingId'], params['locationId'])) {
       (final id?, _, _) => (l10n.notificationOpenOrder, OrderTrackingScreen(orderId: id)),
+      _ when params['visitId'] != null => (l10n.tableSeeMyTable, TableVisitScreen(visitId: params['visitId']!)),
+      _ when params['visitToReviewId'] != null => (
+        l10n.reviewAction,
+        const OrdersScreen(initialTab: OrdersScreen.toReviewTab),
+      ),
       (_, final id?, _) => (l10n.notificationOpenBooking, BookingScreen(bookingId: id)),
       (_, _, final id?) => (l10n.notificationOpenRestaurant, RestaurantScreen(locationId: id)),
       _ when notification.type?.isAboutInvitations ?? false => (

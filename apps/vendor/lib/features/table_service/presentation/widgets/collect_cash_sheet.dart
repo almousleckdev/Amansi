@@ -1,5 +1,6 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
+import 'package:amansi_table_orders/amansi_table_orders.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -16,17 +17,20 @@ import '../cash_suggestions.dart';
 import '../table_error_message.dart';
 
 class CollectCashSheet extends ConsumerStatefulWidget {
-  const CollectCashSheet({super.key, required this.visit});
+  const CollectCashSheet({super.key, required this.visit, this.person});
 
-  static Future<bool> show(BuildContext context, TableVisit visit) async =>
+  static Future<bool> show(BuildContext context, TableVisit visit, {TablePerson? person}) async =>
       await showAmansiModalSheet<bool>(
         context: context,
         backgroundColor: AmansiColors.surface,
-        builder: (_) => CollectCashSheet(visit: visit),
+        builder: (_) => CollectCashSheet(visit: visit, person: person),
       ) ??
       false;
 
   final TableVisit visit;
+  final TablePerson? person;
+
+  MoneyDto get due => person?.dueInCash ?? visit.dueInCash;
 
   @override
   ConsumerState<CollectCashSheet> createState() => _CollectCashSheetState();
@@ -37,11 +41,11 @@ class _CollectCashSheetState extends ConsumerState<CollectCashSheet> with ApiAct
   final TextEditingController _typed = TextEditingController();
   late int? _chosen = _due;
 
-  int get _due => widget.visit.dueInCash.amountMinorUnits;
+  int get _due => widget.due.amountMinorUnits;
 
   int get _given => _chosen ?? int.tryParse(_typed.text) ?? 0;
 
-  MoneyDto _money(int amount) => MoneyDto(amountMinorUnits: amount, currency: widget.visit.dueInCash.currency);
+  MoneyDto _money(int amount) => MoneyDto(amountMinorUnits: amount, currency: widget.due.currency);
 
   @override
   void dispose() {
@@ -57,9 +61,10 @@ class _CollectCashSheetState extends ConsumerState<CollectCashSheet> with ApiAct
           .changeTable(
             (tables) => tables.collect(
               widget.visit.id,
-              due: widget.visit.dueInCash,
+              due: widget.due,
               given: _money(_given),
               requestId: _requestId,
+              personId: widget.person?.id,
             ),
           ),
       describe: tableErrorMessage,
@@ -86,7 +91,12 @@ class _CollectCashSheetState extends ConsumerState<CollectCashSheet> with ApiAct
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            HeadlineAmount(label: l10n.cashSheetTitle(widget.visit.tableNumber), amount: widget.visit.dueInCash),
+            HeadlineAmount(
+              label: widget.person == null
+                  ? l10n.cashSheetTitle(widget.visit.tableNumber)
+                  : l10n.cashSheetPersonTitle(TableOrderStrings.of(context).nameOf(widget.person!)),
+              amount: widget.due,
+            ),
             const SizedBox(height: AmansiSpacing.m),
             ChipChoice<int?>(
               label: l10n.customerGivesLabel,

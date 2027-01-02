@@ -55,8 +55,10 @@ describe("describeNotification", () => {
     ["TABLE_ORDER_UNANSWERED", "Order closed at table 6", "Order AMS-1 got no answer in time and was cancelled."],
     ["TABLE_CASH_ASKED", "Table 6 wants to pay in cash", "Collect the cash at the table."],
     ["TABLE_BILL_PAID", "Table 6 has paid", "The customer paid in the app."],
+    ["TABLE_JOIN_ASKED", "Someone wants to join table 6", "Accept or decline in the Naddina restaurant app."],
+    ["TABLE_WAITER_CALLED", "Table 6 is calling the waiter", "Water or cutlery."],
   ])("names the table of a table order: %s", (type, title, body) => {
-    expect(describeNotification({ type, params: { orderReference: "AMS-1", tableNumber: "6" } })).toMatchObject({ title, body });
+    expect(describeNotification({ type, params: { orderReference: "AMS-1", tableNumber: "6", reason: "WATER_OR_CUTLERY" } })).toMatchObject({ title, body });
   });
 
   it("says until when an overdue subscription can be paid", () => {

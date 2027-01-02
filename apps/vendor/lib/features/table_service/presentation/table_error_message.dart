@@ -14,6 +14,8 @@ String tableErrorMessage(BuildContext context, ApiException failure) {
     'TABLE_CASH_DUE' => l10n.tableCashDueMessage,
     'CASH_DUE_CHANGED' => l10n.cashDueChangedMessage,
     'CASH_ALREADY_COLLECTED' => l10n.cashAlreadyCollectedMessage,
+    'TABLE_FULL' => l10n.tableFullMessage,
+    'TABLE_JOIN_OVER' ||
     'TABLE_ORDER_ANSWERED' ||
     'TABLE_ORDER_CHANGED' ||
     'TABLE_NOTHING_DUE' ||

@@ -2,7 +2,8 @@ import { Eye, EyeOff, Flag } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { StarRating } from "@/components/moderation/star-rating";
-import { formatReviewDate } from "@/lib/reviews/presentation";
+import { VisitMarksList } from "@/components/moderation/visit-marks-list";
+import { REVIEW_KIND_LABELS, formatReviewDate } from "@/lib/reviews/presentation";
 import type { AdminReview } from "@/lib/reviews/admin-review";
 import type { ReviewsAbout } from "@/lib/reviews/reviews-about";
 import { cn } from "@/lib/utils";
@@ -28,7 +29,7 @@ export function ReviewModerationCard({ review, about, canModerate, onHide, onRes
             {review.reviewerName} <span className="font-normal text-muted-foreground">on {review.businessName}</span>
           </p>
           <p className="text-xs text-muted-foreground">
-            {review.locationName} · {formatReviewDate(review.createdAt)}
+            {REVIEW_KIND_LABELS[review.kind]}, {review.locationName} · {formatReviewDate(review.createdAt)}
           </p>
         </div>
         <StarRating value={headlineRating} />
@@ -43,6 +44,8 @@ export function ReviewModerationCard({ review, about, canModerate, onHide, onRes
           </Badge>
         ) : null}
       </div>
+
+      {riderView ? null : <VisitMarksList marks={review.marks} />}
 
       {headlineComment ? <p className="text-sm">{headlineComment}</p> : <p className="text-sm text-muted-foreground">No comment.</p>}
 

@@ -62,8 +62,30 @@ class ApiTableServiceRepository implements TableServiceRepository {
       );
 
   @override
-  Future<void> collect(String visitId, {required MoneyDto due, required MoneyDto given, required String requestId}) =>
-      _send('table-visits/$visitId/cash', {'amount': due.toJson(), 'tendered': given.toJson(), 'requestId': requestId});
+  Future<void> collect(
+    String visitId, {
+    required MoneyDto due,
+    required MoneyDto given,
+    required String requestId,
+    String? personId,
+  }) => _send('table-visits/$visitId/cash', {
+    'amount': due.toJson(),
+    'tendered': given.toJson(),
+    'requestId': requestId,
+    'personId': ?personId,
+  });
+
+  @override
+  Future<void> answerJoinRequest(String visitId, String requestId, {required bool accept}) =>
+      _client.post('$_root/table-visits/$visitId/join-requests/$requestId/${accept ? 'accept' : 'refuse'}');
+
+  @override
+  Future<void> removePerson(String visitId, String personId) =>
+      _client.post('$_root/table-visits/$visitId/people/$personId/remove');
+
+  @override
+  Future<void> answerCall(String visitId, String callId) =>
+      _client.post('$_root/table-visits/$visitId/calls/$callId/answer');
 
   @override
   Future<void> correct(String visitId, String collectionId, String reason) =>

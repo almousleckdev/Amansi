@@ -31,16 +31,19 @@ public class TableOrderService {
     private final StorefrontMenuQueryService menus;
     private final TableOrderTransactions transactions;
     private final TableOrderSystemRepository system;
+    private final TableCompanyViews company;
     private final Clock clock;
 
     public TableOrderService(
             ScannedTableQuery tables, StorefrontLocationQueryService locations, StorefrontMenuQueryService menus,
-            TableOrderTransactions transactions, TableOrderSystemRepository system, Clock clock) {
+            TableOrderTransactions transactions, TableOrderSystemRepository system,
+            TableCompanyViews company, Clock clock) {
         this.tables = tables;
         this.locations = locations;
         this.menus = menus;
         this.transactions = transactions;
         this.system = system;
+        this.company = company;
         this.clock = clock;
     }
 
@@ -77,16 +80,17 @@ public class TableOrderService {
 
     public TableVisitView get(UUID customerId, UUID visitId) {
         var view = transactions.get(customerId, visitId);
-        return new TableVisitView(
-            view.visit(), view.bill(), view.openPayment(), locations.find(view.visit().locationId(), null).orElse(null));
+        return company.seenBy(customerId, List.of(view)).getFirst()
+            .at(locations.find(view.visit().locationId(), null).orElse(null));
     }
 
     public List<TableVisitView> open(UUID customerId) {
-        return transactions.open(customerId);
+        return company.seenBy(customerId, transactions.open(customerId));
     }
 
     public Page<TableVisitView> list(UUID customerId, PageRequest pageRequest) {
-        return transactions.list(customerId, pageRequest);
+        var page = transactions.list(customerId, pageRequest);
+        return new Page<>(company.seenBy(customerId, page.items()), page.page(), page.size(), page.total());
     }
 
     private PublicLocation locationOf(UUID locationId) {

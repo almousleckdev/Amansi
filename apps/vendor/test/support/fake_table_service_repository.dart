@@ -100,8 +100,9 @@ class FakeTableServiceRepository implements TableServiceRepository {
     required MoneyDto due,
     required MoneyDto given,
     required String requestId,
+    String? personId,
   }) async {
-    _act('collect $visitId ${due.amountMinorUnits} ${given.amountMinorUnits}');
+    _act(['collect $visitId ${due.amountMinorUnits} ${given.amountMinorUnits}', ?personId].join(' '));
     final known = await visit(visitId);
     _replace(
       testVisit(
@@ -147,4 +148,14 @@ class FakeTableServiceRepository implements TableServiceRepository {
     _act('staff $allowed');
     return staffCollects = allowed;
   }
+
+  @override
+  Future<void> answerJoinRequest(String visitId, String requestId, {required bool accept}) async =>
+      _act('${accept ? 'let in' : 'turn away'} $requestId');
+
+  @override
+  Future<void> removePerson(String visitId, String personId) async => _act('remove $personId');
+
+  @override
+  Future<void> answerCall(String visitId, String callId) async => _act('answer $callId');
 }

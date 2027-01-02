@@ -21,6 +21,8 @@ class TableOrder {
     this.refundable = false,
     this.paymentDeadline,
     this.answerDeadline,
+    this.orderedBy,
+    this.paidBy,
   });
 
   factory TableOrder.fromJson(Map<String, dynamic> json) {
@@ -44,6 +46,8 @@ class TableOrder {
       refundable: json['refundable'] as bool,
       paymentDeadline: time('paymentDeadline'),
       answerDeadline: time('answerDeadline'),
+      orderedBy: json['orderedBy'] as String?,
+      paidBy: json['paidBy'] as String?,
     );
   }
 
@@ -68,6 +72,8 @@ class TableOrder {
   final bool refundable;
   final DateTime? paymentDeadline;
   final DateTime? answerDeadline;
+  final String? orderedBy;
+  final String? paidBy;
 
   bool get isPaid => paidAt != null;
 

@@ -44,6 +44,10 @@ class MyReviewCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                     ),
+                    Text(
+                      ReviewStrings.of(context).kind(review.kind),
+                      style: const TextStyle(fontSize: 12, color: AmansiColors.textMuted),
+                    ),
                     const SizedBox(height: AmansiSpacing.xs),
                     AmansiStarRating(value: review.rating, size: 14),
                   ],
@@ -56,6 +60,10 @@ class MyReviewCard extends StatelessWidget {
                 ),
             ],
           ),
+          if (review.marks case final marks?) ...[
+            const SizedBox(height: AmansiSpacing.s),
+            VisitMarksList(marks: marks),
+          ],
           if (comment != null) ...[
             const SizedBox(height: AmansiSpacing.s),
             Text(comment, style: const TextStyle(fontSize: 14)),

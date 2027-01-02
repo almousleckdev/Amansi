@@ -14,6 +14,6 @@ public record VendorTableOrderResponse(
         return new VendorTableOrderResponse(
             described.visit().id(), described.visit().tableNumber(), described.visit().locationName(),
             VendorOrderCustomerResponse.from(described.customer()),
-            TableOrderResponse.from(described.order(), windows));
+            TableOrderResponse.from(described.order(), windows, null, null));
     }
 }

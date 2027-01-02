@@ -3,10 +3,12 @@ package com.amansi.cartordering.application;
 import com.amansi.cartordering.domain.OrderReference;
 import com.amansi.cartordering.domain.TableBill;
 import com.amansi.cartordering.domain.TableBillPaymentRepository;
+import com.amansi.cartordering.domain.TableCompanyRepository;
 import com.amansi.cartordering.domain.TableOrder;
 import com.amansi.cartordering.domain.TableOrderDraft;
 import com.amansi.cartordering.domain.TableOrderRepository;
 import com.amansi.cartordering.domain.TableOrderStatus;
+import com.amansi.cartordering.domain.TablePerson;
 import com.amansi.cartordering.domain.TableVisit;
 import com.amansi.cartordering.domain.TableVisitRepository;
 import com.amansi.customeridentity.application.CustomerScoped;
@@ -35,16 +37,18 @@ public class TableOrderTransactions {
     private final TableVisitRepository visits;
     private final TableOrderRepository orders;
     private final TableBillPaymentRepository payments;
+    private final TableCompanyRepository company;
     private final RandomGenerator random;
     private final Clock clock;
     private final ApplicationEventPublisher events;
 
     public TableOrderTransactions(
             TableVisitRepository visits, TableOrderRepository orders, TableBillPaymentRepository payments,
-            RandomGenerator random, Clock clock, ApplicationEventPublisher events) {
+            TableCompanyRepository company, RandomGenerator random, Clock clock, ApplicationEventPublisher events) {
         this.visits = visits;
         this.orders = orders;
         this.payments = payments;
+        this.company = company;
         this.random = random;
         this.clock = clock;
         this.events = events;
@@ -59,34 +63,43 @@ public class TableOrderTransactions {
     @Transactional
     @CustomerScoped
     public PlacedAtTable open(UUID customerId, TableVisit wanted, TableOrderDraft draft, TableOrderRequest request) {
-        if (visits.open(wanted)) {
-            return place(wanted, draft, request);
+        var own = visits.findOpenOfCustomer(customerId, wanted.locationId());
+        if (own.filter(visit -> !visit.tableId().equals(wanted.tableId())).isPresent()) {
+            throw elsewhere(Map.of("table", own.get().tableNumber()));
         }
-        var own = visits.findOpenOfCustomer(customerId, wanted.locationId())
-            .orElseThrow(() -> new ConflictException("this table is already in use", "TABLE_IN_USE", Map.of()));
-        if (!own.tableId().equals(wanted.tableId())) {
-            throw new ConflictException(
-                "another table is still open for this customer", "TABLE_VISIT_ELSEWHERE", Map.of("table", own.tableNumber()));
+        if (own.isPresent()) {
+            return addTo(customerId, own.get().id(), draft, request);
         }
-        return addTo(own.id(), draft, request);
+        if (!visits.open(wanted)) {
+            return visits.findOpenOfCustomer(customerId, wanted.locationId())
+                .map(opened -> addTo(customerId, opened.id(), draft, request))
+                .orElseThrow(() -> new ConflictException("this table is already in use", "TABLE_IN_USE", Map.of()));
+        }
+        if (!company.seat(TablePerson.seated(wanted, customerId, clock.instant()))) {
+            throw elsewhere(Map.of());
+        }
+        return place(wanted, customerId, draft, request);
     }
 
     @Transactional
     @CustomerScoped
     public PlacedAtTable add(UUID customerId, UUID visitId, TableOrderDraft draft, TableOrderRequest request) {
-        return addTo(visitId, draft, request);
+        return addTo(customerId, visitId, draft, request);
     }
 
-    private PlacedAtTable addTo(UUID visitId, TableOrderDraft draft, TableOrderRequest request) {
+    private PlacedAtTable addTo(UUID customerId, UUID visitId, TableOrderDraft draft, TableOrderRequest request) {
         var visit = visits.lock(visitId).orElseThrow(() -> new ResourceNotFoundException("table visit not found"));
-        var recorded = findRecorded(visit.customerId(), request);
+        var person = company.present(visitId, customerId)
+            .orElseThrow(() -> new ResourceNotFoundException("table visit not found"));
+        var recorded = findRecorded(customerId, request);
         if (recorded.isPresent()) {
             return recorded.get();
         }
         visit.requireOpen();
         new TableBill(orders.ofVisits(List.of(visitId))).requireRoomFor(draft.payment());
         visits.forgetCashRequest(visitId);
-        return place(visit, draft, request);
+        company.forgetCashRequest(person.id());
+        return place(visit, customerId, draft, request);
     }
 
     private Optional<PlacedAtTable> findRecorded(UUID customerId, TableOrderRequest request) {
@@ -97,14 +110,15 @@ public class TableOrderTransactions {
         return recorded.map(order -> new PlacedAtTable(order.visitId(), order.id()));
     }
 
-    private PlacedAtTable place(TableVisit visit, TableOrderDraft draft, TableOrderRequest request) {
+    private PlacedAtTable place(
+            TableVisit visit, UUID customerId, TableOrderDraft draft, TableOrderRequest request) {
         var now = clock.instant();
         for (int attempt = 0; attempt < MAX_REFERENCE_ATTEMPTS; attempt++) {
-            var order = TableOrder.place(visit, draft, OrderReference.generate(random), now);
+            var order = TableOrder.place(visit, customerId, draft, OrderReference.generate(random), now);
             if (orders.insert(order, request.requestId())) {
                 if (order.status() == TableOrderStatus.PLACED) {
                     events.publishEvent(new TableOrderPlaced(
-                        visit.businessId(), visit.customerId(), order.id(), visit.id(), order.reference(), visit.tableNumber()));
+                        visit.businessId(), customerId, order.id(), visit.id(), order.reference(), visit.tableNumber()));
                 }
                 return new PlacedAtTable(visit.id(), order.id());
             }
@@ -115,7 +129,7 @@ public class TableOrderTransactions {
     @Transactional
     @CustomerScoped
     public UUID cancel(UUID customerId, UUID orderId) {
-        var visitId = orders.find(orderId).map(TableOrder::visitId).orElseThrow(TableOrderTransactions::orderNotFound);
+        var visitId = ownOrder(customerId, orderId).map(TableOrder::visitId).orElseThrow(TableOrderTransactions::orderNotFound);
         var visit = visits.lock(visitId).orElseThrow(TableOrderTransactions::orderNotFound);
         var order = orders.find(orderId).orElseThrow(TableOrderTransactions::orderNotFound);
         var previous = order.status();
@@ -132,14 +146,20 @@ public class TableOrderTransactions {
     @Transactional(readOnly = true)
     @CustomerScoped
     public Optional<TableOrder> findOrder(UUID customerId, UUID orderId) {
-        return orders.find(orderId);
+        return ownOrder(customerId, orderId);
+    }
+
+    private Optional<TableOrder> ownOrder(UUID customerId, UUID orderId) {
+        return orders.find(orderId).filter(order -> order.customerId().equals(customerId));
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     @CustomerScoped
     public TableVisitView get(UUID customerId, UUID visitId) {
-        var visit = visits.find(visitId).orElseThrow(() -> new ResourceNotFoundException("table visit not found"));
-        return TableVisitViews.of(List.of(visit), orders, payments).getFirst();
+        return visits.find(visitId)
+            .map(visit -> TableVisitViews.of(List.of(visit), orders, payments).getFirst())
+            .filter(view -> !view.bill().orders().isEmpty() || company.present(visitId, customerId).isPresent())
+            .orElseThrow(() -> new ResourceNotFoundException("table visit not found"));
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -153,6 +173,11 @@ public class TableOrderTransactions {
     public Page<TableVisitView> list(UUID customerId, PageRequest pageRequest) {
         var page = visits.ofCustomer(customerId, pageRequest);
         return new Page<>(TableVisitViews.of(page.items(), orders, payments), page.page(), page.size(), page.total());
+    }
+
+    private static ConflictException elsewhere(Map<String, Object> details) {
+        return new ConflictException(
+            "another table is still open for this customer", "TABLE_VISIT_ELSEWHERE", details);
     }
 
     private static ResourceNotFoundException orderNotFound() {

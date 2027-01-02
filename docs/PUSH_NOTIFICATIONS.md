@@ -111,8 +111,8 @@ Every line is an in-app notification and a push. The lock screen never shows a n
 | Rider found, at the restaurant, order collected, order delivered | Rider gave the order up, another is being looked for | Withdrawal paid or refused |
 | Rider gave the order up, no rider found | Refund sent | Application accepted or refused |
 | Booking asked, changed or cancelled by the customer, or still waiting after one hour; confirmed by the customer, morning summary, one hour before, attendance to record | Booking accepted, declined, cancelled by the restaurant, or closed without an answer; given another table (`BOOKING_TABLE_CHANGED`); your table tomorrow | Account suspended, reactivated, deactivated |
-| New order at a table (rings), cancelled by the customer, closed without an answer, wants to pay in cash (`TABLE_CASH_ASKED`), paid in the app at the end (`TABLE_BILL_PAID`) | Order at the table accepted, served, refused, closed without an answer, refunded; a tap opens the table (`visitId`) | |
-| New review | Reply to a review | Help request dealt with |
+| New order at a table (rings), cancelled by the customer, closed without an answer, wants to pay in cash (`TABLE_CASH_ASKED`), paid in the app at the end (`TABLE_BILL_PAID`), calls the waiter (`TABLE_WAITER_CALLED`, rings 60 seconds), someone asks to join (`TABLE_JOIN_ASKED`) | Order at the table accepted, served, refused, closed without an answer, refunded; someone asks to join, your request accepted or refused, the waiter is coming; a tap opens the table (`visitId`) | |
+| New review | Reply to a review; how was your visit (`VISIT_REVIEW_ASKED`, one hour after, not from 21:00 to 9:00, one reminder) | Help request dealt with |
 | Subscription due soon, due, unpaid, paid | Invitation unlocked, joined, rewarded | Set offline |
 | Application accepted or refused; restaurant suspended, reactivated, deactivated | Account blocked, unblocked; a promotion or a new restaurant near you | |
 | Promotion or coupon paused by Naddina, with the reason (`OFFER_PAUSED`) | | |

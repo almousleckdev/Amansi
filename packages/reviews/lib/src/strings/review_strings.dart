@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../review_kind.dart';
 import '../review_report_reason.dart';
 import 'english_review_strings.dart';
 import 'french_review_strings.dart';
@@ -11,6 +12,14 @@ abstract class ReviewStrings {
       Localizations.localeOf(context).languageCode == 'en' ? const EnglishReviewStrings() : const FrenchReviewStrings();
 
   String get restaurantReply;
+
+  String kind(ReviewKind kind);
+
+  String get food;
+
+  String get service;
+
+  String get atmosphere;
   String get reportAction;
   String get reportTitle;
   String get cancel;

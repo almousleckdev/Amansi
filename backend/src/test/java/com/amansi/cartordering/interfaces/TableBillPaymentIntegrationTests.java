@@ -353,10 +353,4 @@ class TableBillPaymentIntegrationTests extends TableOrderTestBase {
                 .andExpect(jsonPath("$.items[*].type", hasItem("ORDER_REFUNDED")))
                 .andExpect(content().string(containsString(visit))));
     }
-
-    private void restaurantIsTold(String type, int times) {
-        Awaitility.await().atMost(Duration.ofSeconds(10)).untilAsserted(() ->
-            read("/api/v1/vendor/notifications", owner)
-                .andExpect(jsonPath("$.items[?(@.type == '" + type + "')]", hasSize(times))));
-    }
 }

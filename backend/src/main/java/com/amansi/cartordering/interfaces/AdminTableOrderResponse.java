@@ -12,6 +12,6 @@ public record AdminTableOrderResponse(
         var order = found.order();
         return new AdminTableOrderResponse(
             order.businessId(), order.businessDisplayName(), order.locationName(), found.tableNumber(),
-            TableOrderResponse.from(order, windows));
+            TableOrderResponse.from(order, windows, null, null));
     }
 }

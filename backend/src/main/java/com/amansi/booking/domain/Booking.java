@@ -218,6 +218,12 @@ public final class Booking {
         record(new VisitOutcome(Attendance.ARRIVED, now, staffId, null), now);
     }
 
+    public boolean welcomesItsGuestAt(Instant now, ZoneId zone) {
+        var window = attendanceWindow(zone);
+        return status == BookingStatus.ACCEPTED && (outcome == null || outcome.isStillThere())
+            && window.isOpenForArrivalAt(now) && !window.isOverAt(now);
+    }
+
     public void markNoShow(Instant now, UUID staffId, ZoneId zone) {
         requireAccepted();
         attendanceWindow(zone).requireNoShowAt(now);

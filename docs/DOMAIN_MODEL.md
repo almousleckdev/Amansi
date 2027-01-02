@@ -299,11 +299,12 @@ Approved 2027-01-01, `docs/superpowers/specs/2027-01-01-table-orders-and-cash-de
 
 - An order is `DELIVERY` or `TABLE` and is paid by `APP` or `CASH`. The database enforces the shape of each: a table order
   has a visit and no address, rider, delivery code, fee, commission or discount.
-- A **TableVisit** belongs to one dining table and one customer and starts with the first order. Partial unique indexes
-  allow one open visit per table and one per customer. Each addition is a new order on the same visit.
+- A **TableVisit** belongs to one dining table and the people at it, and starts with the first order. Unique indexes
+  allow one open visit per table, and one table at a time per person in a restaurant. Each addition is a new order on the same visit.
 - `PENDING_PAYMENT` (app only), `PLACED`, `ACCEPTED`, `PREPARING`, `SERVED`, or `REJECTED` / `CANCELLED`. The customer can
   cancel until the restaurant accepts. An order unpaid or unanswered after 15 minutes closes; paid ones are refunded.
-- Ordering at the table is a switch per Location, off by default (`LOCATION_MANAGE`), and needs a table in use.
+- Ordering at the table is a switch per Location (`LOCATION_MANAGE`), on by default since 2027-01-02, and needs a table in use.
+  No `table_service` row means the switch was never touched, so it is on; a restaurant that switched it off stays off.
 - A **CashCollection** records amount, amount given, staff member and time, and covers every accepted cash order due on
   the visit. A mistake is a **CashReversal** with a reason, only before the table is freed. Neither is ever changed.
 - `CASH_COLLECT`: Owner and Manager always, Staff only when the Owner switches it on (`vendormanagement.cash_policy`).
@@ -317,7 +318,23 @@ Approved 2027-01-01, `docs/superpowers/specs/2027-01-01-table-orders-and-cash-de
 - The sales a restaurant sees (`TenantSalesReports`) count a cash order once its cash is recorded, and no longer once it is
   corrected.
 - Cash never enters a balance, payout or sales figure of Naddina: those queries read `APP` orders only. Table orders do
-  not count as a first order, nor for referrals, reviews, tips, dispatch, calls or chat.
+  not count as a first order, nor for referrals, tips, dispatch, calls or chat.
+
+### Friends, the waiter and booked customers at a table (V123)
+
+Approved 2027-01-02, `docs/superpowers/specs/2027-01-02-friends-waiter-and-visit-reviews-design.md`.
+
+- A **TablePerson** is a customer at a visit, at most 20. They see the first names and dishes of the others, never a
+  phone number, and only they cancel their own order. The limit of three unanswered cash orders is for the whole table.
+- A **TableJoinRequest** is accepted or refused by anyone at the table or by the restaurant. It closes after 5 minutes;
+  after two refusals the person cannot ask again during that visit.
+- Someone who owes nothing and has nothing in the kitchen can leave, or be removed by the restaurant.
+- A **TableBillPayment** covers the dishes of its payer or everything still due. One is open per visit and an order is
+  never in two. Cash is collected for one person or for the whole table.
+- A **TableCall** calls the waiter with a reason, never free text. One is open per visit; the next is possible 2 minutes
+  after the answer. It closes when the table is freed.
+- A booked customer who scans their table in the arrival window is marked as arrived (`BookingArrivalService`). The dishes
+  of the booking go in the basket of the app at today's price; nothing is ordered for them.
 
 ## 10. Payment and Commission Model
 
@@ -573,6 +590,12 @@ quality and delivery experience are independent concerns, per the confirmed desi
 The driver dimension is optional and carries its own rating, comment and driver id; it is never shown on the restaurant. A Review can only be created once an Order reaches `DELIVERED`. Reviews are visible platform-wide
 (read model, not tenant-scoped for reading) but only editable by their author and moderatable by
 Platform Admin.
+
+**Reviews after a visit (V124, 2027-01-02).** A review is `DELIVERY` or `ON_SITE`. A **RestaurantVisit** is recorded for
+each person with a dish served at a table and for the customer of a booking marked as arrived, never after "left unpaid".
+It gives one review within 14 days: an overall note, and optional marks for food, service and atmosphere. Both kinds count
+in the same score. The request is sent one hour after the visit, never between 21:00 and 9:00, with one reminder two days
+later (`VisitReviewRequestJob`).
 
 ## 14. Notifications
 

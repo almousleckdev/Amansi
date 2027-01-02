@@ -1,18 +1,17 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
-import 'package:amansi_table_orders/amansi_table_orders.dart';
 import 'package:flutter/widgets.dart';
 
 class TablePaymentChoice extends StatelessWidget {
   const TablePaymentChoice({
     super.key,
-    required this.payment,
+    required this.icon,
     required this.title,
     required this.note,
     required this.selected,
     required this.onSelect,
   });
 
-  final TablePayment payment;
+  final AmansiIconData icon;
   final String title;
   final String note;
   final bool selected;
@@ -34,7 +33,7 @@ class TablePaymentChoice extends StatelessWidget {
           ),
           child: Row(
             children: [
-              AmansiIconBadge(icon: payment == TablePayment.app ? AmansiIcons.card : AmansiIcons.wallet, size: 44),
+              AmansiIconBadge(icon: icon, size: 44),
               const SizedBox(width: AmansiSpacing.s + AmansiSpacing.xs),
               Expanded(
                 child: Column(

@@ -18,6 +18,9 @@ TableVisit testVisit(
   int unpaid = 0,
   bool cashAsked = false,
   bool payingInApp = false,
+  List<TablePerson> people = const [],
+  List<WaitingPerson> waiting = const [],
+  TableCall? call,
 }) {
   int sum(bool Function(TableOrder order) counts) =>
       orders.where(counts).fold(0, (total, order) => total + order.total.amountMinorUnits);
@@ -40,5 +43,8 @@ TableVisit testVisit(
     unpaid: unpaid,
     cashAskedAt: cashAsked ? noon : null,
     payingInApp: payingInApp,
+    people: people,
+    waiting: waiting,
+    call: call,
   );
 }

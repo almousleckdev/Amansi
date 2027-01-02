@@ -81,6 +81,7 @@ class TableOrderSystemRepositoryImpl implements TableOrderSystemRepository {
             if (ids.isEmpty()) {
                 return 0;
             }
+            ClosedVisitRows.closeCompany(named, ids, now);
             return named.update(
                 "update cartordering.table_visit set closed_at = :now, outcome = 'NOTHING_ORDERED' where id in (:ids) and "
                     + WITHOUT_ORDERS,

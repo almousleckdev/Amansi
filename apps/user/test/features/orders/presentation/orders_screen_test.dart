@@ -1,20 +1,21 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_network/amansi_network.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:user_app/features/orders/presentation/formatting/order_placed_label.dart';
-import 'package:user_app/features/orders/presentation/providers/order_history_provider.dart';
+import 'package:amansi_reviews/amansi_reviews.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/features/cart/presentation/screens/cart_screen.dart';
-import 'package:user_app/features/orders/data/order_status.dart';
 import 'package:user_app/features/orders/data/order_dto.dart';
 import 'package:user_app/features/orders/data/order_review_dto.dart';
-import 'package:user_app/features/payment/data/payment_status.dart';
+import 'package:user_app/features/orders/data/order_status.dart';
+import 'package:user_app/features/orders/data/visit_to_review.dart';
+import 'package:user_app/features/orders/presentation/formatting/order_placed_label.dart';
+import 'package:user_app/features/orders/presentation/providers/order_history_provider.dart';
 import 'package:user_app/features/orders/presentation/screens/order_tracking_screen.dart';
 import 'package:user_app/features/orders/presentation/screens/orders_screen.dart';
-
 import 'package:user_app/features/orders/presentation/widgets/order_details_dialog.dart';
 import 'package:user_app/features/orders/presentation/widgets/order_history_actions.dart';
+import 'package:user_app/features/payment/data/payment_status.dart';
 
 import '../support/order_fixtures.dart';
 import '../support/orders_harness.dart';
@@ -84,7 +85,7 @@ void main() {
     await tester.tap(find.text('À évaluer'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Aucune commande à évaluer'), findsOneWidget);
+    expect(find.text('Rien à évaluer pour le moment'), findsOneWidget);
   });
 
   testWidgets('reviewing from the review tab sends the review and removes the order from the tab', (tester) async {
@@ -100,7 +101,39 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(harness.reviews.submitted.single.rating, 5);
-    expect(find.text('Aucune commande à évaluer'), findsOneWidget);
+    expect(find.text('Rien à évaluer pour le moment'), findsOneWidget);
+  });
+
+  testWidgets('a visit is reviewed with its marks and leaves the tab', (tester) async {
+    final harness = OrdersHarness();
+    harness.reviews.visits.add(
+      VisitToReview(id: 'visit-1', restaurantName: 'Chez Fatou', endedAt: DateTime.utc(2027, 1, 2, 20)),
+    );
+    await tester.pumpWidget(harness.app(const OrdersScreen(initialTab: OrdersScreen.toReviewTab)));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Sur place'), findsOneWidget);
+    await tester.tap(find.text('Laisser un avis'));
+    await tester.pumpAndSettle();
+    expect(find.text('Évaluez votre visite'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.star_border).at(3));
+    await tester.pump();
+    await tester.tap(
+      find
+          .descendant(
+            of: find.ancestor(of: find.text('Service'), matching: find.byType(ReviewMarkRow)),
+            matching: find.byIcon(Icons.star_border),
+          )
+          .at(4),
+    );
+    await tester.pump();
+    await tester.ensureVisible(find.text('Envoyer mon avis'));
+    await tester.tap(find.text('Envoyer mon avis'));
+    await tester.pumpAndSettle();
+
+    final sent = harness.reviews.submitted.single;
+    expect((sent.rating, sent.marks?.food, sent.marks?.service), (4, null, 5));
+    expect(sent.toJson().containsKey('driverRating'), isFalse);
+    expect(find.text('Rien à évaluer pour le moment'), findsOneWidget);
   });
 
   testWidgets('the refund tab lists paid orders that were cancelled or declined with their refund status', (

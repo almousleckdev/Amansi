@@ -12,28 +12,30 @@ public final class Review {
     public static final int MAX_REVIEWER_NAME_LENGTH = 60;
 
     private final UUID id;
-    private final UUID orderId;
+    private final ReviewSubject subject;
     private final UUID customerId;
     private final UUID businessId;
     private final UUID locationId;
     private final String reviewerName;
     private final Rating rating;
+    private final @Nullable VisitMarks marks;
     private final @Nullable String comment;
     private final @Nullable DriverFeedback driverFeedback;
     private final List<String> imageUrls;
     private final Instant createdAt;
 
     private Review(
-            UUID id, UUID orderId, UUID customerId, UUID businessId, UUID locationId, String reviewerName,
-            Rating rating, @Nullable String comment, @Nullable DriverFeedback driverFeedback, List<String> imageUrls,
+            UUID id, ReviewSubject subject, UUID customerId, UUID businessId, UUID locationId, String reviewerName,
+            Rating rating, @Nullable VisitMarks marks, @Nullable String comment, @Nullable DriverFeedback driverFeedback, List<String> imageUrls,
             Instant createdAt) {
         this.id = id;
-        this.orderId = orderId;
+        this.subject = subject;
         this.customerId = customerId;
         this.businessId = businessId;
         this.locationId = locationId;
         this.reviewerName = reviewerName;
         this.rating = rating;
+        this.marks = marks;
         this.comment = comment;
         this.driverFeedback = driverFeedback;
         this.imageUrls = List.copyOf(imageUrls);
@@ -44,17 +46,27 @@ public final class Review {
             UUID orderId, UUID customerId, UUID businessId, UUID locationId, String reviewerName, Rating rating,
             @Nullable String comment, @Nullable DriverFeedback driverFeedback, List<String> imageUrls, Instant now) {
         return new Review(
-            UUID.randomUUID(), orderId, customerId, businessId, locationId, requireReviewerName(reviewerName), rating,
-            ReviewComment.normalize(comment), driverFeedback, ReviewImages.ownedBy(customerId, imageUrls), now);
+            UUID.randomUUID(), ReviewSubject.order(orderId), customerId, businessId, locationId,
+            requireReviewerName(reviewerName), rating, null, ReviewComment.normalize(comment), driverFeedback,
+            ReviewImages.ownedBy(customerId, imageUrls), now);
+    }
+
+    public static Review writeForVisit(
+            RestaurantVisit visit, String reviewerName, Rating rating, @Nullable VisitMarks marks,
+            @Nullable String comment, List<String> imageUrls, Instant now) {
+        return new Review(
+            UUID.randomUUID(), ReviewSubject.visit(visit.id()), visit.customerId(), visit.businessId(),
+            visit.locationId(), requireReviewerName(reviewerName), rating, marks, ReviewComment.normalize(comment), null,
+            ReviewImages.ownedBy(visit.customerId(), imageUrls), now);
     }
 
     public static Review reconstitute(
-            UUID id, UUID orderId, UUID customerId, UUID businessId, UUID locationId, String reviewerName,
-            Rating rating, @Nullable String comment, @Nullable DriverFeedback driverFeedback, List<String> imageUrls,
-            Instant createdAt) {
+            UUID id, ReviewSubject subject, UUID customerId, UUID businessId, UUID locationId, String reviewerName,
+            Rating rating, @Nullable VisitMarks marks, @Nullable String comment,
+            @Nullable DriverFeedback driverFeedback, List<String> imageUrls, Instant createdAt) {
         return new Review(
-            id, orderId, customerId, businessId, locationId, reviewerName, rating, comment, driverFeedback, imageUrls,
-            createdAt);
+            id, subject, customerId, businessId, locationId, reviewerName, rating, marks, comment, driverFeedback,
+            imageUrls, createdAt);
     }
 
     private static String requireReviewerName(String reviewerName) {
@@ -70,8 +82,12 @@ public final class Review {
         return id;
     }
 
-    public UUID orderId() {
-        return orderId;
+    public ReviewSubject subject() {
+        return subject;
+    }
+
+    public @Nullable VisitMarks marks() {
+        return marks;
     }
 
     public UUID customerId() {

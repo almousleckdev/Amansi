@@ -21,7 +21,7 @@ class TableReceipt extends StatelessWidget {
   final TableVisit visit;
   final String? customerName;
 
-  MoneyDto _paidWith(TablePayment payment) => visit.paidOrders
+  MoneyDto _paidWith(TablePayment payment) => visit.ordersIPaid
       .where((order) => order.payment == payment)
       .fold(MoneyDto.zero(visit.paid.currency), (sum, order) => sum + order.total);
 
@@ -30,7 +30,7 @@ class TableReceipt extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final locale = l10n.localeName;
     final restaurant = visit.restaurant;
-    final orders = visit.paidOrders;
+    final orders = visit.ordersIPaid;
     final paidAt = orders.map((order) => order.paidAt!).reduce((last, paid) => paid.isAfter(last) ? paid : last);
     final place = {?restaurant.address, restaurant.locationName, ?restaurant.city}.join(', ');
     return Container(
@@ -58,7 +58,7 @@ class TableReceipt extends StatelessWidget {
           for (final order in orders)
             for (final dish in order.dishes) ReceiptDishRow(dish: dish),
           _line,
-          AmansiTotalRow(label: l10n.checkoutTotalLabel, amount: visit.paid.format(locale), fontSize: 20),
+          AmansiTotalRow(label: l10n.checkoutTotalLabel, amount: visit.paidByMe.format(locale), fontSize: 20),
           _line,
           for (final (payment, label) in [
             (TablePayment.app, l10n.receiptPaidInApp),

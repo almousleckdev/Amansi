@@ -19,9 +19,10 @@ public record TableOrder(
         lines = List.copyOf(lines);
     }
 
-    public static TableOrder place(TableVisit visit, TableOrderDraft draft, String reference, Instant now) {
+    public static TableOrder place(
+            TableVisit visit, UUID customerId, TableOrderDraft draft, String reference, Instant now) {
         return new TableOrder(
-            UUID.randomUUID(), visit.id(), visit.customerId(), visit.businessId(), visit.locationId(),
+            UUID.randomUUID(), visit.id(), customerId, visit.businessId(), visit.locationId(),
             visit.businessDisplayName(), visit.locationName(), draft.businessLogoUrl(), reference, draft.payment(),
             draft.total(), draft.lines(), now, null, TableOrderProgress.placed(draft.payment(), now));
     }

@@ -13,10 +13,11 @@ import '../table_payment_screen.dart';
 import 'table_order_steps.dart';
 
 class MyTableOrderCard extends ConsumerStatefulWidget {
-  const MyTableOrderCard({super.key, required this.visitId, required this.order});
+  const MyTableOrderCard({super.key, required this.visitId, required this.order, this.orderedBy});
 
   final String visitId;
   final TableOrder order;
+  final String? orderedBy;
 
   @override
   ConsumerState<MyTableOrderCard> createState() => _MyTableOrderCardState();
@@ -60,6 +61,7 @@ class _MyTableOrderCardState extends ConsumerState<MyTableOrderCard> {
     final canCancel = waitsForPayment || order.status == TableOrderStatus.placed;
     return TableOrderCard(
       order: order,
+      orderedBy: widget.orderedBy,
       actions: !canCancel && !order.isInProgress
           ? null
           : Column(

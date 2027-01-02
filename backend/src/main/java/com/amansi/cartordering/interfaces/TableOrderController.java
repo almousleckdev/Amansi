@@ -69,7 +69,7 @@ public class TableOrderController {
     }
 
     private TableVisitResponse respond(TableVisitView view) {
-        return TableVisitResponse.from(view, windows);
+        return TableVisitResponse.from(view, windows, currentCustomerId());
     }
 
     private static UUID currentCustomerId() {

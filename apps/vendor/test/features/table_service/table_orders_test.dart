@@ -9,10 +9,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vendor_app/features/account/data/business_status.dart';
 import 'package:vendor_app/features/account/data/vendor_account.dart';
 import 'package:vendor_app/features/account/data/vendor_permission.dart';
+import 'package:vendor_app/features/bookings/presentation/providers/booking_setup_provider.dart';
 import 'package:vendor_app/features/orders/presentation/providers/order_board_provider.dart';
 import 'package:vendor_app/features/restaurant/presentation/widgets/today_figures.dart';
 import 'package:vendor_app/features/table_service/data/visit_outcome.dart';
 import 'package:vendor_app/features/table_service/presentation/screens/table_visit_screen.dart';
+import 'package:vendor_app/features/table_service/presentation/widgets/dining_room_view.dart';
 import 'package:vendor_app/features/table_service/presentation/widgets/taken_table_card.dart';
 
 import '../../support/test_bookings.dart';
@@ -239,6 +241,19 @@ void main() {
     expect(app.tables.actions, ['ordering true']);
     expect(find.byType(AmansiSwitch), findsNothing);
   }, variant: phones);
+
+  testWidgets('the first table added takes orders at once', (tester) async {
+    app.tables.enabled = false;
+    await openRoom(tester);
+    app.tables.enabled = true;
+    app.bookingSetup.tables = [testDiningTable(1)];
+    final container = ProviderScope.containerOf(tester.element(find.byType(DiningRoomView)));
+    container.invalidate(bookingSetupProvider);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tables libres'), findsOneWidget);
+    expect(find.byType(AmansiSwitch), findsNothing);
+  });
 
   testWidgets('the visits left unpaid can be listed apart', (tester) async {
     app.bookingSetup.tables = [testDiningTable(1)];

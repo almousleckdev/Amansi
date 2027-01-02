@@ -3520,6 +3520,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationTableBillPaidMessage => 'Paid in the app.';
 
   @override
+  String get callsWaiterLabel => 'Calling the waiter';
+
+  @override
+  String get answerCallAction => 'On my way';
+
+  @override
+  String get waiterComingMessage => 'The customer knows the waiter is coming';
+
+  @override
+  String removePersonTitle(String name) {
+    return 'Remove $name from the table?';
+  }
+
+  @override
+  String get removePersonMessage =>
+      'This person will no longer see this table.';
+
+  @override
+  String get removePersonAction => 'Remove';
+
+  @override
+  String get collectWholeTableAction => 'Collect for the whole table';
+
+  @override
+  String get collectFromOneAction => 'Collect from one person';
+
+  @override
+  String cashSheetPersonTitle(String name) {
+    return '$name, to collect';
+  }
+
+  @override
+  String get tableFullMessage => 'This table is full.';
+
+  @override
+  String notificationTableJoinAskedTitle(String number) {
+    return 'Table $number, someone wants to join';
+  }
+
+  @override
+  String get notificationTableJoinAskedMessage =>
+      'Open the table to accept or decline.';
+
+  @override
+  String notificationTableWaiterCalledTitle(String number) {
+    return 'Table $number is calling the waiter';
+  }
+
+  @override
   String get tableWantsToPayCash => 'Wants to pay in cash';
 
   @override

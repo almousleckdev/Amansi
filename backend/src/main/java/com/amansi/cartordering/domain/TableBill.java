@@ -6,6 +6,9 @@ import com.amansi.sharedkernel.Money;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 public record TableBill(List<TableOrder> orders) {
 
@@ -13,6 +16,24 @@ public record TableBill(List<TableOrder> orders) {
 
     public TableBill {
         orders = List.copyOf(orders);
+    }
+
+    public TableBill orderedBy(UUID customerId) {
+        return new TableBill(orders.stream().filter(order -> order.customerId().equals(customerId)).toList());
+    }
+
+    public boolean hasReachedTheRestaurant() {
+        return orders.stream().anyMatch(TableBill::isWithTheRestaurant);
+    }
+
+    public Set<UUID> servedCustomers() {
+        return orders.stream().filter(order -> order.status() == TableOrderStatus.SERVED)
+            .map(TableOrder::customerId).collect(Collectors.toUnmodifiableSet());
+    }
+
+    public int dishes() {
+        return orders.stream().filter(TableBill::isWithTheRestaurant)
+            .flatMap(order -> order.lines().stream()).mapToInt(OrderLine::quantity).sum();
     }
 
     public List<TableOrder> ordersDueInCash() {
@@ -51,6 +72,19 @@ public record TableBill(List<TableOrder> orders) {
         }
     }
 
+    public void requireNothingLeft() {
+        requireNothingInProgress();
+        requireNothingDue();
+    }
+
+    public void requireNothingDue() {
+        var due = dueInCash();
+        if (!due.isZero()) {
+            throw new ConflictException(
+                "cash is still due at this table", "TABLE_CASH_DUE", Map.of("due", due.amountMinorUnits()));
+        }
+    }
+
     public void requireNothingInProgress() {
         if (orders.stream().anyMatch(order -> order.status() == TableOrderStatus.PENDING_PAYMENT)) {
             throw new ConflictException(
@@ -68,6 +102,10 @@ public record TableBill(List<TableOrder> orders) {
             throw new ConflictException(
                 "the restaurant has not answered the previous orders yet", "TABLE_TOO_MANY_WAITING", Map.of());
         }
+    }
+
+    private static boolean isWithTheRestaurant(TableOrder order) {
+        return order.status() != TableOrderStatus.PENDING_PAYMENT && !order.status().isRefusedOrCancelled();
     }
 
     private static boolean isBeingPrepared(TableOrder order) {

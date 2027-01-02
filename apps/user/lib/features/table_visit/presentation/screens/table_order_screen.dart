@@ -16,14 +16,13 @@ import '../../application/table_place.dart';
 import '../../data/table_order_request.dart';
 import '../../data/table_visit.dart';
 import '../people_words.dart';
-import '../providers/open_table_visits_provider.dart';
 import '../providers/table_basket_provider.dart';
 import '../providers/table_menu_provider.dart';
-import '../providers/table_visit_provider.dart';
+import '../show_table_visit.dart';
 import '../table_error_message.dart';
 import '../table_payment_screen.dart';
+import '../table_route.dart';
 import '../widgets/table_payment_choice.dart';
-import 'table_visit_screen.dart';
 
 class TableOrderScreen extends ConsumerStatefulWidget {
   const TableOrderScreen({super.key, required this.place});
@@ -69,14 +68,7 @@ class _TableOrderScreenState extends ConsumerState<TableOrderScreen> {
   void _open(TableVisit visit) {
     final navigator = Navigator.of(context);
     final basket = ref.read(_basket.notifier);
-    ref.invalidate(openTableVisitsProvider);
-    ref.invalidate(tableVisitProvider(visit.id));
-    unawaited(
-      navigator.pushAndRemoveUntil(
-        MaterialPageRoute<void>(builder: (_) => TableVisitScreen(visitId: visit.id)),
-        (route) => route.isFirst,
-      ),
-    );
+    showTableVisit(context, visit.id);
     if (visit.toPay case final order? when _payment == TablePayment.app) {
       unawaited(navigator.push(MaterialPageRoute<void>(builder: (_) => tablePaymentScreen(visit.id, order))));
     }
@@ -84,6 +76,10 @@ class _TableOrderScreenState extends ConsumerState<TableOrderScreen> {
   }
 
   void _explain(ApiException failure) {
+    if (widget.place.code case final code? when failure.code == 'TABLE_IN_USE') {
+      unawaited(Navigator.of(context).push(tableRoute(code)));
+      return;
+    }
     showAmansiMessage(context, tableErrorMessage(context, failure), tone: AmansiMessageTone.error);
     if (failure.code == 'REQUEST_ALREADY_USED') ref.read(_basket.notifier).renewRequest();
     if (failure.code == 'TOTAL_CHANGED') {
@@ -132,7 +128,7 @@ class _TableOrderScreenState extends ConsumerState<TableOrderScreen> {
           for (final payment in TablePayment.values) ...[
             const SizedBox(height: AmansiSpacing.s),
             TablePaymentChoice(
-              payment: payment,
+              icon: payment == TablePayment.app ? AmansiIcons.card : AmansiIcons.wallet,
               title: payment == TablePayment.app ? l10n.tablePayNowTitle : l10n.tablePayCashTitle,
               note: payment == TablePayment.app ? l10n.tablePayNowNote : l10n.tablePayCashNote,
               selected: payment == _payment,

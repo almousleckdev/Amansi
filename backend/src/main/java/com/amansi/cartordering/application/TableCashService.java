@@ -6,6 +6,7 @@ import com.amansi.cartordering.domain.CashRepository;
 import com.amansi.cartordering.domain.TableBill;
 import com.amansi.cartordering.domain.TableBillPayment;
 import com.amansi.cartordering.domain.TableBillPaymentRepository;
+import com.amansi.cartordering.domain.TableCompanyRepository;
 import com.amansi.cartordering.domain.TableOrderRepository;
 import com.amansi.cartordering.domain.TableVisit;
 import com.amansi.cartordering.domain.TableVisitRepository;
@@ -32,42 +33,49 @@ public class TableCashService {
     private final TableOrderRepository orders;
     private final CashRepository cash;
     private final TableBillPaymentRepository payments;
+    private final TableCompanyRepository company;
     private final Clock clock;
 
     public TableCashService(
             TableVisitRepository visits, TableOrderRepository orders, CashRepository cash,
-            TableBillPaymentRepository payments, Clock clock) {
+            TableBillPaymentRepository payments, TableCompanyRepository company, Clock clock) {
         this.visits = visits;
         this.orders = orders;
         this.cash = cash;
         this.payments = payments;
+        this.company = company;
         this.clock = clock;
     }
 
     @Transactional(readOnly = true)
     @TenantScoped
     @RequiresVendorPermission(VendorPermission.CASH_COLLECT)
-    public Optional<UUID> paymentToStop(UUID visitId, Money expected, UUID requestId) {
-        if (cash.findByRequestId(visitId, requestId).isPresent() || !billOf(visitId).dueInCash().equals(expected)) {
+    public Optional<UUID> paymentToStop(UUID visitId, Money expected, UUID requestId, @Nullable UUID personId) {
+        var bill = billOf(visitId, personId);
+        if (cash.findByRequestId(visitId, requestId).isPresent() || !bill.dueInCash().equals(expected)) {
             return Optional.empty();
         }
-        return payments.openOf(visitId).map(TableBillPayment::id);
+        return payments.openOf(visitId).filter(open -> open.overlaps(bill)).map(TableBillPayment::id);
     }
 
     @Transactional
     @TenantScoped
     @RequiresVendorPermission(VendorPermission.CASH_COLLECT)
     public CashCollection collect(
-            UUID staffAccountId, UUID visitId, Money expected, @Nullable Money tendered, UUID requestId) {
+            UUID staffAccountId, UUID visitId, Money expected, @Nullable Money tendered, UUID requestId,
+            @Nullable UUID personId) {
         var visit = locked(visitId);
         var recorded = cash.findByRequestId(visitId, requestId);
         if (recorded.isPresent()) {
             return recorded.filter(collection -> collection.isFor(expected, tendered))
                 .orElseThrow(RequestAlreadyUsedException::new);
         }
-        payments.cancelOpenOf(visitId, clock.instant());
+        var bill = billOf(visitId, personId);
+        if (payments.openOf(visitId).filter(open -> open.overlaps(bill)).isPresent()) {
+            payments.cancelOpenOf(visitId, clock.instant());
+        }
         var collection = CashCollection.of(
-            visit, billOf(visitId), expected, tendered, staffAccountId, requestId, clock.instant());
+            visit, bill, expected, tendered, staffAccountId, requestId, clock.instant());
         cash.insert(collection);
         orders.markCollected(collection.orderIds(), collection.collectedAt());
         return collection;
@@ -96,8 +104,10 @@ public class TableCashService {
         return cash.figures(period.start(), period.endExclusive());
     }
 
-    private TableBill billOf(UUID visitId) {
-        return new TableBill(orders.ofVisits(List.of(visitId)));
+    private TableBill billOf(UUID visitId, @Nullable UUID personId) {
+        var bill = new TableBill(orders.ofVisits(List.of(visitId)));
+        return personId == null ? bill : bill.orderedBy(company.findPerson(visitId, personId)
+            .orElseThrow(() -> new ResourceNotFoundException("person not found")).customerId());
     }
 
     private TableVisit locked(UUID visitId) {

@@ -30,6 +30,8 @@ function review(overrides: Partial<VendorReview>): VendorReview {
     reviewerAvatarUrl: null,
     locationName: "Awa Hamdallaye",
     rating: 5,
+    kind: "DELIVERY",
+    marks: null,
     comment: "Délicieux",
     createdAt: "2026-09-20T10:00:00Z",
     hidden: false,
@@ -67,6 +69,16 @@ describe("ReviewsPage", () => {
         review({ id: "r2", reviewerName: "Moussa K.", rating: 1, comment: "Trop long", reply: { body: "Désolé", repliedAt: "2026-09-21T10:00:00Z" } }),
       ]),
     );
+  });
+
+  it("shows where the customer ate and the marks given for a visit", async () => {
+    fetchMock.mockResolvedValue(list([review({ kind: "ON_SITE", rating: 4, marks: { food: 5, service: 2, atmosphere: null } })]));
+    renderPage();
+
+    expect(await screen.findByText(/On site, Awa Hamdallaye/)).toBeInTheDocument();
+    expect(screen.getByText("Service")).toBeInTheDocument();
+    expect(screen.getByLabelText("2 out of 5 stars")).toBeInTheDocument();
+    expect(screen.queryByText("Atmosphere")).not.toBeInTheDocument();
   });
 
   it("shows the average, the distribution and each review with its reply", async () => {

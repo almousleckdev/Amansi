@@ -33,7 +33,7 @@ public class TableOrderingSettingsService {
     @TenantScoped
     @RequiresVendorPermission(VendorPermission.LOCATION_READ)
     public boolean isEnabled(UUID locationId) {
-        return service.isOrderingEnabled(ownLocation(locationId).id());
+        return service.isOrderingEnabled(ownLocation(locationId).id()) && hasTableInUse(locationId);
     }
 
     @Transactional
@@ -41,11 +41,15 @@ public class TableOrderingSettingsService {
     @RequiresVendorPermission(VendorPermission.LOCATION_MANAGE)
     public boolean change(UUID locationId, boolean enabled) {
         var location = ownLocation(locationId);
-        if (enabled && tables.findByLocation(locationId).stream().noneMatch(DiningTable::active)) {
+        if (enabled && !hasTableInUse(locationId)) {
             throw new ConflictException("add a table before taking orders at the table", "TABLES_REQUIRED", Map.of());
         }
         service.setOrderingEnabled(location, enabled);
         return enabled;
+    }
+
+    private boolean hasTableInUse(UUID locationId) {
+        return tables.findByLocation(locationId).stream().anyMatch(DiningTable::active);
     }
 
     private Location ownLocation(UUID locationId) {

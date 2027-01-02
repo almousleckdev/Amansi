@@ -1,3 +1,4 @@
+import '../table_call_reason.dart';
 import '../table_order_status.dart';
 import '../table_payment.dart';
 import 'table_order_strings.dart';
@@ -44,4 +45,46 @@ class EnglishTableOrderStrings extends TableOrderStrings {
 
   @override
   String get refunded => 'The payment is refunded in full.';
+
+  @override
+  String get atThisTable => 'At this table';
+
+  @override
+  String get you => 'You';
+
+  @override
+  String get guest => 'A guest';
+
+  @override
+  String get hasLeft => 'Left the table';
+
+  @override
+  String get paidLabel => 'Paid';
+
+  @override
+  String get waitsToPayCash => 'Waiting for the waiter to pay';
+
+  @override
+  String get accept => 'Accept';
+
+  @override
+  String get refuse => 'Decline';
+
+  @override
+  String dishes(int count) => switch (count) {
+    0 => 'No dish',
+    1 => '1 dish',
+    _ => '$count dishes',
+  };
+
+  @override
+  String wantsToJoin(String name) => '$name wants to join the table';
+
+  @override
+  String callReason(TableCallReason reason) => switch (reason) {
+    TableCallReason.question => 'A question',
+    TableCallReason.waterOrCutlery => 'Water or cutlery',
+    TableCallReason.problemWithADish => 'A problem with a dish',
+    TableCallReason.other => 'Something else',
+  };
 }

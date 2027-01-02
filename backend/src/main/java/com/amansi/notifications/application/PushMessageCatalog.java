@@ -161,6 +161,9 @@ class PushMessageCatalog {
             case REVIEW_REPLY -> text(
                 "Réponse à votre avis", "Le restaurant a répondu à votre avis.",
                 "Reply to your review", "The restaurant replied to your review.");
+            case VISIT_REVIEW_ASKED -> text(
+                "Comment s'est passé votre repas ?", "Donnez votre avis sur le restaurant.",
+                "How was your meal?", "Share your review of the restaurant.");
             case ORDER_CANCELLED_NO_ANSWER -> text(
                 "Commande annulée", "Le restaurant n'a pas répondu. Vous serez remboursé.",
                 "Order cancelled", "The restaurant did not answer. You will be refunded.");
@@ -254,7 +257,9 @@ class PushMessageCatalog {
                 BUSINESS_DEACTIVATED, OFFER_APPROVED,
                 OFFER_REJECTED, OFFER_PAUSED -> RestaurantPushTexts.of(type);
             case NEW_TABLE_ORDER, TABLE_ORDER_CANCELLED_BY_CUSTOMER, TABLE_ORDER_UNANSWERED, TABLE_ORDER_ACCEPTED,
-                TABLE_ORDER_SERVED, TABLE_ORDER_REFUSED, TABLE_ORDER_NO_ANSWER, TABLE_CASH_ASKED, TABLE_BILL_PAID -> TablePushTexts.of(type);
+                TABLE_ORDER_SERVED, TABLE_ORDER_REFUSED, TABLE_ORDER_NO_ANSWER, TABLE_CASH_ASKED, TABLE_BILL_PAID,
+                TABLE_JOIN_ASKED, TABLE_JOIN_ACCEPTED, TABLE_JOIN_REFUSED, TABLE_WAITER_CALLED, TABLE_WAITER_COMING ->
+                 TablePushTexts.of(type);
         };
     }
 

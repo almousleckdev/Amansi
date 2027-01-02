@@ -14,7 +14,7 @@ public interface TableBillPaymentRepository {
 
     List<TableBillPayment> openOfVisits(Collection<UUID> visitIds);
 
-    Optional<PayableTableBill> findPayable(UUID billId);
+    Optional<PayableTableBill> findPayable(UUID customerId, UUID billId);
 
     void cancelOpenOf(UUID visitId, Instant now);
 }

@@ -161,7 +161,7 @@ class DevelopmentReviewSeederTests {
 
         seeder(List.of(location), reviews).seedMissing();
 
-        assertThat(reviews.saved).extracting(review -> review.orderId()).doesNotHaveDuplicates();
+        assertThat(reviews.saved).extracting(review -> review.subject().orderId()).doesNotHaveDuplicates();
         assertThat(reviews.saved).allSatisfy(review -> {
             assertThat(review.rating().value()).isBetween(1, 5);
             assertThat(review.comment()).isNotBlank();

@@ -48,7 +48,7 @@ class ReviewTests {
         var customerId = UUID.randomUUID();
         var review = Review.write(orderId, customerId, UUID.randomUUID(), UUID.randomUUID(), "Awa T.", new Rating(5), "Délicieux", null, java.util.List.of(), NOW);
 
-        assertThat(review.orderId()).isEqualTo(orderId);
+        assertThat(review.subject().orderId()).isEqualTo(orderId);
         assertThat(review.customerId()).isEqualTo(customerId);
         assertThat(review.reviewerName()).isEqualTo("Awa T.");
         assertThat(review.rating().value()).isEqualTo(5);

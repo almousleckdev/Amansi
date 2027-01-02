@@ -26,6 +26,8 @@ public interface BookingRepository {
 
     boolean saveOutcome(Booking booking);
 
+    List<Booking> acceptedAt(UUID locationId, Instant from, Instant to);
+
     Page<Booking> listForCustomer(@Nullable UUID locationId, PageRequest pageRequest);
 
     Page<Booking> listForBusiness(VendorBookingView view, Instant now, PageRequest pageRequest);

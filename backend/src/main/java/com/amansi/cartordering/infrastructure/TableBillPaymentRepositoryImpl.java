@@ -63,16 +63,16 @@ class TableBillPaymentRepositoryImpl implements TableBillPaymentRepository {
     }
 
     @Override
-    public Optional<PayableTableBill> findPayable(UUID billId) {
+    public Optional<PayableTableBill> findPayable(UUID customerId, UUID billId) {
         return jdbc.query("""
             select id, customer_id, business_id, amount_minor_units, currency, status
-            from cartordering.table_bill_payment where id = ?
+            from cartordering.table_bill_payment where id = ? and customer_id = ?
             """,
             (rs, rowNum) -> new PayableTableBill(
                 rs.getObject("id", UUID.class), rs.getObject("customer_id", UUID.class),
                 rs.getObject("business_id", UUID.class),
                 Money.of(rs.getLong("amount_minor_units"), CurrencyCode.valueOf(rs.getString("currency"))),
-                TableBillPaymentStatus.valueOf(rs.getString("status"))), billId)
+                TableBillPaymentStatus.valueOf(rs.getString("status"))), billId, customerId)
             .stream().findFirst();
     }
 

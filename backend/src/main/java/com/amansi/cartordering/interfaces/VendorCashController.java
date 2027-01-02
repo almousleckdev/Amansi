@@ -38,7 +38,8 @@ public class VendorCashController {
     public CashCollectionResponse collect(@PathVariable UUID visitId, @Valid @RequestBody CollectCashRequest request) {
         var tendered = request.tendered();
         return CashCollectionResponse.from(desk.collect(
-            currentStaff(), visitId, request.amount().toMoney(), tendered == null ? null : tendered.toMoney(), request.requestId()));
+            currentStaff(), visitId, request.amount().toMoney(), tendered == null ? null : tendered.toMoney(), request.requestId(),
+            request.personId()));
     }
 
     @PostMapping("/table-visits/{visitId}/cash/{collectionId}/reverse")
