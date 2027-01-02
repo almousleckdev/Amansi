@@ -12,7 +12,7 @@ void main() {
     addTearDown(tester.view.reset);
     final harness = OrdersHarness();
     for (final review in reviews) {
-      harness.reviews.reviews[review.orderId] = review;
+      harness.reviews.reviews[review.id] = review;
     }
     await tester.pumpWidget(harness.app(const MyReviewsScreen()));
     await tester.pumpAndSettle();
@@ -21,7 +21,7 @@ void main() {
   testWidgets('invites the customer to review once there is nothing to show', (tester) async {
     await open(tester, []);
 
-    expect(find.text("Vous n'avez encore noté aucune commande"), findsOneWidget);
+    expect(find.text("Vous n'avez encore donné aucun avis"), findsOneWidget);
   });
 
   testWidgets('shows the restaurant, the comment and the rider the customer rated', (tester) async {

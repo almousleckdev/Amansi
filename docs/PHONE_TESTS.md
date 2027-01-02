@@ -111,13 +111,19 @@ Deploy the server and the website before printing the first card.
 
 ## Orders at the table
 
-Deploy the server first. Use one iPhone and one Android phone. Switch "Commander à table" on in "Salle" settings.
+Deploy the server first. Use one iPhone and one Android phone. "Commander à table" is on as soon as a table exists; switch it off once and check that the client only sees the menu.
 
 - [ ] Customer, signed out: scan a table, add dishes, "Voir ma commande", choose cash. Sign-in comes only now, and the dishes are still there after it.
 - [ ] Restaurant: the order rings and shows "Table 5" and "Espèces". Accept it, start cooking, serve it. The customer sees each step and gets an alert.
 - [ ] Customer: "Ajouter des plats", this time paying in the app. The restaurant sees "Payé" only after the payment.
 - [ ] Refuse an order already paid in the app, with a reason: the customer gets the reason and the full refund.
-- [ ] A second customer scans the same table: they are told it is in use.
+- [ ] A second customer scans the same table: "Rejoindre la table". Accept from the first phone, and another time from the restaurant. Refuse twice: they cannot ask again.
+- [ ] Two people at one table order: each sees the other's first name and dishes, and can cancel only their own order.
+- [ ] One pays "Mes plats", the other "Toute la table". While one is paying, the other sees "est en train de payer". Each receipt shows what that person paid.
+- [ ] Restaurant: "Encaisser une personne", then "Encaisser toute la table". Remove someone who owes nothing.
+- [ ] Customer: "Appeler le serveur" with a reason. The restaurant rings, app open and app closed, and the table is first in Salle. "J'y vais": the customer sees "Le serveur arrive".
+- [ ] Book a table with dishes, have it accepted, arrive and scan it: the arrival is recorded and the dishes wait in the order. Scan another table: "Votre table est la ...".
+- [ ] One hour after a visit, in the day: the customer is asked for a review. Write it with the three marks and a photo. The restaurant sees "Sur place" in the app and on the website.
 - [ ] Restaurant: "Encaisser en espèces" shows the exact amount and calculates the change. Collect, correct it with a reason, collect again.
 - [ ] As staff, without the owner's switch: no button to collect. With it: the button is there.
 - [ ] Free the table. Try before the cash is collected: it is refused. Try "Parti sans payer" with a reason on another table.

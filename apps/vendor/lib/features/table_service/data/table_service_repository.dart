@@ -24,7 +24,19 @@ abstract interface class TableServiceRepository {
 
   Future<ApiPage<TableVisit>> closedVisits({VisitOutcome? outcome, required int page, required int size});
 
-  Future<void> collect(String visitId, {required MoneyDto due, required MoneyDto given, required String requestId});
+  Future<void> collect(
+    String visitId, {
+    required MoneyDto due,
+    required MoneyDto given,
+    required String requestId,
+    String? personId,
+  });
+
+  Future<void> answerJoinRequest(String visitId, String requestId, {required bool accept});
+
+  Future<void> removePerson(String visitId, String personId);
+
+  Future<void> answerCall(String visitId, String callId);
 
   Future<void> correct(String visitId, String collectionId, String reason);
 

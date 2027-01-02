@@ -83,6 +83,7 @@ public class BookingAttendanceService {
         }
         if (booking.customerId() != null) {
             events.publishEvent(new BookingProgressed(booking.id()));
+            events.publishEvent(BookingAttendanceRecorded.of(booking));
         }
         return booking;
     }

@@ -36,6 +36,21 @@ final class TablePushTexts {
             case TABLE_BILL_PAID -> new LocalizedPushText(
                 "Une table a payé", "L'addition est payée dans l'application.",
                 "A table has paid", "The bill was paid in the app.");
+            case TABLE_JOIN_ASKED -> new LocalizedPushText(
+                "Quelqu'un veut rejoindre la table", "Ouvrez la table pour accepter ou refuser.",
+                "Someone wants to join the table", "Open the table to accept or decline.");
+            case TABLE_JOIN_ACCEPTED -> new LocalizedPushText(
+                "Vous êtes à table", "Votre demande est acceptée. Vous pouvez commander.",
+                "You are at the table", "Your request was accepted. You can order.");
+            case TABLE_JOIN_REFUSED -> new LocalizedPushText(
+                "Demande refusée", "Vous ne pouvez pas rejoindre cette table.",
+                "Request declined", "You cannot join this table.");
+            case TABLE_WAITER_CALLED -> new LocalizedPushText(
+                "Une table appelle le serveur", "Ouvrez la salle pour répondre.",
+                "A table is calling the waiter", "Open the room to answer.");
+            case TABLE_WAITER_COMING -> new LocalizedPushText(
+                "Le serveur arrive", "Le restaurant a vu votre appel.",
+                "The waiter is coming", "The restaurant has seen your call.");
             default -> throw new IllegalArgumentException("not a table notification: " + type);
         };
     }

@@ -3559,6 +3559,54 @@ class AppLocalizationsFr extends AppLocalizations {
   String get notificationTableBillPaidMessage => 'Payé dans l\'application.';
 
   @override
+  String get callsWaiterLabel => 'Appelle le serveur';
+
+  @override
+  String get answerCallAction => 'J\'y vais';
+
+  @override
+  String get waiterComingMessage => 'Le client sait que le serveur arrive';
+
+  @override
+  String removePersonTitle(String name) {
+    return 'Retirer $name de la table ?';
+  }
+
+  @override
+  String get removePersonMessage => 'Cette personne ne verra plus cette table.';
+
+  @override
+  String get removePersonAction => 'Retirer';
+
+  @override
+  String get collectWholeTableAction => 'Encaisser toute la table';
+
+  @override
+  String get collectFromOneAction => 'Encaisser une personne';
+
+  @override
+  String cashSheetPersonTitle(String name) {
+    return '$name, à encaisser';
+  }
+
+  @override
+  String get tableFullMessage => 'Cette table est complète.';
+
+  @override
+  String notificationTableJoinAskedTitle(String number) {
+    return 'Table $number, quelqu\'un veut rejoindre';
+  }
+
+  @override
+  String get notificationTableJoinAskedMessage =>
+      'Ouvrez la table pour accepter ou refuser.';
+
+  @override
+  String notificationTableWaiterCalledTitle(String number) {
+    return 'La table $number appelle le serveur';
+  }
+
+  @override
   String get tableWantsToPayCash => 'Veut payer en espèces';
 
   @override

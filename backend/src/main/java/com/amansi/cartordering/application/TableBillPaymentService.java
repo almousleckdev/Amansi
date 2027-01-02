@@ -20,9 +20,9 @@ public class TableBillPaymentService {
         this.stopper = stopper;
     }
 
-    public TableVisitView start(UUID customerId, UUID visitId, Money expected) {
-        transactions.blocking(customerId, visitId, expected).ifPresent(this::stop);
-        transactions.start(customerId, visitId, expected);
+    public TableVisitView start(UUID customerId, UUID visitId, boolean wholeTable, Money expected) {
+        transactions.blocking(customerId, visitId, wholeTable, expected).ifPresent(this::stop);
+        transactions.start(customerId, visitId, wholeTable, expected);
         return visits.get(customerId, visitId);
     }
 
@@ -32,10 +32,9 @@ public class TableBillPaymentService {
         return visits.get(customerId, visitId);
     }
 
-    public TableVisitView askToPayInCash(UUID customerId, UUID visitId) {
-        transactions.requireDue(customerId, visitId);
-        transactions.open(customerId, visitId).ifPresent(this::stop);
-        transactions.askToPayInCash(customerId, visitId);
+    public TableVisitView askToPayInCash(UUID customerId, UUID visitId, boolean wholeTable) {
+        transactions.blockingCash(customerId, visitId, wholeTable).ifPresent(this::stop);
+        transactions.askToPayInCash(customerId, visitId, wholeTable);
         return visits.get(customerId, visitId);
     }
 

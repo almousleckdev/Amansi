@@ -6,23 +6,25 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/features/referrals/data/attach_result_dto.dart';
 import 'package:user_app/features/referrals/data/referral_status.dart';
+import 'package:user_app/features/referrals/presentation/widgets/attach_result_content.dart';
+import 'package:user_app/features/referrals/presentation/widgets/enter_code_sheet.dart';
+import 'package:user_app/features/scan/presentation/providers/code_scanner_builder_provider.dart';
+import 'package:user_app/features/scan/presentation/providers/scan_sound_provider.dart';
+import 'package:user_app/features/scan/presentation/screens/scan_code_screen.dart';
+import 'package:user_app/features/scan/presentation/widgets/scan_frame.dart';
+import 'package:user_app/features/scan/presentation/widgets/scan_overlay.dart';
 import 'package:user_app/features/table_visit/data/table_dto.dart';
 import 'package:user_app/features/table_visit/presentation/screens/table_menu_screen.dart';
 import 'package:user_app/features/table_visit/presentation/widgets/table_welcome_dialog.dart';
 import 'package:user_app/features/user_auth/presentation/providers/session_provider.dart';
 import 'package:user_app/features/user_auth/presentation/screens/phone_entry_screen.dart';
-import 'package:user_app/features/scan/presentation/providers/code_scanner_builder_provider.dart';
-import 'package:user_app/features/scan/presentation/providers/scan_sound_provider.dart';
-import 'package:user_app/features/scan/presentation/screens/scan_code_screen.dart';
-import 'package:user_app/features/referrals/presentation/widgets/attach_result_content.dart';
-import 'package:user_app/features/referrals/presentation/widgets/enter_code_sheet.dart';
-import 'package:user_app/features/scan/presentation/widgets/scan_frame.dart';
-import 'package:user_app/features/scan/presentation/widgets/scan_overlay.dart';
 import 'package:user_app/l10n/generated/app_localizations.dart';
 
+import '../booking/support/fakes.dart';
 import '../home/support/fakes.dart';
 import '../referrals/support/fake_referral_repository.dart';
 import '../restaurant/support/fakes.dart';
+import '../table_visit/support/fake_table_visit_repository.dart';
 import 'support/fake_scan_sound.dart';
 
 void main() {
@@ -58,6 +60,8 @@ void main() {
         overrides: [
           referralRepositoryProvider.overrideWithValue(repository),
           storefrontRepositoryProvider.overrideWithValue(storefront),
+          tableVisitRepositoryProvider.overrideWithValue(FakeTableVisitRepository()),
+          bookingRepositoryProvider.overrideWithValue(FakeBookingRepository()),
           isSignedInProvider.overrideWithValue(signedIn),
           scanSoundProvider.overrideWithValue(sound),
           codeScannerBuilderProvider.overrideWithValue(({required onCode, required onUnavailable, required hasRead}) {

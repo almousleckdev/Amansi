@@ -19,7 +19,7 @@ class TableServiceRepositoryImpl implements TableServiceRepository {
     @Override
     public boolean isOrderingEnabled(UUID locationId) {
         return Boolean.TRUE.equals(jdbc.queryForObject(
-            "select exists (select 1 from vendormanagement.table_service where location_id = ? and ordering_enabled)",
+            "select not exists (select 1 from vendormanagement.table_service where location_id = ? and not ordering_enabled)",
             Boolean.class, locationId));
     }
 

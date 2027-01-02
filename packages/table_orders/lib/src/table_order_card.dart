@@ -9,11 +9,12 @@ import 'table_order_status_pill.dart';
 import 'table_payment_pill.dart';
 
 class TableOrderCard extends StatelessWidget {
-  const TableOrderCard({super.key, required this.order, this.actions});
+  const TableOrderCard({super.key, required this.order, this.orderedBy, this.actions});
 
   static const _title = TextStyle(fontSize: 15, fontWeight: FontWeight.w700);
 
   final TableOrder order;
+  final String? orderedBy;
   final Widget? actions;
 
   @override
@@ -34,6 +35,8 @@ class TableOrderCard extends StatelessWidget {
               TableOrderStatusPill(order: order),
             ],
           ),
+          if (orderedBy case final name?)
+            Text(name, style: const TextStyle(fontSize: 13, color: AmansiColors.textMuted)),
           const SizedBox(height: AmansiSpacing.s),
           TableDishes(dishes: order.dishes),
           const AmansiDivider(spacing: AmansiSpacing.m),

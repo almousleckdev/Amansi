@@ -1,8 +1,9 @@
 import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
-import 'package:user_app/features/booking/data/booking_repository.dart';
+import 'package:user_app/features/booking/data/booking_arrival.dart';
 import 'package:user_app/features/booking/data/booking_details.dart';
+import 'package:user_app/features/booking/data/booking_repository.dart';
 import 'package:user_app/features/booking/data/new_booking_request.dart';
 
 SlotDto buildSlot({int hour = 19, bool available = true}) =>
@@ -60,6 +61,15 @@ BookingItemDto buildBookingItem({
 );
 
 class FakeBookingRepository implements BookingRepository {
+  BookingArrival arrival = BookingArrival.notExpected;
+  final List<String> scanned = [];
+
+  @override
+  Future<BookingArrival> arrive(String tableCode) async {
+    scanned.add(tableCode);
+    return arrival;
+  }
+
   List<SlotDto> slots = [buildSlot(hour: 12), buildSlot(hour: 19), buildSlot(hour: 20, available: false)];
   List<SlotDto> Function(int partySize)? slotsForParty;
   List<BookingDto> bookings = [];

@@ -29,7 +29,8 @@ The choice is made per order. Turning a cash order into an app payment later is 
 
 ## Restaurant
 
-1. "Commander à table" is a switch per address, **off** until an owner or manager turns it on. It needs one table in use.
+1. "Commander à table" is a switch per address. It needs one table in use. **On by default** since the Project Owner's
+   decision of 2027-01-02 (it was off at first); an owner or manager can switch it off, and that choice is kept.
 2. Table orders arrive with the other orders, marked "Table 6" and "Payé" or "Espèces", with the same ring.
 3. Steps: accept or refuse (with a reason), start cooking, served. No rider is called.
 4. The room shows each table as free or open, with the amount due. A table opens to its orders and to "Encaisser".

@@ -5834,6 +5834,84 @@ abstract class AppLocalizations {
   /// **'Payé dans l\'application.'**
   String get notificationTableBillPaidMessage;
 
+  /// No description provided for @callsWaiterLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appelle le serveur'**
+  String get callsWaiterLabel;
+
+  /// No description provided for @answerCallAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'y vais'**
+  String get answerCallAction;
+
+  /// No description provided for @waiterComingMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le client sait que le serveur arrive'**
+  String get waiterComingMessage;
+
+  /// No description provided for @removePersonTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer {name} de la table ?'**
+  String removePersonTitle(String name);
+
+  /// No description provided for @removePersonMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette personne ne verra plus cette table.'**
+  String get removePersonMessage;
+
+  /// No description provided for @removePersonAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get removePersonAction;
+
+  /// No description provided for @collectWholeTableAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Encaisser toute la table'**
+  String get collectWholeTableAction;
+
+  /// No description provided for @collectFromOneAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Encaisser une personne'**
+  String get collectFromOneAction;
+
+  /// No description provided for @cashSheetPersonTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name}, à encaisser'**
+  String cashSheetPersonTitle(String name);
+
+  /// No description provided for @tableFullMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette table est complète.'**
+  String get tableFullMessage;
+
+  /// No description provided for @notificationTableJoinAskedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Table {number}, quelqu\'un veut rejoindre'**
+  String notificationTableJoinAskedTitle(String number);
+
+  /// No description provided for @notificationTableJoinAskedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrez la table pour accepter ou refuser.'**
+  String get notificationTableJoinAskedMessage;
+
+  /// No description provided for @notificationTableWaiterCalledTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'La table {number} appelle le serveur'**
+  String notificationTableWaiterCalledTitle(String number);
+
   /// No description provided for @tableWantsToPayCash.
   ///
   /// In fr, this message translates to:

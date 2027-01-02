@@ -1,7 +1,8 @@
-import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:amansi_network/amansi_network.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 
+import 'booking_arrival.dart';
 import 'booking_details.dart';
 import 'new_booking_request.dart';
 
@@ -38,6 +39,11 @@ class BookingRepository {
   Future<BookingDto> find(String bookingId) async {
     final response = await _client.get('/api/v1/customer/bookings/$bookingId');
     return BookingDto.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  Future<BookingArrival> arrive(String tableCode) async {
+    final response = await _client.post('/api/v1/customer/booking-arrivals', data: {'tableCode': tableCode});
+    return BookingArrival.fromJson(response.data as Map<String, dynamic>);
   }
 
   Future<BookingDto> confirm(String bookingId) async {

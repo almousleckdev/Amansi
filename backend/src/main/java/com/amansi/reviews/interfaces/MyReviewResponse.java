@@ -1,6 +1,7 @@
 package com.amansi.reviews.interfaces;
 
 import com.amansi.reviews.application.MyReview;
+import com.amansi.reviews.domain.ReviewKind;
 import org.jspecify.annotations.Nullable;
 
 import java.time.Instant;
@@ -9,10 +10,13 @@ import java.util.UUID;
 
 public record MyReviewResponse(
     UUID id,
-    UUID orderId,
+    @Nullable UUID orderId,
+    @Nullable UUID visitId,
+    ReviewKind kind,
     String restaurantName,
     @Nullable String restaurantLogoUrl,
     int rating,
+    @Nullable VisitMarksResponse marks,
     @Nullable String comment,
     @Nullable String driverName,
     @Nullable String driverPhotoUrl,
@@ -25,7 +29,7 @@ public record MyReviewResponse(
         var review = mine.review();
         var driver = review.driverFeedback();
         return new MyReviewResponse(
-            review.id(), review.orderId(), mine.restaurantName(), mine.restaurantLogoUrl(), review.rating().value(),
+            review.id(), review.subject().orderId(), review.subject().visitId(), review.subject().kind(), mine.restaurantName(), mine.restaurantLogoUrl(), review.rating().value(), VisitMarksResponse.from(review.marks()),
             review.comment(), mine.driverName(), mine.driverPhotoUrl(),
             driver == null ? null : driver.rating().value(), driver == null ? null : driver.comment(),
             review.imageUrls(), review.createdAt());

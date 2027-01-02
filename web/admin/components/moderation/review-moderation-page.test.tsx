@@ -31,6 +31,8 @@ function review(overrides: Partial<AdminReview>): AdminReview {
     locationName: "Hamdallaye",
     reviewerName: "Moussa K.",
     rating: 1,
+    kind: "DELIVERY",
+    marks: null,
     comment: "Insulte au personnel",
     driverRating: null,
     driverComment: null,
@@ -63,6 +65,16 @@ describe("ReviewModerationPage", () => {
     permissions.add("REVIEW_READ");
     permissions.add("REVIEW_MODERATE");
     fetchMock.mockResolvedValue(page([review({ openReports: 2 }), review({ id: "r2", reviewerName: "Awa T.", rating: 5, comment: "Délicieux" })]));
+  });
+
+  it("shows where the customer ate and the marks given for a visit", async () => {
+    fetchMock.mockResolvedValue(page([review({ kind: "ON_SITE", rating: 4, marks: { food: 5, service: 3, atmosphere: null } })]));
+    renderPage();
+
+    expect(await screen.findByText(/On site, Hamdallaye/)).toBeInTheDocument();
+    expect(screen.getByText("Service")).toBeInTheDocument();
+    expect(screen.getByLabelText("3 out of 5 stars")).toBeInTheDocument();
+    expect(screen.queryByText("Atmosphere")).not.toBeInTheDocument();
   });
 
   it("shows each review with its restaurant, comment and open reports", async () => {

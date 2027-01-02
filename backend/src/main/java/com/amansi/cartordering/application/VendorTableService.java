@@ -4,6 +4,7 @@ import com.amansi.cartordering.domain.CashCollection;
 import com.amansi.cartordering.domain.CashRepository;
 import com.amansi.cartordering.domain.TableBill;
 import com.amansi.cartordering.domain.TableBillPaymentRepository;
+import com.amansi.cartordering.domain.TableCompanyRepository;
 import com.amansi.cartordering.domain.TableOrder;
 import com.amansi.cartordering.domain.TableOrderRepository;
 import com.amansi.cartordering.domain.TableOrderStatus;
@@ -26,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Function;
@@ -39,17 +41,22 @@ public class VendorTableService {
     private final TableOrderRepository orders;
     private final CashRepository cash;
     private final TableBillPaymentRepository payments;
+    private final TableCompanyRepository company;
+    private final TableCompanyViews views;
     private final CustomerProfileService customers;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
     public VendorTableService(
             TableVisitRepository visits, TableOrderRepository orders, CashRepository cash, TableBillPaymentRepository payments,
-            CustomerProfileService customers, ApplicationEventPublisher events, Clock clock) {
+            TableCompanyRepository company, TableCompanyViews views, CustomerProfileService customers,
+            ApplicationEventPublisher events, Clock clock) {
         this.visits = visits;
         this.orders = orders;
         this.cash = cash;
         this.payments = payments;
+        this.company = company;
+        this.views = views;
         this.customers = customers;
         this.events = events;
         this.clock = clock;
@@ -145,8 +152,10 @@ public class VendorTableService {
             throw new ConflictException(
                 "a payment is under way at this table", "TABLE_PAYMENT_IN_PROGRESS", Map.of());
         }
-        var closed = ending.apply(visit, new TableBill(orders.ofVisits(List.of(visitId))));
+        var bill = new TableBill(orders.ofVisits(List.of(visitId)));
+        var closed = ending.apply(visit, bill);
         visits.close(closed);
+        events.publishEvent(TableVisitEnded.of(closed, bill));
         return describedOne(closed);
     }
 
@@ -172,12 +181,15 @@ public class VendorTableService {
     }
 
     private List<VendorTableVisit> described(List<TableVisit> found) {
+        var ids = found.stream().map(TableVisit::id).toList();
         var people = customers.summariesOf(found.stream().map(TableVisit::customerId).distinct().toList());
-        var received = cash.ofVisits(found.stream().map(TableVisit::id).toList()).stream()
-            .collect(Collectors.groupingBy(CashCollection::visitId));
+        var companies = views.described(company.ofVisits(ids, clock.instant()));
+        var received = cash.ofVisits(ids).stream().collect(Collectors.groupingBy(CashCollection::visitId));
         return TableVisitViews.of(found, orders, payments).stream()
             .map(view -> new VendorTableVisit(
-                view.visit(), view.bill(), view.openPayment() != null, received.getOrDefault(view.visit().id(), List.of()), people.get(view.visit().customerId())))
+                view.visit(), view.bill(), view.openPayment() != null,
+                received.getOrDefault(view.visit().id(), List.of()), people.get(view.visit().customerId()),
+                Objects.requireNonNull(companies.get(view.visit().id()))))
             .toList();
     }
 

@@ -2,10 +2,14 @@ package com.amansi.notifications.application;
 
 import com.amansi.cartordering.application.TableBillPaid;
 import com.amansi.cartordering.application.TableCashAsked;
+import com.amansi.cartordering.application.TableJoinAnswered;
+import com.amansi.cartordering.application.TableJoinAsked;
 import com.amansi.cartordering.application.TableOrderAnswered;
 import com.amansi.cartordering.application.TableOrderCancelledByCustomer;
 import com.amansi.cartordering.application.TableOrderPlaced;
 import com.amansi.cartordering.application.TableOrderUnanswered;
+import com.amansi.cartordering.application.TableWaiterCalled;
+import com.amansi.cartordering.application.TableWaiterComing;
 import com.amansi.cartordering.domain.TableOrderStatus;
 import com.amansi.notifications.domain.Notification;
 import com.amansi.notifications.domain.NotificationType;
@@ -20,6 +24,8 @@ import java.util.UUID;
 
 @Component
 class TableNotificationRecorder {
+
+    private static final String WAITER_RING_SECONDS = "60";
 
     private final NotificationPublisher notifications;
     private final OrderRingService rings;
@@ -70,6 +76,38 @@ class TableNotificationRecorder {
     @ApplicationModuleListener
     void on(TableBillPaid event) {
         record(event.businessId(), NotificationType.TABLE_BILL_PAID, tableParams(event.visitId(), event.tableNumber()));
+    }
+
+    @ApplicationModuleListener
+    void on(TableJoinAsked event) {
+        var params = tableParams(event.visitId(), event.tableNumber());
+        record(event.businessId(), NotificationType.TABLE_JOIN_ASKED, params);
+        event.peopleAtTheTable().forEach(person -> record(person, NotificationType.TABLE_JOIN_ASKED, params));
+    }
+
+    @ApplicationModuleListener
+    void on(TableJoinAnswered event) {
+        if (event.welcome()) {
+            record(event.customerId(), NotificationType.TABLE_JOIN_ACCEPTED, Map.of(
+                "visitId", event.visitId().toString(), "businessName", event.businessName(),
+                "tableNumber", Integer.toString(event.tableNumber())));
+        } else {
+            record(event.customerId(), NotificationType.TABLE_JOIN_REFUSED, Map.of("businessName", event.businessName()));
+        }
+    }
+
+    @ApplicationModuleListener
+    void on(TableWaiterCalled event) {
+        var params = new HashMap<>(tableParams(event.visitId(), event.tableNumber()));
+        params.put("reason", event.reason().name());
+        params.put(PushMessageCatalog.RING_SECONDS, WAITER_RING_SECONDS);
+        record(event.businessId(), NotificationType.TABLE_WAITER_CALLED, params);
+    }
+
+    @ApplicationModuleListener
+    void on(TableWaiterComing event) {
+        record(event.customerId(), NotificationType.TABLE_WAITER_COMING, Map.of(
+            "visitId", event.visitId().toString(), "businessName", event.businessName()));
     }
 
     private static Map<String, String> tableParams(UUID visitId, int tableNumber) {

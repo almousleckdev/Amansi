@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_table_orders/amansi_table_orders.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -63,6 +64,21 @@ class _TableVisitActionsState extends ConsumerState<TableVisitActions> with ApiA
     if (closed && mounted) Navigator.of(context).pop();
   }
 
+  Future<void> _collectFromOne() async {
+    final l10n = AppLocalizations.of(context);
+    final strings = TableOrderStrings.of(context);
+    final person = await showAmansiChoiceSheet<TablePerson>(
+      context: context,
+      title: l10n.collectFromOneAction,
+      cancelLabel: l10n.cancelAction,
+      choices: [
+        for (final person in widget.visit.peopleWhoOwe)
+          AmansiChoice(value: person, label: '${strings.nameOf(person)}, ${person.dueInCash.format(l10n.localeName)}'),
+      ],
+    );
+    if (person != null && mounted) await CollectCashSheet.show(context, widget.visit, person: person);
+  }
+
   void _leave(String message) {
     showAmansiMessage(context, message, tone: AmansiMessageTone.success);
     Navigator.of(context).pop();
@@ -74,9 +90,15 @@ class _TableVisitActionsState extends ConsumerState<TableVisitActions> with ApiA
     final account = ref.watch(vendorAccountProvider).valueOrNull;
     bool can(VendorPermission permission) => account?.can(permission) ?? false;
     final visit = widget.visit;
+    final severalOwe = visit.peopleWhoOwe.length > 1;
     final buttons = [
       if (visit.owesCash && can(VendorPermission.cashCollect))
-        ActionButton(label: l10n.collectCashAction, onPressed: () => unawaited(CollectCashSheet.show(context, visit))),
+        ActionButton(
+          label: severalOwe ? l10n.collectWholeTableAction : l10n.collectCashAction,
+          onPressed: () => unawaited(CollectCashSheet.show(context, visit)),
+        ),
+      if (severalOwe && can(VendorPermission.cashCollect))
+        ActionButton.secondary(label: l10n.collectFromOneAction, onPressed: () => unawaited(_collectFromOne())),
       if (visit.owesCash && !visit.hasOrderInProgress && can(VendorPermission.locationManage))
         ActionButton.secondary(label: l10n.leftUnpaidLabel, onPressed: _closeUnpaid),
       if (!visit.owesCash && !visit.hasOrderInProgress && can(VendorPermission.orderUpdate))

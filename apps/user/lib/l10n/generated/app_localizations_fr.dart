@@ -399,11 +399,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get invoicesTitle => 'Factures';
 
   @override
-  String get myReviewsEmpty => 'Vous n\'avez encore noté aucune commande';
+  String get myReviewsEmpty => 'Vous n\'avez encore donné aucun avis';
 
   @override
   String get myReviewsEmptyMessage =>
-      'Les avis que vous laissez après une livraison apparaissent ici.';
+      'Les avis que vous laissez après une livraison ou une visite apparaissent ici.';
 
   @override
   String get myReviewsRiderLabel => 'Livreur';
@@ -729,7 +729,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get bookingRemindersSubtitle =>
-      'La veille, puis sur l\'écran verrouillé avant l\'heure de votre table';
+      'La veille, avant l\'heure de votre table, puis pour donner votre avis';
 
   @override
   String get notificationReviewReplyTitle =>
@@ -1925,7 +1925,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ordersEmptyAction => 'Découvrir les restaurants';
 
   @override
-  String get ordersToReviewEmpty => 'Aucune commande à évaluer';
+  String get ordersToReviewEmpty => 'Rien à évaluer pour le moment';
 
   @override
   String get ordersRefundsEmpty => 'Aucun remboursement';
@@ -2904,6 +2904,135 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tableSeeMyTable => 'Voir ma table';
 
   @override
+  String get tableJoinMessage =>
+      'Cette table est déjà ouverte. Demandez à rejoindre vos amis.';
+
+  @override
+  String get tableJoinAction => 'Rejoindre la table';
+
+  @override
+  String get tableJoinSentTitle => 'Demande envoyée';
+
+  @override
+  String get tableJoinSentMessage =>
+      'Une personne de la table ou le restaurant va vous accepter.';
+
+  @override
+  String get tableJoinCancelAction => 'Annuler la demande';
+
+  @override
+  String get tableJoinRefused => 'Votre demande n\'a pas été acceptée.';
+
+  @override
+  String get tableJoinUnanswered =>
+      'Personne n\'a répondu. Vous pouvez demander de nouveau.';
+
+  @override
+  String get tableJoinClosedMessage =>
+      'Votre demande n\'a pas été acceptée. Parlez au serveur.';
+
+  @override
+  String get tableJoinRequestNote =>
+      'Cette personne pourra commander et voir vos plats.';
+
+  @override
+  String get tableFullMessage => 'Cette table est complète.';
+
+  @override
+  String get tableLeaveAction => 'Quitter la table';
+
+  @override
+  String get tableLeaveTitle => 'Quitter cette table ?';
+
+  @override
+  String get tableLeaveMessage => 'Vous ne verrez plus les plats de vos amis.';
+
+  @override
+  String get tableStayAction => 'Rester';
+
+  @override
+  String get tablePayBeforeLeavingMessage =>
+      'Payez vos plats avant de quitter la table.';
+
+  @override
+  String get tableShareWhole => 'Toute la table';
+
+  @override
+  String tableShareWithFriends(String amount, String names) {
+    return '$amount, avec les plats de $names';
+  }
+
+  @override
+  String tableShareNotServed(String amount) {
+    return '$amount, quand tous les plats seront servis';
+  }
+
+  @override
+  String tableFriendIsPaying(String name) {
+    return '$name est en train de payer.';
+  }
+
+  @override
+  String get tablePaymentInProgressMessage =>
+      'Une autre personne est en train de payer.';
+
+  @override
+  String get tableCallWaiterTitle => 'Appeler le serveur';
+
+  @override
+  String get tableCallWaiterAction => 'Appeler';
+
+  @override
+  String tableWaiterTold(String reason) {
+    return 'Le serveur est prévenu : $reason';
+  }
+
+  @override
+  String tableWaiterComing(String reason) {
+    return 'Le serveur arrive : $reason';
+  }
+
+  @override
+  String get tableOrderBeforeCallingMessage =>
+      'Commandez d\'abord, puis appelez le serveur.';
+
+  @override
+  String get tableAlreadyCalledMessage => 'Le serveur est déjà prévenu.';
+
+  @override
+  String get tableReadyTitle => 'Bienvenue, votre table est prête';
+
+  @override
+  String get tableArrivalNoted => 'Votre arrivée est notée.';
+
+  @override
+  String tableYoursIsElsewhere(int count, String numbers) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Vos tables sont les $numbers.',
+      one: 'Votre table est la $numbers.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tableBookedDishesReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Vos $count plats choisis sont déjà dans votre commande.',
+      one: 'Votre plat choisi est déjà dans votre commande.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tableBookedDishesMissing(String names) {
+    return 'Plus au menu aujourd\'hui : $names';
+  }
+
+  @override
   String get tableInUseMessage =>
       'Cette table est déjà utilisée. Demandez au serveur.';
 
@@ -2926,6 +3055,50 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get tablePricesChangedMessage =>
       'Un prix vient de changer. Choisissez de nouveau vos plats.';
+
+  @override
+  String get visitReviewTitle => 'Évaluez votre visite';
+
+  @override
+  String get notificationTableJoinAskedTitle =>
+      'Quelqu\'un veut rejoindre la table';
+
+  @override
+  String get notificationTableJoinAskedBody =>
+      'Ouvrez la table pour accepter ou refuser.';
+
+  @override
+  String get notificationTableJoinAcceptedTitle => 'Vous êtes à table';
+
+  @override
+  String notificationTableJoinAcceptedBody(String restaurant) {
+    return 'Vous pouvez commander chez $restaurant.';
+  }
+
+  @override
+  String get notificationTableJoinRefusedTitle => 'Demande refusée';
+
+  @override
+  String notificationTableJoinRefusedBody(String restaurant) {
+    return 'Vous ne pouvez pas rejoindre cette table chez $restaurant.';
+  }
+
+  @override
+  String get notificationTableWaiterComingTitle => 'Le serveur arrive';
+
+  @override
+  String notificationTableWaiterComingBody(String restaurant) {
+    return '$restaurant a vu votre appel.';
+  }
+
+  @override
+  String get notificationVisitReviewTitle =>
+      'Comment s\'est passé votre repas ?';
+
+  @override
+  String notificationVisitReviewBody(String restaurant) {
+    return 'Donnez votre avis sur $restaurant.';
+  }
 
   @override
   String get receiptTitle => 'Reçu';

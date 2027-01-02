@@ -14,6 +14,8 @@ public record AdminReviewView(
     UUID customerId,
     String reviewerName,
     int rating,
+    ReviewKind kind,
+    @Nullable VisitMarks marks,
     @Nullable String comment,
     @Nullable Integer driverRating,
     @Nullable String driverComment,

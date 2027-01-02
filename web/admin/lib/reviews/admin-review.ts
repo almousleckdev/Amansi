@@ -1,4 +1,6 @@
+import type { ReviewKind } from "./review-kind";
 import type { ReviewReply } from "./review-reply";
+import type { VisitMarks } from "./visit-marks";
 
 export type AdminReview = {
   id: string;
@@ -7,6 +9,8 @@ export type AdminReview = {
   locationName: string;
   reviewerName: string;
   rating: number;
+  kind: ReviewKind;
+  marks: VisitMarks | null;
   comment: string | null;
   driverRating: number | null;
   driverComment: string | null;

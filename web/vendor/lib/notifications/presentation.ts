@@ -1,4 +1,5 @@
 import type { VendorNotification } from "./vendor-notification";
+import { WAITER_CALL_REASONS } from "./waiter-call-reasons";
 
 export type NotificationText = { title: string; body: string | null; href: string };
 
@@ -67,6 +68,14 @@ export function describeNotification({ type, params }: Pick<VendorNotification, 
       return { title: `Table ${params.tableNumber} wants to pay in cash`, body: "Collect the cash at the table.", href: "/dashboard" };
     case "TABLE_BILL_PAID":
       return { title: `Table ${params.tableNumber} has paid`, body: "The customer paid in the app.", href: "/dashboard" };
+    case "TABLE_JOIN_ASKED":
+      return { title: `Someone wants to join table ${params.tableNumber}`, body: "Accept or decline in the Naddina restaurant app.", href: "/dashboard" };
+    case "TABLE_WAITER_CALLED":
+      return {
+        title: `Table ${params.tableNumber} is calling the waiter`,
+        body: WAITER_CALL_REASONS[params.reason] ?? WAITER_CALL_REASONS.OTHER,
+        href: "/dashboard",
+      };
     case "BOOKING_CHANGED_BY_CUSTOMER":
       return { title: "Booking changed", body: `The customer now asks for ${describeTable(params)}`, href: "/bookings" };
     case "BOOKING_CANCELLED_BY_CUSTOMER":

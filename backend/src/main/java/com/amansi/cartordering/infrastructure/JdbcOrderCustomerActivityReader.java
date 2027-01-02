@@ -22,7 +22,8 @@ class JdbcOrderCustomerActivityReader implements OrderCustomerActivityReader {
             """
             select exists (select 1 from cartordering.orders
                            where customer_id = ? and status not in ('DELIVERED', 'SERVED', 'REJECTED', 'CANCELLED'))
-                or exists (select 1 from cartordering.table_visit where customer_id = ? and closed_at is null)
+                or exists (select 1 from cartordering.table_visit_person
+                           where customer_id = ? and left_at is null and not visit_closed)
             """,
             Boolean.class, customerId, customerId));
     }

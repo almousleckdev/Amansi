@@ -18,15 +18,20 @@ public record TableBillPayment(
         }
     }
 
-    public static TableBillPayment start(TableVisit visit, TableBill bill, Money expected, Instant now) {
+    public static TableBillPayment start(
+            TableVisit visit, UUID payerId, TableBill bill, Money expected, Instant now) {
         visit.requireOpen();
         bill.requirePayable(expected);
         return new TableBillPayment(
-            UUID.randomUUID(), visit.businessId(), visit.id(), visit.customerId(), bill.dueInCash(), now, dueOrders(bill));
+            UUID.randomUUID(), visit.businessId(), visit.id(), payerId, bill.dueInCash(), now, dueOrders(bill));
     }
 
     public boolean covers(TableBill bill) {
         return orderIds.equals(dueOrders(bill));
+    }
+
+    public boolean overlaps(TableBill bill) {
+        return dueOrders(bill).stream().anyMatch(orderIds::contains);
     }
 
     public Instant deadline(Duration window) {

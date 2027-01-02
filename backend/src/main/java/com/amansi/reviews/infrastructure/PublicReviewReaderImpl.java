@@ -77,13 +77,13 @@ class PublicReviewReaderImpl implements PublicReviewReader {
             .addValue("limit", pageRequest.size())
             .addValue("offset", pageRequest.offset());
         var items = jdbc.query(
-            "select r.id, r.customer_id, r.reviewer_name, r.rating, r.comment, r.image_urls, r.created_at, p.body, p.replied_at, p.updated_at "
+            "select r.id, r.customer_id, r.reviewer_name, r.rating, r.visit_id, r.food_rating, r.service_rating, r.atmosphere_rating, r.comment, r.image_urls, r.created_at, p.body, p.replied_at, p.updated_at "
                 + FILTERED + " order by r.created_at desc, r.id limit :limit offset :offset",
             params,
             (rs, rowNum) -> new PublicReview(
                 (UUID) rs.getObject("id"), (UUID) rs.getObject("customer_id"), rs.getString("reviewer_name"), null,
-                rs.getInt("rating"),
-                rs.getString("comment"), imageUrlsOf(rs), rs.getTimestamp("created_at").toInstant(),
+                rs.getInt("rating"), ReviewRows.kindOf(rs), ReviewRows.marksOf(rs),
+                rs.getString("comment"), ReviewRows.imageUrlsOf(rs), rs.getTimestamp("created_at").toInstant(),
                 rs.getString("body") == null
                     ? null
                     : new VendorReply(
@@ -91,10 +91,5 @@ class PublicReviewReaderImpl implements PublicReviewReader {
                         rs.getTimestamp("updated_at").toInstant())));
         var total = jdbc.queryForObject("select count(*) " + FILTERED, params, Long.class);
         return new Page<>(items, pageRequest.page(), pageRequest.size(), total == null ? 0 : total);
-    }
-
-    private static java.util.List<String> imageUrlsOf(java.sql.ResultSet rs) throws java.sql.SQLException {
-        var array = rs.getArray("image_urls");
-        return array == null ? java.util.List.of() : java.util.List.of((String[]) array.getArray());
     }
 }

@@ -19,7 +19,7 @@ class TableReceiptTile extends StatelessWidget {
       name: visit.restaurant.businessName,
       detail:
           '${l10n.tableNumber(visit.tableNumber)} · ${DateFormat.yMMMd(l10n.localeName).format(visit.openedAt.toLocal())}',
-      total: visit.paid,
+      total: visit.paidByMe,
       onOpen: () =>
           Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => TableReceiptScreen(visit: visit))),
     );

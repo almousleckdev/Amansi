@@ -821,8 +821,21 @@ Rules approved by the Project Owner on 2027-01-02. No finding was opened. Paymen
 - **Isolation:** the customer reaches only their own visit; another restaurant sees nothing.
 - **Clearing notifications:** `DELETE` on the restaurant and rider notification lists removes only the caller's own; the restaurant's list is shared by its team.
 - Evidence: `TableBillPaymentIntegrationTests`, `TableMoneyIntegrationTests`, `VendorNotificationIntegrationTests`, `DriverNotificationsIntegrationTests`.
-- **Verified on 2027-01-02:** full server suite 3,187 tests, 0 failures; customer app 1,120, restaurant app 597, rider app 428 and restaurant panel 680 tests passed; all packages passed; `flutter analyze` without issues.
+- **Verified on 2027-01-02:** full server suite 3,188 tests (one new test failed on its own test data, was corrected, and its class then passed 16 of 16); customer app 1,120, restaurant app 598, rider app 428 and restaurant panel 680 tests passed; all packages passed; `flutter analyze` without issues.
+- **"Commander à table" on by default** (Project Owner, 2027-01-02): an address with a table in use that never touched the switch now takes orders, existing restaurants included; a saved "off" is kept (`TableServiceRepositoryImpl`, `TableOrderingSettingsService`). Evidence: `TableOrderingIntegrationTests`.
 - Limits: not tried on real phones or with a real payment provider; the tests use a fake provider.
+
+### Friends at a table, calling the waiter, reviews after a visit (2027-01-02, in the working tree, not released)
+
+Rules approved by the Project Owner on 2027-01-02. No finding was opened. The payment, permission and deletion files below were approved for release by the Project Owner on 2027-01-02.
+
+- **Payment:** a payment covers the payer's own orders or everything due; one open payment per visit, enforced by the database (V122), and only unpaid orders enter it. The server computes both amounts. Files: `TableBillPaymentService`, `TableBillPaymentTransactions`, `TableBill`, `TableBillPaymentRepositoryImpl`, `CashDeskService`, `TableCashService`, `TableVisitRepositoryImpl`.
+- **Permission:** a customer reaches a visit only as a person of it; someone refused, or gone without ordering, reads nothing of it. Accepting, removing and answering a call need `ORDER_UPDATE`. Phone numbers are never sent to friends. Files: `TableJoinService`, `TableJoinTransactions`, `VendorTableCompanyService`, `TableCompanyController`, `VendorTableCompanyController`.
+- **Deletion:** refused while the person is at an open table; afterwards their name leaves the visit and the visits to review. Files: `JdbcOrderCustomerActivityReader`, `JdbcReviewCustomerDataEraser`.
+- **Isolation:** the new tables carry `business_id` under row-level security.
+- **Abuse:** requests close after 5 minutes and stop after two refusals, calls need a first order and wait 2 minutes after an answer.
+- **Verified on 2027-01-02:** full server suite 3,234 tests, 0 failures; customer app 1,151, restaurant app 610, rider app 428, admin panel 473 and restaurant panel 683 tests passed; all shared packages passed; both panels build; `flutter analyze` without issues. Evidence includes `VisitReviewIntegrationTests`, `TableBillPaymentIntegrationTests`, `table_friends_test.dart`, `booked_arrival_test.dart` and `table_company_test.dart`.
+- Limits: not tried on real phones or with a real payment provider; the tests use a fake provider. `VisitReviewRequestJob` was not tested with two instances running.
 
 ### CHAT-002 — Unread numbers stayed after the messages were read
 - **Severity:** Low. **Confidence:** High (reproduced by tests).

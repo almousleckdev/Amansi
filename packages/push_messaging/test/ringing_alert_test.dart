@@ -80,6 +80,13 @@ void main() {
     });
   });
 
+  test('a table that calls the waiter rings like an order', () {
+    final call = PushTap.fromData(const {'type': 'TABLE_WAITER_CALLED', 'visitId': 'visit-1', 'ringSeconds': '60'});
+
+    expect(AlertDetails.of(call).android!.channelId, 'naddina_orders');
+    expect(RingStyle.isNewOrder(call.type), isFalse);
+  });
+
   testWidgets('the sound is raised again when it has ended', (tester) async {
     expect(RingStyle.offer.raiseAgainAfter, const Duration(seconds: 9));
     expect(RingStyle.order.raiseAgainAfter, const Duration(seconds: 27));

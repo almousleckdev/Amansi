@@ -12,6 +12,8 @@ public record VendorReviewView(
     String locationName,
     String reviewerName,
     int rating,
+    ReviewKind kind,
+    @Nullable VisitMarks marks,
     @Nullable String comment,
     Instant createdAt,
     boolean hidden,

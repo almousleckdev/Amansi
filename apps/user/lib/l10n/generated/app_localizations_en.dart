@@ -396,11 +396,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invoicesTitle => 'Invoices';
 
   @override
-  String get myReviewsEmpty => 'You have not reviewed any order yet';
+  String get myReviewsEmpty => 'You have not left any review yet';
 
   @override
   String get myReviewsEmptyMessage =>
-      'Reviews you leave after a delivery show up here.';
+      'Reviews you leave after a delivery or a visit show up here.';
 
   @override
   String get myReviewsRiderLabel => 'Rider';
@@ -721,7 +721,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bookingRemindersSubtitle =>
-      'The day before, then on the lock screen before your table';
+      'The day before, before your table, then to leave your review';
 
   @override
   String get notificationReviewReplyTitle =>
@@ -1907,7 +1907,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ordersEmptyAction => 'Discover restaurants';
 
   @override
-  String get ordersToReviewEmpty => 'No orders to review';
+  String get ordersToReviewEmpty => 'Nothing to review for now';
 
   @override
   String get ordersRefundsEmpty => 'No refunds';
@@ -2878,6 +2878,135 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tableSeeMyTable => 'See my table';
 
   @override
+  String get tableJoinMessage =>
+      'This table is already open. Ask to join your friends.';
+
+  @override
+  String get tableJoinAction => 'Join the table';
+
+  @override
+  String get tableJoinSentTitle => 'Request sent';
+
+  @override
+  String get tableJoinSentMessage =>
+      'Someone at the table or the restaurant will let you in.';
+
+  @override
+  String get tableJoinCancelAction => 'Cancel the request';
+
+  @override
+  String get tableJoinRefused => 'Your request was not accepted.';
+
+  @override
+  String get tableJoinUnanswered => 'Nobody answered. You can ask again.';
+
+  @override
+  String get tableJoinClosedMessage =>
+      'Your request was not accepted. Talk to the waiter.';
+
+  @override
+  String get tableJoinRequestNote =>
+      'They will be able to order and see your dishes.';
+
+  @override
+  String get tableFullMessage => 'This table is full.';
+
+  @override
+  String get tableLeaveAction => 'Leave the table';
+
+  @override
+  String get tableLeaveTitle => 'Leave this table?';
+
+  @override
+  String get tableLeaveMessage =>
+      'You will no longer see your friends\' dishes.';
+
+  @override
+  String get tableStayAction => 'Stay';
+
+  @override
+  String get tablePayBeforeLeavingMessage =>
+      'Pay for your dishes before leaving the table.';
+
+  @override
+  String get tableShareWhole => 'The whole table';
+
+  @override
+  String tableShareWithFriends(String amount, String names) {
+    return '$amount, with the dishes of $names';
+  }
+
+  @override
+  String tableShareNotServed(String amount) {
+    return '$amount, once every dish is served';
+  }
+
+  @override
+  String tableFriendIsPaying(String name) {
+    return '$name is paying.';
+  }
+
+  @override
+  String get tablePaymentInProgressMessage =>
+      'Someone else is paying right now.';
+
+  @override
+  String get tableCallWaiterTitle => 'Call the waiter';
+
+  @override
+  String get tableCallWaiterAction => 'Call';
+
+  @override
+  String tableWaiterTold(String reason) {
+    return 'The waiter has been told: $reason';
+  }
+
+  @override
+  String tableWaiterComing(String reason) {
+    return 'The waiter is coming: $reason';
+  }
+
+  @override
+  String get tableOrderBeforeCallingMessage =>
+      'Order first, then call the waiter.';
+
+  @override
+  String get tableAlreadyCalledMessage => 'The waiter has already been told.';
+
+  @override
+  String get tableReadyTitle => 'Welcome, your table is ready';
+
+  @override
+  String get tableArrivalNoted => 'Your arrival is noted.';
+
+  @override
+  String tableYoursIsElsewhere(int count, String numbers) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Your tables are numbers $numbers.',
+      one: 'Your table is number $numbers.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tableBookedDishesReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The $count dishes you chose are already in your order.',
+      one: 'The dish you chose is already in your order.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tableBookedDishesMissing(String names) {
+    return 'No longer on the menu today: $names';
+  }
+
+  @override
   String get tableInUseMessage =>
       'This table is already in use. Ask the waiter.';
 
@@ -2900,6 +3029,49 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tablePricesChangedMessage =>
       'A price just changed. Choose your dishes again.';
+
+  @override
+  String get visitReviewTitle => 'Review your visit';
+
+  @override
+  String get notificationTableJoinAskedTitle =>
+      'Someone wants to join the table';
+
+  @override
+  String get notificationTableJoinAskedBody =>
+      'Open the table to accept or decline.';
+
+  @override
+  String get notificationTableJoinAcceptedTitle => 'You are at the table';
+
+  @override
+  String notificationTableJoinAcceptedBody(String restaurant) {
+    return 'You can order at $restaurant.';
+  }
+
+  @override
+  String get notificationTableJoinRefusedTitle => 'Request declined';
+
+  @override
+  String notificationTableJoinRefusedBody(String restaurant) {
+    return 'You cannot join this table at $restaurant.';
+  }
+
+  @override
+  String get notificationTableWaiterComingTitle => 'The waiter is coming';
+
+  @override
+  String notificationTableWaiterComingBody(String restaurant) {
+    return '$restaurant has seen your call.';
+  }
+
+  @override
+  String get notificationVisitReviewTitle => 'How was your meal?';
+
+  @override
+  String notificationVisitReviewBody(String restaurant) {
+    return 'Share your review of $restaurant.';
+  }
 
   @override
   String get receiptTitle => 'Receipt';

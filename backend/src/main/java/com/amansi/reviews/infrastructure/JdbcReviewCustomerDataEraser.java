@@ -28,6 +28,9 @@ class JdbcReviewCustomerDataEraser implements ReviewCustomerDataEraser {
             "update reviews.review set reviewer_name = 'Utilisateur supprimé', comment = null, image_urls = '{}' where customer_id = ?",
             customerId);
         jdbc.update(
+            "delete from reviews.restaurant_visit v where v.customer_id = ? and not exists (select 1 from reviews.review r where r.visit_id = v.id)",
+            customerId);
+        jdbc.update(
             "delete from reviews.platform_feedback where author_type = 'CUSTOMER' and author_id = ?",
             customerId);
     }

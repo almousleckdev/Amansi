@@ -1,7 +1,7 @@
-import 'package:amansi_network/amansi_network.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_table_orders/amansi_table_orders.dart';
+import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,7 +14,9 @@ import '../providers/open_table_visits_provider.dart';
 import '../providers/table_visit_provider.dart';
 import '../widgets/cash_asked_card.dart';
 import '../widgets/my_table_order_card.dart';
+import '../widgets/table_company.dart';
 import '../widgets/visited_place_card.dart';
+import '../widgets/waiter_call.dart';
 import 'table_bill_screen.dart';
 import 'table_menu_screen.dart';
 import 'table_receipt_screen.dart';
@@ -44,17 +46,19 @@ class _TableVisitScreenState extends ConsumerState<TableVisitScreen> with Period
   void _go(Widget screen) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
 
   Widget? _bottomBar(AppLocalizations l10n, TableVisit visit) {
-    final paysNow = visit.canPay && !visit.waitsForCash;
+    final shares = visit.shares;
     final buttons = [
-      if (paysNow)
+      if (visit.canPayNow)
         AmansiButton(
-          label: l10n.tablePayAmount(visit.dueInCash.format(l10n.localeName)),
+          label: shares.length == 1
+              ? l10n.tablePayAmount(shares.single.amount.format(l10n.localeName))
+              : l10n.tablePayTitle,
           onPressed: () => _go(TableBillScreen(visit: visit)),
         ),
-      if (visit.isOpen)
+      if (visit.isOpen && (visit.me?.isPresent ?? true))
         AmansiButton(
           label: l10n.tableAddDishes,
-          secondary: paysNow,
+          secondary: visit.canPayNow,
           onPressed: () => _go(TableMenuScreen(place: TablePlace.visited(visit))),
         ),
       if (visit.hasReceipt)
@@ -73,6 +77,47 @@ class _TableVisitScreenState extends ConsumerState<TableVisitScreen> with Period
         children: buttons,
       ),
     );
+  }
+
+  String? _balanceNote(AppLocalizations l10n, TableVisit visit) {
+    if (!visit.isOpen || visit.shares.isEmpty) return null;
+    if (visit.isPaidByAFriend) {
+      final payer = visit.personOf(visit.openPayment?.payerId)?.name ?? TableOrderStrings.of(context).guest;
+      return l10n.tableFriendIsPaying(payer);
+    }
+    return visit.shares.any((share) => share.canPay) ? null : l10n.tablePayCashAtEnd;
+  }
+
+  List<Widget> _sections(AppLocalizations l10n, TableVisit visit) {
+    final mayCall = visit.isOpen && visit.orders.isNotEmpty && (visit.me?.isPresent ?? true);
+    final note = _balanceNote(l10n, visit);
+    return [
+      VisitedPlaceCard(
+        visit: visit,
+        footer: mayCall ? WaiterCall(visit: visit) : null,
+      ),
+      if (visit.waiting.isNotEmpty || visit.isShared) TableCompany(visit: visit),
+      if (visit.waitsForCash) CashAskedCard(visit: visit),
+      for (final order in visit.orders.reversed)
+        if (visit.isMine(order))
+          MyTableOrderCard(
+            key: ValueKey(order.id),
+            visitId: visit.id,
+            order: order,
+            orderedBy: visit.isShared ? TableOrderStrings.of(context).you : null,
+          )
+        else
+          TableOrderCard(
+            key: ValueKey(order.id),
+            order: order,
+            orderedBy: visit.personOf(order.orderedBy)?.name ?? TableOrderStrings.of(context).guest,
+          ),
+      TableBalanceCard(
+        paid: visit.paid,
+        due: visit.dueInCash,
+        children: [if (note != null) Text(note, style: const TextStyle(fontSize: 13, color: AmansiColors.textMuted))],
+      ),
+    ];
   }
 
   @override
@@ -94,21 +139,12 @@ class _TableVisitScreenState extends ConsumerState<TableVisitScreen> with Period
           onRefresh: () => refreshOrExplain(context, () => ref.refresh(_provider.future)),
           padding: const EdgeInsets.all(AmansiSpacing.m),
           children: [
-            VisitedPlaceCard(visit: visit),
-            if (visit.waitsForCash) ...[const SizedBox(height: AmansiSpacing.m), CashAskedCard(visit: visit)],
-            for (final order in visit.orders.reversed) ...[
-              const SizedBox(height: AmansiSpacing.m),
-              MyTableOrderCard(key: ValueKey(order.id), visitId: visit.id, order: order),
-            ],
-            const SizedBox(height: AmansiSpacing.m),
-            TableBalanceCard(
-              paid: visit.paid,
-              due: visit.dueInCash,
-              children: [
-                if (visit.isOpen && visit.dueInCash.amountMinorUnits > 0 && !visit.canPay)
-                  Text(l10n.tablePayCashAtEnd, style: const TextStyle(fontSize: 13, color: AmansiColors.textMuted)),
-              ],
-            ),
+            for (final section in _sections(l10n, visit))
+              Padding(
+                key: section.key,
+                padding: const EdgeInsets.only(bottom: AmansiSpacing.m),
+                child: section,
+              ),
           ],
         ),
       ),

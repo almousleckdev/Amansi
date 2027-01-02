@@ -6,15 +6,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers/network_providers.dart';
 import '../../payment/presentation/screens/payment_screen.dart';
-import '../data/table_visit.dart';
+import '../application/table_share.dart';
 import 'providers/table_visit_provider.dart';
 
-Future<bool> payTableBill(BuildContext context, TableVisit visit) async {
+Future<bool> payTableBill(BuildContext context, String visitId, TableShare share) async {
   final container = ProviderScope.containerOf(context, listen: false);
   final navigator = Navigator.of(context);
   final visits = container.read(tableVisitRepositoryProvider);
   try {
-    final started = await visits.startPayment(visit.id, visit.dueInCash);
+    final started = await visits.startPayment(visitId, share);
     final payment = started.openPayment;
     if (payment == null || !navigator.mounted) return false;
     final paid = await navigator.push<bool>(
@@ -27,10 +27,10 @@ Future<bool> payTableBill(BuildContext context, TableVisit visit) async {
         ),
       ),
     );
-    if (paid != true) unawaited(_letGo(() => visits.cancelPayment(visit.id)));
+    if (paid != true) unawaited(_letGo(() => visits.cancelPayment(visitId)));
     return paid ?? false;
   } finally {
-    container.invalidate(tableVisitProvider(visit.id));
+    container.invalidate(tableVisitProvider(visitId));
   }
 }
 

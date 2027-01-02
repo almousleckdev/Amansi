@@ -24,6 +24,9 @@ class TableVisit {
     this.unpaid = 0,
     this.cashAskedAt,
     this.payingInApp = false,
+    this.people = const [],
+    this.waiting = const [],
+    this.call,
   });
 
   factory TableVisit.fromJson(Map<String, dynamic> json) => TableVisit(
@@ -45,6 +48,9 @@ class TableVisit {
       _ => null,
     },
     payingInApp: json['payingInApp'] as bool? ?? false,
+    people: TablePerson.listFromJson(json['people']),
+    waiting: WaitingPerson.listFromJson(json['waiting']),
+    call: TableCall.maybeFromJson(json['call']),
     orders: TableOrder.listFromJson(json['orders']),
     dueInCash: MoneyDto.fromJson(json['dueInCash'] as Map<String, dynamic>),
     paid: MoneyDto.fromJson(json['paid'] as Map<String, dynamic>),
@@ -65,6 +71,9 @@ class TableVisit {
   final int unpaid;
   final DateTime? cashAskedAt;
   final bool payingInApp;
+  final List<TablePerson> people;
+  final List<WaitingPerson> waiting;
+  final TableCall? call;
   final OrderCustomer? customer;
   final List<TableOrder> orders;
   final MoneyDto dueInCash;
@@ -72,6 +81,22 @@ class TableVisit {
   final List<CashCollection> cash;
 
   bool get isOpen => closedAt == null;
+
+  bool get isShared => people.length > 1;
+
+  TableCall? get openCall => isOpen && (call?.isOpen ?? false) ? call : null;
+
+  List<TablePerson> get peopleWhoOwe => [
+    for (final person in people)
+      if (person.owes) person,
+  ];
+
+  TablePerson? personOf(String? id) => people.where((person) => person.id == id).firstOrNull;
+
+  bool canRemove(TablePerson person) =>
+      person.isPresent && !person.owes && !orders.any((order) => order.orderedBy == person.id && order.isInProgress);
+
+  bool get _waitsToPayCash => cashAskedAt != null || people.any((person) => person.waitsForCash);
 
   bool get owesCash => dueInCash.amountMinorUnits > 0;
 
@@ -89,7 +114,7 @@ class TableVisit {
   RoomTableState get state {
     if (_has((status) => status == TableOrderStatus.placed)) return RoomTableState.toConfirm;
     if (payingInApp) return RoomTableState.payingInApp;
-    if (isOpen && owesCash && cashAskedAt != null) return RoomTableState.wantsToPayCash;
+    if (isOpen && owesCash && _waitsToPayCash) return RoomTableState.wantsToPayCash;
     if (_has((status) => status.isInKitchen)) return RoomTableState.cooking;
     return owesCash ? RoomTableState.toCollect : RoomTableState.readyToFree;
   }

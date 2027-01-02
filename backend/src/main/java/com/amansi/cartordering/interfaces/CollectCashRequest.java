@@ -7,5 +7,6 @@ import org.jspecify.annotations.Nullable;
 import java.util.UUID;
 
 public record CollectCashRequest(
-    @NotNull @Valid ExpectedTotal amount, @Nullable @Valid ExpectedTotal tendered, @NotNull UUID requestId) {
+    @NotNull @Valid ExpectedTotal amount, @Nullable @Valid ExpectedTotal tendered, @NotNull UUID requestId,
+    @Nullable UUID personId) {
 }

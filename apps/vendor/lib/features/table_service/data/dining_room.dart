@@ -12,8 +12,9 @@ class DiningRoom {
 
   List<TableVisit> get takenTables => [...visits]
     ..sort((a, b) {
-      final byState = a.state.index.compareTo(b.state.index);
-      return byState == 0 ? a.tableNumber.compareTo(b.tableNumber) : byState;
+      int urgency(TableVisit visit) => visit.openCall == null ? visit.state.index : -1;
+      final byUrgency = urgency(a).compareTo(urgency(b));
+      return byUrgency == 0 ? a.tableNumber.compareTo(b.tableNumber) : byUrgency;
     });
 
   List<DiningTable> get freeTables {

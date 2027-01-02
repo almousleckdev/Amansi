@@ -7,8 +7,8 @@ import com.amansi.booking.application.BookingUnanswered;
 import com.amansi.booking.domain.BookingReminder;
 import com.amansi.cartordering.application.OrderPartiesQuery;
 import com.amansi.cartordering.application.OrderStatusChanged;
-import com.amansi.cartordering.application.TableVisitQuery;
 import com.amansi.cartordering.application.OrderUnanswered;
+import com.amansi.cartordering.application.TableVisitQuery;
 import com.amansi.customeridentity.application.CustomerBlocked;
 import com.amansi.customeridentity.application.CustomerUnblocked;
 import com.amansi.deliverydispatch.application.DeliveryMilestone;
@@ -21,6 +21,7 @@ import com.amansi.referrals.application.ReferralJoined;
 import com.amansi.referrals.application.ReferralRewarded;
 import com.amansi.referrals.application.ReferralUnlocked;
 import com.amansi.reviews.application.ReviewReplied;
+import com.amansi.reviews.application.VisitReviewAsked;
 import com.amansi.storefront.application.RestaurantNews;
 import com.amansi.storefront.domain.NewsKind;
 import org.springframework.modulith.events.ApplicationModuleListener;
@@ -134,6 +135,12 @@ class CustomerNotificationRecorder {
     void on(ReferralRewarded event) {
         record(event.beneficiaryCustomerId(), NotificationType.REFERRAL_REWARDED, Map.of(
             "referralId", event.referralId().toString(), "side", event.side().name(), "couponCode", event.couponCode()));
+    }
+
+    @ApplicationModuleListener
+    void on(VisitReviewAsked event) {
+        record(event.customerId(), NotificationType.VISIT_REVIEW_ASKED, Map.of(
+            "visitToReviewId", event.visitId().toString(), "businessName", event.businessName()));
     }
 
     @ApplicationModuleListener

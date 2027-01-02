@@ -19,8 +19,9 @@ public class CashDeskService {
     }
 
     public CashCollection collect(
-            UUID staffAccountId, UUID visitId, Money expected, @Nullable Money tendered, UUID requestId) {
-        cash.paymentToStop(visitId, expected, requestId).ifPresent(stopper::stop);
-        return cash.collect(staffAccountId, visitId, expected, tendered, requestId);
+            UUID staffAccountId, UUID visitId, Money expected, @Nullable Money tendered, UUID requestId,
+            @Nullable UUID personId) {
+        cash.paymentToStop(visitId, expected, requestId, personId).ifPresent(stopper::stop);
+        return cash.collect(staffAccountId, visitId, expected, tendered, requestId, personId);
     }
 }

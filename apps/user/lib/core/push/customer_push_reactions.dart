@@ -15,7 +15,9 @@ import '../../features/orders/presentation/providers/active_order_id_provider.da
 import '../../features/orders/presentation/providers/announced_arrivals_provider.dart';
 import '../../features/orders/presentation/providers/order_history_provider.dart';
 import '../../features/orders/presentation/providers/order_tracking_provider.dart';
+import '../../features/orders/presentation/providers/to_review_provider.dart';
 import '../../features/orders/presentation/screens/order_tracking_screen.dart';
+import '../../features/orders/presentation/screens/orders_screen.dart';
 import '../../features/promotions/presentation/providers/customer_coupons_provider.dart';
 import '../../features/referrals/presentation/providers/invitation_overview_controller.dart';
 import '../../features/referrals/presentation/providers/referral_rewards_provider.dart';
@@ -54,6 +56,7 @@ class CustomerPushReactions {
     ref.invalidate(activeOrderIdProvider);
     ref.invalidate(openTableVisitsProvider);
     ref.invalidate(tableVisitProvider);
+    ref.invalidate(toReviewProvider);
     ref.invalidate(currentBookingsProvider);
     ref.invalidate(orderTrackingProvider);
     ref.invalidate(orderHistoryProvider);
@@ -86,6 +89,12 @@ class CustomerPushReactions {
     }
     if (push.visitId case final visitId?) {
       openTableVisit(context, visitId);
+      return;
+    }
+    if (push.type == CustomerPushTypes.visitReviewAsked) {
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => const OrdersScreen(initialTab: OrdersScreen.toReviewTab)));
       return;
     }
     final orderId = push.orderId;

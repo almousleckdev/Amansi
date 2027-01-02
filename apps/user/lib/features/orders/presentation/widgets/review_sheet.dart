@@ -1,4 +1,5 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_reviews/amansi_reviews.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
@@ -6,10 +7,18 @@ import '../../data/order_review_submission.dart';
 import '../providers/review_photo_picker_provider.dart';
 import 'review_photo_picker.dart';
 import 'star_rating_input.dart';
+import 'visit_marks_input.dart';
 
 class ReviewSheet extends StatefulWidget {
-  const ReviewSheet({super.key, required this.restaurantName, required this.hasRider, required this.pickPhoto});
+  const ReviewSheet({
+    super.key,
+    required this.kind,
+    required this.restaurantName,
+    required this.hasRider,
+    required this.pickPhoto,
+  });
 
+  final ReviewKind kind;
   final String restaurantName;
   final bool hasRider;
   final PickReviewPhoto pickPhoto;
@@ -22,6 +31,10 @@ class _ReviewSheetState extends State<ReviewSheet> {
   final TextEditingController _comment = TextEditingController();
   int _rating = 0;
   int _driverRating = 0;
+  VisitMarks _marks = const VisitMarks();
+
+  bool get _isVisit => widget.kind == ReviewKind.onSite;
+
   final List<String> _photoPaths = [];
   bool _pickingPhoto = false;
 
@@ -49,6 +62,7 @@ class _ReviewSheetState extends State<ReviewSheet> {
         rating: _rating,
         comment: text.isEmpty ? null : text,
         driverRating: widget.hasRider && _driverRating > 0 ? _driverRating : null,
+        marks: _isVisit ? _marks : null,
         photoPaths: List.of(_photoPaths),
       ),
     );
@@ -69,7 +83,10 @@ class _ReviewSheetState extends State<ReviewSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.reviewTitle, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+            Text(
+              _isVisit ? l10n.visitReviewTitle : l10n.reviewTitle,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            ),
             const SizedBox(height: AmansiSpacing.m),
             Text(
               '${l10n.reviewRestaurantLabel} · ${widget.restaurantName}',
@@ -77,6 +94,10 @@ class _ReviewSheetState extends State<ReviewSheet> {
             ),
             const SizedBox(height: AmansiSpacing.s),
             StarRatingInput(value: _rating, onChanged: (value) => setState(() => _rating = value)),
+            if (_isVisit) ...[
+              const SizedBox(height: AmansiSpacing.m),
+              VisitMarksInput(marks: _marks, onChanged: (marks) => setState(() => _marks = marks)),
+            ],
             if (widget.hasRider) ...[
               const SizedBox(height: AmansiSpacing.m),
               Text(l10n.reviewDriverLabel, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),

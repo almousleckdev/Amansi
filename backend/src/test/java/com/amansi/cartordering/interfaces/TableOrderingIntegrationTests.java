@@ -147,7 +147,20 @@ class TableOrderingIntegrationTests extends TableOrderTestBase {
     }
 
     @Test
-    void orderingIsOffUntilTheRestaurantSwitchesItOn() throws Exception {
+    void aRestaurantThatNeverTouchedTheSwitchTakesOrdersAtItsTables() throws Exception {
+        var otherLocation = seed.location(business, "Hamdallaye", 12.64, -8.02, "OPEN", 5000);
+        seed.hoursEveryDay(otherLocation, business, "00:00", "23:59");
+        var settings = "/api/v1/vendor/locations/" + otherLocation + "/table-ordering";
+        read(settings, owner).andExpect(jsonPath("$.enabled").value(false));
+        var untouched = seed.diningTable(business, otherLocation, 1, true);
+
+        read(settings, owner).andExpect(jsonPath("$.enabled").value(true));
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/customer/storefront/tables/" + seed.tableCode(untouched)))
+            .andExpect(jsonPath("$.takesOrders").value(true));
+    }
+
+    @Test
+    void theRestaurantCanSwitchOrderingOff() throws Exception {
         var settings = "/api/v1/vendor/locations/" + location + "/table-ordering";
         read(settings, owner).andExpect(jsonPath("$.enabled").value(true));
         send(MockMvcRequestBuilders.put(settings), staffToken("STAFF"), "{\"enabled\":false}").andExpect(status().isForbidden());

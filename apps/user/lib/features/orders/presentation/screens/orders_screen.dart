@@ -7,17 +7,22 @@ import '../../../user_auth/presentation/providers/session_provider.dart';
 import '../../../user_auth/presentation/widgets/sign_in_prompt.dart';
 import '../widgets/order_history_list.dart';
 import '../widgets/order_refunds_list.dart';
-import '../widgets/orders_to_review_list.dart';
+import '../widgets/to_review_list.dart';
 
 class OrdersScreen extends ConsumerStatefulWidget {
-  const OrdersScreen({super.key});
+  const OrdersScreen({super.key, this.initialTab = allTab});
+
+  static const allTab = 0;
+  static const toReviewTab = 1;
+
+  final int initialTab;
 
   @override
   ConsumerState<OrdersScreen> createState() => _OrdersScreenState();
 }
 
 class _OrdersScreenState extends ConsumerState<OrdersScreen> {
-  int _tab = 0;
+  late int _tab = widget.initialTab;
 
   @override
   Widget build(BuildContext context) {
@@ -44,8 +49,8 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
           ),
           Expanded(
             child: switch (_tab) {
-              0 => const OrderHistoryList(),
-              1 => const OrdersToReviewList(),
+              OrdersScreen.allTab => const OrderHistoryList(),
+              OrdersScreen.toReviewTab => const ToReviewList(),
               _ => const OrderRefundsList(),
             },
           ),

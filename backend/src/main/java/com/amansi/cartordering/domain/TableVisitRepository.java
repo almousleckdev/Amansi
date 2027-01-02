@@ -36,5 +36,7 @@ public interface TableVisitRepository {
 
     void forgetCashRequest(UUID visitId);
 
+    void growParty(UUID visitId, int people);
+
     void close(TableVisit visit);
 }

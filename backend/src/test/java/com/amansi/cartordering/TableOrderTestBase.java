@@ -14,6 +14,7 @@ import com.amansi.testsupport.MutableClockConfiguration;
 import com.amansi.testsupport.PostgresRedisIntegrationTest;
 import com.amansi.testsupport.StorefrontSeed;
 import com.jayway.jsonpath.JsonPath;
+import org.awaitility.Awaitility;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -37,6 +38,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.stream.IntStream;
 
+import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -168,7 +171,11 @@ public abstract class TableOrderTestBase extends PostgresRedisIntegrationTest {
     }
 
     protected String startPayment(String orderId) throws Exception {
-        post("/api/v1/customer/orders/" + orderId + "/payment", client).andExpect(status().is2xxSuccessful());
+        return startPayment(orderId, client);
+    }
+
+    protected String startPayment(String orderId, String payer) throws Exception {
+        post("/api/v1/customer/orders/" + orderId + "/payment", payer).andExpect(status().is2xxSuccessful());
         return payments.findByStatus(PaymentStatus.PENDING, 10).stream()
             .filter(payment -> payment.orderId().toString().equals(orderId)).findFirst().orElseThrow().providerReference();
     }
@@ -181,6 +188,24 @@ public abstract class TableOrderTestBase extends PostgresRedisIntegrationTest {
 
     protected void payInTheApp(String orderId, long amount) throws Exception {
         paymentArrives(startPayment(orderId), amount);
+    }
+
+    protected void payInTheApp(String orderId, String payer, long amount) throws Exception {
+        paymentArrives(startPayment(orderId, payer), amount);
+    }
+
+    protected void restaurantIsTold(String type, int times) {
+        isTold("/api/v1/vendor/notifications", owner, type, times);
+    }
+
+    protected void customerIsTold(String token, String type, int times) {
+        isTold("/api/v1/customer/notifications", token, type, times);
+    }
+
+    protected void isTold(String url, String token, String type, int times) {
+        Awaitility.await().atMost(Duration.ofSeconds(10)).untilAsserted(() ->
+            read(url, token)
+                .andExpect(jsonPath("$.items[?(@.type == '" + type + "')]", hasSize(times))));
     }
 
     protected static <T> T value(ResultActions answer, String path) throws Exception {

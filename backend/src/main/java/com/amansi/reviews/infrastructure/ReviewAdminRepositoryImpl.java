@@ -91,7 +91,8 @@ class ReviewAdminRepositoryImpl implements ReviewAdminRepository {
         }
         var items = jdbc.query("""
             select r.id, r.business_id, b.display_name as business_name, r.location_id, l.name as location_name,
-                   r.customer_id, r.reviewer_name, r.rating, r.comment, r.driver_rating, r.driver_comment, r.created_at,
+                   r.customer_id, r.reviewer_name, r.rating, r.visit_id, r.food_rating,
+                   r.service_rating, r.atmosphere_rating, r.comment, r.driver_rating, r.driver_comment, r.created_at,
                    r.hidden_at, r.hidden_reason, p.body, p.replied_at, p.updated_at,
                    (select count(*) from reviews.review_report x where x.review_id = r.id and x.status = 'OPEN') as open_reports
             """ + REVIEW_FROM + conditions + " order by r.created_at desc, r.id limit :limit offset :offset",
@@ -102,7 +103,8 @@ class ReviewAdminRepositoryImpl implements ReviewAdminRepository {
                 return new AdminReviewView(
                     (UUID) rs.getObject("id"), (UUID) rs.getObject("business_id"), rs.getString("business_name"),
                     (UUID) rs.getObject("location_id"), rs.getString("location_name"), (UUID) rs.getObject("customer_id"),
-                    rs.getString("reviewer_name"), rs.getInt("rating"), rs.getString("comment"),
+                    rs.getString("reviewer_name"), rs.getInt("rating"), ReviewRows.kindOf(rs),
+                ReviewRows.marksOf(rs), rs.getString("comment"),
                     hasDriver ? driverRating : null, rs.getString("driver_comment"),
                     rs.getTimestamp("created_at").toInstant(), instantOf(rs.getTimestamp("hidden_at")),
                     rs.getString("hidden_reason"),

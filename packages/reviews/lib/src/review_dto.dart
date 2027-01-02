@@ -1,4 +1,6 @@
+import 'review_kind.dart';
 import 'review_reply_dto.dart';
+import 'visit_marks.dart';
 
 class ReviewDto {
   const ReviewDto({
@@ -6,6 +8,8 @@ class ReviewDto {
     required this.reviewerName,
     this.reviewerAvatarUrl,
     required this.rating,
+    this.kind = ReviewKind.delivery,
+    this.marks,
     this.comment,
     this.imageUrls = const [],
     required this.createdAt,
@@ -17,6 +21,8 @@ class ReviewDto {
     reviewerName: json['reviewerName'] as String,
     reviewerAvatarUrl: json['reviewerAvatarUrl'] as String?,
     rating: (json['rating'] as num).toInt(),
+    kind: ReviewKind.parse(json['kind']),
+    marks: VisitMarks.maybeFromJson(json['marks']),
     comment: json['comment'] as String?,
     imageUrls: ((json['imageUrls'] as List?) ?? const []).cast<String>(),
     createdAt: DateTime.parse(json['createdAt'] as String),
@@ -27,6 +33,8 @@ class ReviewDto {
   final String reviewerName;
   final String? reviewerAvatarUrl;
   final int rating;
+  final ReviewKind kind;
+  final VisitMarks? marks;
   final String? comment;
   final List<String> imageUrls;
   final DateTime createdAt;
@@ -37,6 +45,8 @@ class ReviewDto {
     reviewerName: reviewerName,
     reviewerAvatarUrl: reviewerAvatarUrl,
     rating: rating,
+    kind: kind,
+    marks: marks,
     comment: comment,
     imageUrls: imageUrls,
     createdAt: createdAt,

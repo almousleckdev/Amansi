@@ -1,5 +1,9 @@
+export 'src/join_request_card.dart';
 export 'src/strings/table_order_strings.dart';
 export 'src/table_balance_card.dart';
+export 'src/table_call.dart';
+export 'src/table_call_reason.dart';
+export 'src/table_company_cards.dart';
 export 'src/table_dish.dart';
 export 'src/table_dishes.dart';
 export 'src/table_order.dart';
@@ -8,4 +12,7 @@ export 'src/table_order_status.dart';
 export 'src/table_order_status_pill.dart';
 export 'src/table_payment.dart';
 export 'src/table_payment_pill.dart';
+export 'src/table_people_card.dart';
+export 'src/table_person.dart';
 export 'src/table_place_card.dart';
+export 'src/waiting_person.dart';

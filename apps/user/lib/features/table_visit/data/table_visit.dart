@@ -1,6 +1,7 @@
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_table_orders/amansi_table_orders.dart';
 
+import '../application/table_share.dart';
 import 'open_table_payment.dart';
 import 'visited_restaurant.dart';
 
@@ -18,6 +19,9 @@ class TableVisit {
     this.canPay = false,
     this.openPayment,
     this.cashAskedAt,
+    this.people = const [],
+    this.waiting = const [],
+    this.call,
   });
 
   factory TableVisit.fromJson(Map<String, dynamic> json) => TableVisit(
@@ -39,6 +43,9 @@ class TableVisit {
       final String value => DateTime.parse(value),
       _ => null,
     },
+    people: TablePerson.listFromJson(json['people']),
+    waiting: WaitingPerson.listFromJson(json['waiting']),
+    call: TableCall.maybeFromJson(json['call']),
   );
 
   final String id;
@@ -53,20 +60,67 @@ class TableVisit {
   final bool canPay;
   final OpenTablePayment? openPayment;
   final DateTime? cashAskedAt;
+  final List<TablePerson> people;
+  final List<WaitingPerson> waiting;
+  final TableCall? call;
 
   bool get isOpen => closedAt == null;
 
-  bool get waitsForCash => canPay && cashAskedAt != null;
+  TablePerson? get me => people.where((person) => person.isMe).firstOrNull;
 
-  TableOrder? get toPay => orders.where((order) => order.status == TableOrderStatus.pendingPayment).lastOrNull;
+  bool get isShared => people.length > 1;
 
-  List<TableOrder> get paidOrders => [
-    for (final order in orders)
-      if (order.isPaid && !order.status.isClosedWithoutMeal) order,
+  TablePerson? personOf(String? id) => people.where((person) => person.id == id).firstOrNull;
+
+  bool isMine(TableOrder order) => me == null || order.orderedBy == me?.id;
+
+  Iterable<TableOrder> get myOrders => orders.where(isMine);
+
+  MoneyDto get myDue => me?.dueInCash ?? dueInCash;
+
+  bool get _friendsOwe => dueInCash.amountMinorUnits > myDue.amountMinorUnits;
+
+  List<TableShare> get shares => [
+    if (_friendsOwe && myDue.amountMinorUnits > 0)
+      TableShare(amount: myDue, wholeTable: false, canPay: me?.canPay ?? false),
+    if (dueInCash.amountMinorUnits > 0) TableShare(amount: dueInCash, wholeTable: true, canPay: canPay),
   ];
 
+  List<TablePerson> get friendsWhoOwe => [
+    for (final person in people)
+      if (!person.isMe && person.owes) person,
+  ];
+
+  bool get isPaidByAFriend => !(openPayment?.isMine ?? true);
+
+  TableShare? get cashShare => shares
+      .where((share) => share.canPay && (share.wholeTable ? cashAskedAt != null : me?.cashAskedAt != null))
+      .lastOrNull;
+
+  bool get waitsForCash => cashShare != null;
+
+  bool get canPayNow => shares.any((share) => share.canPay) && !waitsForCash && !isPaidByAFriend;
+
+  bool get canLeave =>
+      isOpen &&
+      isShared &&
+      (me?.isPresent ?? false) &&
+      !(me?.owes ?? true) &&
+      !myOrders.any((order) => order.isInProgress);
+
+  TableOrder? get toPay => myOrders.where((order) => order.status == TableOrderStatus.pendingPayment).lastOrNull;
+
+  List<TableOrder> get ordersIPaid => [
+    for (final order in orders)
+      if (order.isPaid && !order.status.isClosedWithoutMeal && _isPaidByMe(order)) order,
+  ];
+
+  MoneyDto get paidByMe => ordersIPaid.fold(MoneyDto.zero(paid.currency), (sum, order) => sum + order.total);
+
   bool get hasReceipt =>
-      paidOrders.isNotEmpty &&
-      dueInCash.amountMinorUnits == 0 &&
-      !orders.any((order) => order.isInProgress && !order.isPaid);
+      ordersIPaid.isNotEmpty &&
+      myDue.amountMinorUnits == 0 &&
+      !myOrders.any((order) => order.isInProgress && !order.isPaid);
+
+  bool _isPaidByMe(TableOrder order) => me == null || (order.paidBy ?? order.orderedBy) == me?.id;
 }
