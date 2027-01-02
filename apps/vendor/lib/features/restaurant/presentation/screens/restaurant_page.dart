@@ -13,9 +13,12 @@ import '../../../account/data/vendor_account.dart';
 import '../../../account/data/vendor_permission.dart';
 import '../../../account/presentation/vendor_account_provider.dart';
 import '../../../bookings/presentation/providers/waiting_bookings_provider.dart';
+import '../../../bookings/presentation/screens/booking_figures_screen.dart';
 import '../../../bookings/presentation/screens/bookings_screen.dart';
 import '../../../bookings/presentation/screens/dining_tables_screen.dart';
+import '../../../customers/presentation/screens/customers_screen.dart';
 import '../../../deliveries/presentation/screens/deliveries_screen.dart';
+import '../../../loyalty/presentation/screens/loyalty_screen.dart';
 import '../../../messages/presentation/open_support_chat.dart';
 import '../../../money/presentation/screens/earnings_screen.dart';
 import '../../../money/presentation/screens/payments_screen.dart';
@@ -73,6 +76,12 @@ class _RestaurantPageState extends ConsumerState<RestaurantPage> with PeriodicRe
           badgeCount: ref.watch(waitingBookingsProvider).valueOrNull ?? 0,
           onTap: () => _open(const BookingsScreen()),
         ),
+      if (account.can(VendorPermission.bookingRead))
+        AmansiFeatureTile(
+          icon: AmansiIcons.chart,
+          label: l10n.bookingFiguresTile,
+          onTap: () => _open(const BookingFiguresScreen()),
+        ),
       if (location != null && account.can(VendorPermission.orderRead))
         AmansiFeatureTile(
           icon: AmansiIcons.table,
@@ -104,6 +113,18 @@ class _RestaurantPageState extends ConsumerState<RestaurantPage> with PeriodicRe
           icon: AmansiIcons.gift,
           label: l10n.promotionsTitle,
           onTap: () => _open(const PromotionsScreen()),
+        ),
+      if (account.can(VendorPermission.promotionManage))
+        AmansiFeatureTile(
+          icon: AmansiIcons.loyalty,
+          label: l10n.loyaltyTitle,
+          onTap: () => _open(const LoyaltyScreen()),
+        ),
+      if (account.can(VendorPermission.customerRead))
+        AmansiFeatureTile(
+          icon: AmansiIcons.profile,
+          label: l10n.myCustomersTitle,
+          onTap: () => _open(const CustomersScreen()),
         ),
       if (account.can(VendorPermission.profileUpdate))
         AmansiFeatureTile(

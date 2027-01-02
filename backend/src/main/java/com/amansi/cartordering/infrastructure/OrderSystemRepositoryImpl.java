@@ -1,8 +1,9 @@
 package com.amansi.cartordering.infrastructure;
 
-import com.amansi.cartordering.domain.PlacedOrderIdentity;
 import com.amansi.cartordering.domain.OrderStatus;
 import com.amansi.cartordering.domain.OrderSystemRepository;
+import com.amansi.cartordering.domain.PaidFood;
+import com.amansi.cartordering.domain.PlacedOrderIdentity;
 import com.amansi.cartordering.domain.PreparationEstimate;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -68,6 +69,24 @@ class OrderSystemRepositoryImpl implements OrderSystemRepository {
                 (rs, rowNum) -> new PlacedOrderIdentity(
                     (UUID) rs.getObject("business_id"), (UUID) rs.getObject("customer_id"),
                     rs.getString("business_display_name"), rs.getString("reference")), orderId)
+            .stream().findFirst();
+    }
+
+    @Override
+    public Optional<PaidFood> paidFoodOf(UUID orderId) {
+        return adminJdbc.query(
+                """
+                select o.business_id, o.customer_id, o.location_id, o.business_display_name, o.delivered_at,
+                    o.subtotal_minor_units - coalesce((
+                        select sum(d.amount_minor_units) from cartordering.order_discount d
+                        where d.order_id = o.id and d.target = 'FOOD'), 0) as paid
+                from cartordering.orders o
+                where o.id = ? and o.kind = 'DELIVERY' and o.status = 'DELIVERED' and o.delivered_at is not null
+                """,
+                (rs, rowNum) -> new PaidFood(
+                    rs.getObject("business_id", UUID.class), rs.getObject("customer_id", UUID.class),
+                    rs.getObject("location_id", UUID.class), rs.getString("business_display_name"), rs.getLong("paid"),
+                    rs.getTimestamp("delivered_at").toInstant()), orderId)
             .stream().findFirst();
     }
 

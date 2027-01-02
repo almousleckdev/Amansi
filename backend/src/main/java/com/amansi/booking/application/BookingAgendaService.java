@@ -2,6 +2,7 @@ package com.amansi.booking.application;
 
 import com.amansi.booking.domain.BookingAgendaReader;
 import com.amansi.booking.domain.BookingRepository;
+import com.amansi.booking.domain.TableWatchCounter;
 import com.amansi.platform.tenancy.TenantScoped;
 import com.amansi.vendormanagement.application.BookingLocationQueryService;
 import com.amansi.vendormanagement.application.RequiresVendorPermission;
@@ -19,13 +20,16 @@ public class BookingAgendaService {
 
     private final BookingRepository bookings;
     private final BookingAgendaReader agenda;
+    private final TableWatchCounter watches;
     private final BookingLocationQueryService locations;
     private final Clock clock;
 
     public BookingAgendaService(
-            BookingRepository bookings, BookingAgendaReader agenda, BookingLocationQueryService locations, Clock clock) {
+            BookingRepository bookings, BookingAgendaReader agenda, TableWatchCounter watches,
+            BookingLocationQueryService locations, Clock clock) {
         this.bookings = bookings;
         this.agenda = agenda;
+        this.watches = watches;
         this.locations = locations;
         this.clock = clock;
     }
@@ -41,7 +45,7 @@ public class BookingAgendaService {
         var ofTheDay = agenda.acceptedStartingBetween(
             locationId, day.atStartOfDay(zone).toInstant(), day.plusDays(1).atStartOfDay(zone).toInstant());
         return new BookingAgenda(
-            day, seating.seatsInUse(), seating.tables().size(),
+            day, seating.seatsInUse(), seating.tables().size(), watches.waitingFor(locationId, day),
             agenda.bookedDaysFrom(locationId, today.atStartOfDay(zone).toInstant(), zone),
             bookings.findAll(ofTheDay));
     }

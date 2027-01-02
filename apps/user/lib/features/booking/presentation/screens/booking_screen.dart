@@ -41,6 +41,10 @@ class BookingScreen extends ConsumerWidget {
           total: booking.estimatedTotal.format(l10n.localeName),
         ),
       ],
+      if (booking.extras.isNotEmpty) ...[
+        const SizedBox(height: AmansiSpacing.m),
+        BookingExtrasCard(extras: booking.extras),
+      ],
       if (note != null) ...[
         const SizedBox(height: AmansiSpacing.m),
         AmansiSectionCard(title: l10n.bookingNoteLabel, child: Text(note)),

@@ -15,5 +15,10 @@ public enum BookingRuleViolationReason {
     TABLE_TAKEN,
     TABLES_TOO_SMALL,
     TOO_EARLY,
-    DAY_OVER
+    DAY_OVER,
+    TABLE_IS_FREE,
+    TOO_MANY_WATCHES,
+    UNKNOWN_EXTRA,
+    EXTRA_TOO_LATE,
+    TOO_MANY_PARTIES
 }

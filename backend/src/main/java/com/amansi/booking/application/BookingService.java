@@ -34,16 +34,18 @@ public class BookingService {
     private final StorefrontMenuQueryService menus;
     private final BookingCapacityReader capacity;
     private final BookingPolicies policies;
+    private final ExtraChoice extras;
     private final BookingTransactions transactions;
     private final Clock clock;
 
     public BookingService(
             BookingLocationQueryService locations, StorefrontMenuQueryService menus, BookingCapacityReader capacity,
-            BookingPolicies policies, BookingTransactions transactions, Clock clock) {
+            BookingPolicies policies, ExtraChoice extras, BookingTransactions transactions, Clock clock) {
         this.locations = locations;
         this.menus = menus;
         this.capacity = capacity;
         this.policies = policies;
+        this.extras = extras;
         this.transactions = transactions;
         this.clock = clock;
     }
@@ -54,7 +56,7 @@ public class BookingService {
         var booking = Booking.request(
             customerId, location.businessId(), location.id(), location.name(), location.businessDisplayName(),
             plan.startsAt(), location.visit(), request.partySize(), request.occasion(), request.note(), request.contactPhone(),
-            plan.items(), plan.now());
+            plan.items(), extras.of(location.id(), request.date(), request.extras()), plan.now());
         return transactions.insert(booking, plan.slot());
     }
 
@@ -62,11 +64,12 @@ public class BookingService {
         var existing = transactions.get(bookingId);
         var location = bookableLocation(existing.locationId());
         var plan = plan(location, revision.date(), revision.time(), revision.partySize(), revision.items(), existing.id());
+        var chosenExtras = extras.changedTo(existing, revision.date(), revision.extras());
         return transactions.revise(
             bookingId, plan.slot(),
             booking -> booking.revise(
                 plan.now(), plan.startsAt(), location.visit(), revision.partySize(), revision.occasion(), revision.note(),
-                revision.contactPhone(), plan.items()));
+                revision.contactPhone(), plan.items(), chosenExtras));
     }
 
     public Page<Booking> list(@Nullable UUID locationId, PageRequest pageRequest) {

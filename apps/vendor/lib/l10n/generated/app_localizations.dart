@@ -5941,6 +5941,666 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Table {number}, commande sans réponse'**
   String notificationTableOrderUnansweredTitle(String number);
+
+  /// No description provided for @waitingForTable.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 personne attend une table ce jour-là.} other{{count} personnes attendent une table ce jour-là.}}'**
+  String waitingForTable(int count);
+
+  /// No description provided for @partyRequestsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandes de fête'**
+  String get partyRequestsTitle;
+
+  /// No description provided for @partyRequestTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande de fête'**
+  String get partyRequestTitle;
+
+  /// No description provided for @partyProposed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponse attendue du client'**
+  String get partyProposed;
+
+  /// No description provided for @partyAccepted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Acceptée'**
+  String get partyAccepted;
+
+  /// No description provided for @partyDeclined.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refusée'**
+  String get partyDeclined;
+
+  /// No description provided for @partyCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulée par le client'**
+  String get partyCancelled;
+
+  /// No description provided for @partyExpired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans réponse'**
+  String get partyExpired;
+
+  /// No description provided for @yourProposalTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre proposition'**
+  String get yourProposalTitle;
+
+  /// No description provided for @wholeAddressHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune autre réservation à cette heure'**
+  String get wholeAddressHint;
+
+  /// No description provided for @optionalPriceHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'En FCFA, si vous voulez'**
+  String get optionalPriceHint;
+
+  /// No description provided for @includedLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce qui est compris'**
+  String get includedLabel;
+
+  /// No description provided for @includedHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plats, boissons, décoration…'**
+  String get includedHint;
+
+  /// No description provided for @proposalNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le client a 3 jours pour répondre. Les tables sont gardées quand il accepte. Il paie au restaurant.'**
+  String get proposalNote;
+
+  /// No description provided for @sendProposalAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer la proposition'**
+  String get sendProposalAction;
+
+  /// No description provided for @proposalSentMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Proposition envoyée au client'**
+  String get proposalSentMessage;
+
+  /// No description provided for @declinePartyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser cette fête ?'**
+  String get declinePartyTitle;
+
+  /// No description provided for @keepRequestAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Garder la demande'**
+  String get keepRequestAction;
+
+  /// No description provided for @partyDeclinedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande refusée'**
+  String get partyDeclinedMessage;
+
+  /// No description provided for @partyNoLongerOpenMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette demande n\'est plus ouverte.'**
+  String get partyNoLongerOpenMessage;
+
+  /// No description provided for @partyIsNotEditableMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette réservation vient d\'une fête acceptée.'**
+  String get partyIsNotEditableMessage;
+
+  /// No description provided for @bookingClosedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le restaurant est fermé à cette heure.'**
+  String get bookingClosedMessage;
+
+  /// No description provided for @extrasTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Extras pour les fêtes'**
+  String get extrasTitle;
+
+  /// No description provided for @extrasNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gâteau, décoration, musique… Le client les choisit en réservant et les paie chez vous. {count} au plus.'**
+  String extrasNote(int count);
+
+  /// No description provided for @extrasSummary.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun extra} one{1 extra} other{{count} extras}}'**
+  String extrasSummary(int count);
+
+  /// No description provided for @addExtraAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un extra'**
+  String get addExtraAction;
+
+  /// No description provided for @removeExtraAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get removeExtraAction;
+
+  /// No description provided for @extraNameLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom'**
+  String get extraNameLabel;
+
+  /// No description provided for @extraNameHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gâteau, décoration…'**
+  String get extraNameHint;
+
+  /// No description provided for @extraPriceLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix en FCFA'**
+  String get extraPriceLabel;
+
+  /// No description provided for @extraPriceHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Laissez vide si offert'**
+  String get extraPriceHint;
+
+  /// No description provided for @extraDaysAheadLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jours à l\'avance'**
+  String get extraDaysAheadLabel;
+
+  /// No description provided for @extrasSavedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Extras enregistrés'**
+  String get extrasSavedMessage;
+
+  /// No description provided for @notificationPartyRequestedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande de fête'**
+  String get notificationPartyRequestedTitle;
+
+  /// No description provided for @notificationPartyRequestedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un client veut organiser une fête chez vous. Faites-lui une proposition.'**
+  String get notificationPartyRequestedMessage;
+
+  /// No description provided for @notificationPartyStillWaitingTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une fête attend votre réponse'**
+  String get notificationPartyStillWaitingTitle;
+
+  /// No description provided for @notificationPartyStillWaitingMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'La demande se ferme 3 jours après son envoi.'**
+  String get notificationPartyStillWaitingMessage;
+
+  /// No description provided for @notificationPartyAcceptedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fête confirmée'**
+  String get notificationPartyAcceptedTitle;
+
+  /// No description provided for @notificationPartyAcceptedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le client a accepté votre proposition. Les tables sont gardées.'**
+  String get notificationPartyAcceptedMessage;
+
+  /// No description provided for @notificationPartyCancelledTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fête annulée'**
+  String get notificationPartyCancelledTitle;
+
+  /// No description provided for @notificationPartyCancelledMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le client a renoncé à sa demande.'**
+  String get notificationPartyCancelledMessage;
+
+  /// No description provided for @loyaltyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carte de fidélité'**
+  String get loyaltyTitle;
+
+  /// No description provided for @yourCardTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre carte'**
+  String get yourCardTitle;
+
+  /// No description provided for @cardActiveLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carte active'**
+  String get cardActiveLabel;
+
+  /// No description provided for @cardActiveHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos clients la reçoivent à leur première visite.'**
+  String get cardActiveHint;
+
+  /// No description provided for @cardRulesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les règles'**
+  String get cardRulesTitle;
+
+  /// No description provided for @visitsForGiftLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Visites pour un cadeau'**
+  String get visitsForGiftLabel;
+
+  /// No description provided for @visitsCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{visits, plural, =1{1 visite} other{{visits} visites}}'**
+  String visitsCount(int visits);
+
+  /// No description provided for @minimumAmountLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant minimum'**
+  String get minimumAmountLabel;
+
+  /// No description provided for @noMinimumAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun minimum'**
+  String get noMinimumAmount;
+
+  /// No description provided for @giftDishLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plat offert'**
+  String get giftDishLabel;
+
+  /// No description provided for @chooseDishValue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir un plat'**
+  String get chooseDishValue;
+
+  /// No description provided for @giftCostNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous payez le plat offert. Il est valable 60 jours.'**
+  String get giftCostNote;
+
+  /// No description provided for @startedCardsNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les cartes déjà commencées gardent leurs règles.'**
+  String get startedCardsNote;
+
+  /// No description provided for @openCardsLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cartes en cours'**
+  String get openCardsLabel;
+
+  /// No description provided for @giftsGivenLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cadeaux offerts'**
+  String get giftsGivenLabel;
+
+  /// No description provided for @cardSavedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carte de fidélité enregistrée'**
+  String get cardSavedMessage;
+
+  /// No description provided for @dishIsAGiftMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce plat est offert avec votre carte de fidélité. Un responsable doit d\'abord choisir un autre plat.'**
+  String get dishIsAGiftMessage;
+
+  /// No description provided for @giftDishNotOnSaleMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce plat n\'est pas en vente. Choisissez-en un autre.'**
+  String get giftDishNotOnSaleMessage;
+
+  /// No description provided for @giftDishCheaperMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez un plat au même prix ou plus cher.'**
+  String get giftDishCheaperMessage;
+
+  /// No description provided for @giftGoneMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce cadeau n\'est plus disponible.'**
+  String get giftGoneMessage;
+
+  /// No description provided for @replaceGiftTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce plat est votre cadeau de fidélité'**
+  String get replaceGiftTitle;
+
+  /// No description provided for @replaceGiftMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avant de le retirer, choisissez un autre plat au même prix ou plus cher. Les cadeaux déjà gagnés porteront sur ce plat.'**
+  String get replaceGiftMessage;
+
+  /// No description provided for @noGiftReplacementMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun autre plat en vente n\'est au même prix ou plus cher.'**
+  String get noGiftReplacementMessage;
+
+  /// No description provided for @tableGiftsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cadeaux de fidélité'**
+  String get tableGiftsTitle;
+
+  /// No description provided for @giveGiftAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Offrir'**
+  String get giveGiftAction;
+
+  /// No description provided for @giveGiftQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Offrir {dish} ?'**
+  String giveGiftQuestion(String dish);
+
+  /// No description provided for @giveGiftMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le plat n\'est pas ajouté à l\'addition. Le cadeau de {name} sera utilisé.'**
+  String giveGiftMessage(String name);
+
+  /// No description provided for @giftGivenMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cadeau offert'**
+  String get giftGivenMessage;
+
+  /// No description provided for @myCustomersTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes clients'**
+  String get myCustomersTitle;
+
+  /// No description provided for @regularsTab.
+  ///
+  /// In fr, this message translates to:
+  /// **'Habitués'**
+  String get regularsTab;
+
+  /// No description provided for @everyoneTab.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous'**
+  String get everyoneTab;
+
+  /// No description provided for @regularsCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 habitué} other{{count} habitués}}'**
+  String regularsCount(int count);
+
+  /// No description provided for @regularsRule.
+  ///
+  /// In fr, this message translates to:
+  /// **'3 visites ou plus en 90 jours'**
+  String get regularsRule;
+
+  /// No description provided for @customersCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 client} other{{count} clients}}'**
+  String customersCount(int count);
+
+  /// No description provided for @customersRule.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur les 12 derniers mois'**
+  String get customersRule;
+
+  /// No description provided for @customerVisitsLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'{visits}, la dernière {when}'**
+  String customerVisitsLine(String visits, String when);
+
+  /// No description provided for @visitToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'aujourd\'hui'**
+  String get visitToday;
+
+  /// No description provided for @visitYesterday.
+  ///
+  /// In fr, this message translates to:
+  /// **'hier'**
+  String get visitYesterday;
+
+  /// No description provided for @visitOnDay.
+  ///
+  /// In fr, this message translates to:
+  /// **'le {day}'**
+  String visitOnDay(String day);
+
+  /// No description provided for @giftReadyTag.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cadeau prêt'**
+  String get giftReadyTag;
+
+  /// No description provided for @noRegularsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore d\'habitués'**
+  String get noRegularsTitle;
+
+  /// No description provided for @noRegularsMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un client devient un habitué après 3 visites payées en 90 jours.'**
+  String get noRegularsMessage;
+
+  /// No description provided for @noCustomersTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore de clients'**
+  String get noCustomersTitle;
+
+  /// No description provided for @noCustomersMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos clients apparaissent ici après leur première visite payée.'**
+  String get noCustomersMessage;
+
+  /// No description provided for @customerYearTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chez vous, en 12 mois'**
+  String get customerYearTitle;
+
+  /// No description provided for @deliveriesLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraisons'**
+  String get deliveriesLabel;
+
+  /// No description provided for @tableVisitsLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur place'**
+  String get tableVisitsLabel;
+
+  /// No description provided for @lastVisitFact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernière visite'**
+  String get lastVisitFact;
+
+  /// No description provided for @favouriteDishFact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plat préféré'**
+  String get favouriteDishFact;
+
+  /// No description provided for @missedBookingsFact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservations non venues'**
+  String get missedBookingsFact;
+
+  /// No description provided for @stampsCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{visits} sur {needed}'**
+  String stampsCount(int visits, int needed);
+
+  /// No description provided for @bookingFiguresTile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bilan des réservations'**
+  String get bookingFiguresTile;
+
+  /// No description provided for @peopleReceivedLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personnes reçues'**
+  String get peopleReceivedLabel;
+
+  /// No description provided for @roomFilledLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Salle remplie'**
+  String get roomFilledLabel;
+
+  /// No description provided for @bookingOutcomesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce que sont devenues les réservations'**
+  String get bookingOutcomesTitle;
+
+  /// No description provided for @arrivedBookingsLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Venues'**
+  String get arrivedBookingsLabel;
+
+  /// No description provided for @cancelledBookingsLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulées'**
+  String get cancelledBookingsLabel;
+
+  /// No description provided for @missedBookingsLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas venues'**
+  String get missedBookingsLabel;
+
+  /// No description provided for @peopleByWeekdayTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personnes par jour'**
+  String get peopleByWeekdayTitle;
+
+  /// No description provided for @weekdayPeopleLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'{day} : {people, plural, =0{0 personne} =1{1 personne} other{{people} personnes}}'**
+  String weekdayPeopleLine(String day, int people);
+
+  /// No description provided for @noBookingFiguresTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune réservation sur cette période'**
+  String get noBookingFiguresTitle;
+
+  /// No description provided for @noBookingFiguresMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le bilan apparaît après vos premières réservations.'**
+  String get noBookingFiguresMessage;
+
+  /// No description provided for @roomFilledNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Salle remplie : au moment le plus chargé de chaque jour, en moyenne.'**
+  String get roomFilledNote;
+
+  /// No description provided for @salesByChannelTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison et sur place'**
+  String get salesByChannelTitle;
+
+  /// No description provided for @deliveryChannel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison'**
+  String get deliveryChannel;
+
+  /// No description provided for @tableChannel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur place'**
+  String get tableChannel;
+
+  /// No description provided for @customersTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos clients'**
+  String get customersTitle;
+
+  /// No description provided for @newCustomersLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveaux'**
+  String get newCustomersLabel;
+
+  /// No description provided for @returningCustomersLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Revenus'**
+  String get returningCustomersLabel;
 }
 
 class _AppLocalizationsDelegate

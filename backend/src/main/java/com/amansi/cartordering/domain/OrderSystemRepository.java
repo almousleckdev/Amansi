@@ -19,6 +19,8 @@ public interface OrderSystemRepository {
 
     Optional<PlacedOrderIdentity> identityOf(UUID orderId);
 
+    Optional<PaidFood> paidFoodOf(UUID orderId);
+
     Optional<Instant> estimatedReadyAt(UUID orderId);
 
     List<UUID> expireUnpaid(Instant placedBefore, Instant now);

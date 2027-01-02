@@ -15,7 +15,7 @@ class SeatOccupancyTests {
     }
 
     private static AcceptedVisit visit(String from, String until, int guests) {
-        return new AcceptedVisit(at(from), at(until), guests, Set.of());
+        return new AcceptedVisit(at(from), at(until), guests, Set.of(), false);
     }
 
     @Test

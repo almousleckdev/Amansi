@@ -17,7 +17,8 @@ public record CheckoutQuote(
     long distanceMeters,
     boolean canOrder,
     @Nullable String cannotOrderReason,
-    Money minimumOrder) {
+    Money minimumOrder,
+    @Nullable CheckoutGift gift) {
 
     public CheckoutQuote {
         discounts = List.copyOf(discounts);
@@ -26,6 +27,6 @@ public record CheckoutQuote(
 
     public static CheckoutQuote unavailable(String reason, Money minimumOrder) {
         var zero = Money.zero(CurrencyCode.XOF);
-        return new CheckoutQuote(zero, zero, zero, zero, List.of(), List.of(), zero, 0, false, reason, minimumOrder);
+        return new CheckoutQuote(zero, zero, zero, zero, List.of(), List.of(), zero, 0, false, reason, minimumOrder, null);
     }
 }

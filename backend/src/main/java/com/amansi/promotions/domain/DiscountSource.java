@@ -5,5 +5,6 @@ import org.springframework.modulith.NamedInterface;
 @NamedInterface
 public enum DiscountSource {
     PROMOTION,
-    COUPON
+    COUPON,
+    LOYALTY
 }

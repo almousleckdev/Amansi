@@ -3,12 +3,16 @@ import 'package:flutter/material.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../booking/presentation/screens/booking_screen.dart';
+import '../../../booking/presentation/screens/my_bookings_screen.dart';
+import '../../../booking/presentation/screens/party_screen.dart';
+import '../../../loyalty/presentation/screens/my_loyalty_screen.dart';
 import '../../../orders/presentation/screens/order_tracking_screen.dart';
 import '../../../orders/presentation/screens/orders_screen.dart';
 import '../../../referrals/presentation/screens/invite_friends_screen.dart';
 import '../../../restaurant/presentation/screens/restaurant_screen.dart';
 import '../../../table_visit/presentation/screens/table_visit_screen.dart';
 import '../../data/notification_dto.dart';
+import '../../data/notification_type.dart';
 import '../notification_content.dart';
 
 class NotificationDetailScreen extends StatelessWidget {
@@ -40,6 +44,9 @@ class NotificationDetailScreen extends StatelessWidget {
         l10n.reviewAction,
         const OrdersScreen(initialTab: OrdersScreen.toReviewTab),
       ),
+      _ when notification.type == NotificationType.tableOpened => (l10n.myBookingsTitle, const MyBookingsScreen()),
+      _ when params['partyId'] != null => (l10n.partyTitle, PartyScreen(partyId: params['partyId']!)),
+      _ when notification.type?.isAboutLoyalty ?? false => (l10n.loyaltyTitle, const MyLoyaltyScreen()),
       (_, final id?, _) => (l10n.notificationOpenBooking, BookingScreen(bookingId: id)),
       (_, _, final id?) => (l10n.notificationOpenRestaurant, RestaurantScreen(locationId: id)),
       _ when notification.type?.isAboutInvitations ?? false => (

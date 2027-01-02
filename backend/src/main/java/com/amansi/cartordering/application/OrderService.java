@@ -86,7 +86,7 @@ public class OrderService {
                         .map(rejected -> new CheckoutRejectedCode(rejected.code(), rejected.reason().name()))
                         .toList(),
                     priced.quote().total(), priced.quote().distanceMeters(), priced.reason() == null, priced.reason(),
-                    Money.of(pricing.minimumOrder(), currency));
+                    Money.of(pricing.minimumOrder(), currency), giftOn(priced.promotions(), currency));
             })
             .orElseGet(() -> CheckoutQuote.unavailable("EMPTY_CART", Money.of(pricing.minimumOrder(), CurrencyCode.XOF)));
     }
@@ -257,6 +257,12 @@ public class OrderService {
             .mapToDouble(meters -> meters)
             .findFirst()
             .orElse(found.distanceMeters());
+    }
+
+    private static @Nullable CheckoutGift giftOn(PricedOrder promotions, CurrencyCode currency) {
+        var gift = promotions.gift();
+        return gift == null ? null : new CheckoutGift(
+            gift.productId(), gift.dishName(), gift.state().name(), Money.of(gift.missingFood(), currency));
     }
 
     private static List<OrderDiscount> discountsOf(PricedOrder promotions, CurrencyCode currency) {

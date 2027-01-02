@@ -837,6 +837,18 @@ Rules approved by the Project Owner on 2027-01-02. No finding was opened. The pa
 - **Verified on 2027-01-02:** full server suite 3,234 tests, 0 failures; customer app 1,151, restaurant app 610, rider app 428, admin panel 473 and restaurant panel 683 tests passed; all shared packages passed; both panels build; `flutter analyze` without issues. Evidence includes `VisitReviewIntegrationTests`, `TableBillPaymentIntegrationTests`, `table_friends_test.dart`, `booked_arrival_test.dart` and `table_company_test.dart`.
 - Limits: not tried on real phones or with a real payment provider; the tests use a fake provider. `VisitReviewRequestJob` was not tested with two instances running.
 
+### Table alerts, parties, loyalty card, regular customers and figures (2027-01-02, in the working tree, not released)
+
+Rules approved by the Project Owner on 2027-01-02 (G1 to G8). No finding was opened. **The payment, permission and deletion files below wait for the Project Owner's release approval.**
+
+- **Payment:** a loyalty gift is a discount line priced by the one pricing engine, paid by the restaurant, never with a coupon, within the 70% limit, commission on the price before discount. A gift is locked when used, so two orders cannot use it. Files: the pricing engine and its services in `promotions`, `OrderService`, `OrderSystemRepositoryImpl`, `RefundedStampListener`, `V127`. Extras and the price of a party are information only and enter no account.
+- **Permission:** `CUSTOMER_READ` for owners and managers. First name, photo and figures of one restaurant; never phone, address or last name. Files: `VendorPermission`, `CustomerProfileService.facesOf`, module `regulars`, and `ActorTypeAuthenticationFilter`, which lets anyone read the booking terms of a public address (extras and group limits) without an account, like its menu and booking times.
+- **Deletion:** an open party blocks it like an open booking. Alerts, cards, stamps and gifts are deleted, the phone and message of a party are erased, and the person leaves every restaurant's list at once. Files: `JdbcBookingCustomerDataEraser`, `JdbcBookingCustomerActivityReader`, `JdbcBookingBusinessActivityReader`, `LoyaltyErasureListener`, `JdbcOrderCustomerDataEraser`, `V128`.
+- **Isolation:** the new tenant tables carry `business_id` under forced row-level security.
+- **Deployment order:** the restaurant app's sales page needs the new server answer, so the server is deployed before the apps.
+- **Verified on 2027-01-02:** full server suite 3,306 tests; one, `LiveKitVoiceRoomsTests.aRoomIsCreatedForTwoPeople`, timed out on the overloaded machine and passed when run again alone. Customer app 1,188, restaurant app 639, rider app 428 and restaurant panel 689 tests passed. Admin panel 473: one test failed in the first, overloaded run and the whole suite passed in the second. All shared packages passed, both panels build, `flutter analyze` without issues.
+- Limits: not tried on real phones or with a real payment provider. The follow-up jobs were not tested with two instances running. The web panel shows extras, the sales split and the party notifications, but parties, the card and the customer list exist only in the restaurant app.
+
 ### CHAT-002 — Unread numbers stayed after the messages were read
 - **Severity:** Low. **Confidence:** High (reproduced by tests).
 - **Files:** `packages/chat/lib/src/state/chat_unread_controller.dart`, `chat_list_controller.dart`, `conversation_controller.dart`.

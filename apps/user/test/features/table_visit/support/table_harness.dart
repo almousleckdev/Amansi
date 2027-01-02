@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/features/payment/presentation/providers/payment_providers.dart';
 import 'package:user_app/features/profile/presentation/providers/customer_profile_provider.dart';
+import 'package:user_app/features/restaurant/presentation/providers/restaurant_menu_provider.dart';
 import 'package:user_app/features/table_visit/data/table_dto.dart';
 import 'package:user_app/features/table_visit/presentation/open_table_visit.dart';
 import 'package:user_app/features/table_visit/presentation/table_route.dart';
@@ -42,6 +43,7 @@ class TableHarness {
         overrides: [
           storefrontRepositoryProvider.overrideWithValue(storefront),
           tableVisitRepositoryProvider.overrideWithValue(visits),
+          restaurantMenuProvider.overrideWith((ref, locationId) => storefront.fetchMenu(locationId)),
           bookingRepositoryProvider.overrideWithValue(bookings),
           paymentRepositoryProvider.overrideWithValue(payments),
           cardPaymentLauncherProvider.overrideWithValue(FakeCardPaymentLauncher()),

@@ -96,6 +96,7 @@ class AmansiIcons {
   static const lightOff = AmansiIconData(Icons.lightbulb_outline);
   static const lightOn = AmansiIconData(Icons.lightbulb);
   static const celebration = AmansiIconData(Icons.celebration_outlined);
+  static const loyalty = AmansiIconData(Icons.loyalty_outlined);
 
   static const all = <AmansiIconData>[
     home, explore, orders, profile, settings, chevronRight, chevronLeft, error, warning, close, add, back, search, edit, help, history,
@@ -105,6 +106,7 @@ class AmansiIcons {
     table,
     offer,
     celebration,
+    loyalty,
     qrCode,
     lightOff,
     lightOn,

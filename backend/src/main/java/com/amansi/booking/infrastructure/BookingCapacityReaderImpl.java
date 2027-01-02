@@ -30,7 +30,8 @@ class BookingCapacityReaderImpl implements BookingCapacityReader {
         var visits = adminJdbcTemplate.query(
             """
             select starts_at, duration_minutes, party_size,
-                   array(select t.table_id from booking.booking_table t where t.booking_id = booking.id and t.held) as tables
+                   array(select t.table_id from booking.booking_table t where t.booking_id = booking.id and t.held) as tables,
+                   exists (select 1 from booking.party_request p where p.booking_id = booking.id and p.whole_address) as whole_address
             from booking.booking
             where location_id = ? and status = 'ACCEPTED' and left_at is null
               and attendance is distinct from 'NO_SHOW' and starts_at > ? and starts_at < ?
@@ -41,7 +42,7 @@ class BookingCapacityReaderImpl implements BookingCapacityReader {
                 var startsAt = rs.getTimestamp("starts_at").toInstant();
                 return new AcceptedVisit(
                     startsAt, startsAt.plus(Duration.ofMinutes(rs.getInt("duration_minutes"))), rs.getInt("party_size"),
-                    Set.of((UUID[]) rs.getArray("tables").getArray()));
+                    Set.of((UUID[]) rs.getArray("tables").getArray()), rs.getBoolean("whole_address"));
             },
             locationId, Timestamp.from(from.minus(Booking.LONGEST_VISIT)), Timestamp.from(until), Timestamp.from(from),
             excludingBookingId);

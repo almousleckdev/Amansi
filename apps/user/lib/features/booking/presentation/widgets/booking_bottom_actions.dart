@@ -3,7 +3,9 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../restaurant/application/past_dish.dart';
 import 'booking_actions.dart';
+import 'party_actions.dart';
 
 class BookingBottomActions extends StatelessWidget {
   const BookingBottomActions({
@@ -28,15 +30,32 @@ class BookingBottomActions extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     if (!booking.isComingAt(now)) {
       return AmansiBottomBar(
-        child: SizedBox(
-          width: double.infinity,
-          child: AmansiButton(
-            label: l10n.bookingDeleteAction,
-            secondary: true,
-            pill: true,
-            foregroundColor: AmansiColors.danger,
-            onPressed: () => _delete(context),
-          ),
+        child: Row(
+          spacing: AmansiSpacing.s,
+          children: [
+            Expanded(
+              child: AmansiButton(
+                label: l10n.bookingDeleteAction,
+                secondary: true,
+                pill: true,
+                foregroundColor: AmansiColors.danger,
+                onPressed: () => _delete(context),
+              ),
+            ),
+            Expanded(
+              child: AmansiButton(
+                label: l10n.bookAgainAction,
+                pill: true,
+                onPressed: () => booking.partyId != null
+                    ? PartyActions(context, actions.ref).again(booking)
+                    : actions.bookAgain(
+                        PastDish.ofBooking(booking.items),
+                        partySize: booking.partySize,
+                        occasion: booking.occasion,
+                      ),
+              ),
+            ),
+          ],
         ),
       );
     }
@@ -55,7 +74,14 @@ class BookingBottomActions extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: AmansiButton(label: l10n.bookingEditAction, pill: true, onPressed: onChange),
+            child: switch (booking.partyId) {
+              final partyId? => AmansiButton(
+                label: l10n.partySeeProposal,
+                pill: true,
+                onPressed: () => PartyActions(context, actions.ref).open(partyId),
+              ),
+              null => AmansiButton(label: l10n.bookingEditAction, pill: true, onPressed: onChange),
+            },
           ),
         ],
       ),

@@ -87,6 +87,11 @@ public class VendorTableController {
         return respond(service.free(currentStaff(), visitId));
     }
 
+    @PostMapping("/table-visits/{visitId}/gifts/{giftId}/give")
+    public VendorTableVisitResponse give(@PathVariable UUID visitId, @PathVariable UUID giftId) {
+        return respond(service.give(currentStaff(), visitId, giftId));
+    }
+
     @PostMapping("/table-visits/{visitId}/left-unpaid")
     public VendorTableVisitResponse leftUnpaid(@PathVariable UUID visitId, @Valid @RequestBody ReasonRequest request) {
         return respond(service.closeUnpaid(currentStaff(), visitId, request.reason()));

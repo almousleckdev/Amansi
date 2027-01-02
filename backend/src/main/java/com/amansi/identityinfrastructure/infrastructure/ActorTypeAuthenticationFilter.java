@@ -84,7 +84,7 @@ public class ActorTypeAuthenticationFilter extends OncePerRequestFilter {
             return false;
         }
         return path.equals("/api/v1/customer/storefront/locations")
-            || path.matches("/api/v1/customer/storefront/locations/[^/]+/(menu|reviews|booking-slots)")
+            || path.matches("/api/v1/customer/storefront/locations/[^/]+/(menu|reviews|booking-slots|booking-terms)")
             || path.matches("/api/v1/customer/storefront/tables/[^/]+")
             || path.matches("/api/v1/customer/storefront/(promotions|new-restaurants|campaigns)")
             || path.equals("/api/v1/customer/offers")

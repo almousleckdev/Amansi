@@ -79,4 +79,22 @@ class EnglishBookingStrings extends BookingStrings {
 
   @override
   String atTables(List<int> numbers) => 'at ${tables(numbers)}';
+
+  @override
+  String get extrasTitle => 'For your party';
+
+  @override
+  String get offered => 'Free';
+
+  @override
+  String get placeLabel => 'Place';
+
+  @override
+  String get wholeAddress => 'The whole restaurant';
+
+  @override
+  String get pricePerPerson => 'Price per person';
+
+  @override
+  String validUntil(String moment) => 'Valid until $moment';
 }

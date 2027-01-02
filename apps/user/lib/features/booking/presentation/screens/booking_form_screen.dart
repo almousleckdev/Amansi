@@ -1,6 +1,7 @@
 import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_network/amansi_network.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,10 +11,11 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../restaurant/data/restaurant_menu_dto.dart';
 import '../../application/booking_draft.dart';
 import '../booking_error_message.dart';
-import '../widgets/booking_field_tag.dart';
 import '../widgets/booking_moment_picker.dart';
 import '../widgets/booking_occasion_section.dart';
+import '../widgets/booking_phone_card.dart';
 import '../widgets/booking_wishes.dart';
+import '../widgets/extras_section.dart';
 
 class BookingFormScreen extends ConsumerStatefulWidget {
   const BookingFormScreen({
@@ -65,11 +67,12 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
       _errorMessage = null;
     });
     final repository = ref.read(bookingRepositoryProvider);
+    final today = operatingDay(ref.read(clockProvider)());
     try {
       if (_editing) {
-        await repository.revise(widget.existing!.id, _draft.toDetails());
+        await repository.revise(widget.existing!.id, _draft.toDetails(today));
       } else {
-        await repository.create(_draft.toRequest(widget.locationId));
+        await repository.create(_draft.toRequest(widget.locationId, today));
       }
       if (mounted) Navigator.of(context).pop(true);
     } on ApiException catch (error) {
@@ -132,6 +135,12 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
               message: l10n.bookingEditNotice,
               margin: const EdgeInsets.only(bottom: AmansiSpacing.m),
             ),
+          if (_draft.missingDishes.isNotEmpty)
+            AmansiNote(
+              icon: AmansiIcons.info,
+              message: l10n.dishesNoLongerSold(_draft.missingDishes.join(', ')),
+              margin: const EdgeInsets.only(bottom: AmansiSpacing.m),
+            ),
           _moment(l10n),
           const SizedBox(height: AmansiSpacing.m),
           BookingOccasionSection(
@@ -139,13 +148,16 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
             onChanged: (occasion) => _edit(() => _draft.occasion = occasion),
           ),
           const SizedBox(height: AmansiSpacing.m),
+          if (_draft.date case final day?)
+            ExtrasSection(
+              locationId: widget.locationId,
+              extras: _draft.extras,
+              day: day,
+              onChanged: () => _edit(() {}),
+            ),
           BookingWishes(menu: widget.menu, draft: _draft, onChanged: () => _edit(() {})),
           const SizedBox(height: AmansiSpacing.m),
-          AmansiSectionCard(
-            title: l10n.bookingPhoneLabel,
-            trailing: const BookingFieldTag(isRequired: true),
-            child: PhoneNumberField(controller: _phone, placeholder: l10n.bookingPhoneHint, showCountryCode: false),
-          ),
+          BookingPhoneCard(controller: _phone),
         ],
       ),
       bottomNavigationBar: BottomActionBar(

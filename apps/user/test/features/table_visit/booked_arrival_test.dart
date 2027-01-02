@@ -3,7 +3,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/features/booking/data/arrival_outcome.dart';
 import 'package:user_app/features/booking/data/booking_arrival.dart';
-import 'package:user_app/features/table_visit/application/booked_dishes.dart';
+import 'package:user_app/features/restaurant/application/past_dish.dart';
+import 'package:user_app/features/restaurant/application/past_dishes.dart';
 import 'package:user_app/features/table_visit/presentation/screens/table_menu_screen.dart';
 import 'package:user_app/features/table_visit/presentation/screens/table_order_screen.dart';
 
@@ -88,9 +89,12 @@ void main() {
         buildProduct(optionGroups: [buildSizeGroup()]),
       ],
     );
-    final dishes = BookedDishes.onTodaysMenu([
-      chosen('p-1', 'Cheeseburger', options: const ['no-longer-there']),
-    ], menu);
+    final dishes = PastDishes.onTodaysMenu(
+      PastDish.ofBooking([
+        chosen('p-1', 'Cheeseburger', options: const ['no-longer-there']),
+      ]),
+      menu,
+    );
 
     expect(dishes.available, isEmpty);
     expect(dishes.missing, ['Cheeseburger']);

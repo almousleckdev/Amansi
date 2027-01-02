@@ -88,7 +88,8 @@ public class VendorBookingController {
     public BookingAgendaResponse agenda(@RequestParam UUID locationId, @RequestParam(required = false) @Nullable LocalDate date) {
         var agenda = agendas.of(locationId, date);
         return new BookingAgendaResponse(
-            agenda.date(), agenda.seats(), agenda.tables(), agenda.bookedDays(), assembler.describe(agenda.bookings()));
+            agenda.date(), agenda.seats(), agenda.tables(), agenda.waiting(), agenda.bookedDays(),
+            assembler.describe(agenda.bookings()));
     }
 
     @GetMapping("/counts")

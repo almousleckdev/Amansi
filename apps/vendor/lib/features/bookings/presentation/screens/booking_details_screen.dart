@@ -74,6 +74,7 @@ class _BookingDetailsScreenState extends ConsumerState<BookingDetailsScreen> wit
       if (booking.note case final note?) AmansiNote(message: note),
       if (booking.reason case final reason?)
         Text(BookingStrings.of(context).reason(reason), style: const TextStyle(color: AmansiColors.danger)),
+      if (booking.extras.isNotEmpty) BookingExtrasCard(extras: booking.extras),
       if (booking.items.isNotEmpty)
         BookingDishesCard(
           title: l10n.dishesToPrepare(formatOperatingTime(booking.startsAt)),

@@ -106,7 +106,7 @@ class BookingServiceIntegrationTests extends PostgresIntegrationTest {
 
     private NewBooking request(int hour, int partySize, List<RequestedItem> items) {
         return new NewBooking(
-            location, DAY, LocalTime.of(hour, 0), partySize, Occasion.BIRTHDAY, "Un gâteau", PHONE, items);
+            location, DAY, LocalTime.of(hour, 0), partySize, Occasion.BIRTHDAY, "Un gâteau", PHONE, items, List.of());
     }
 
     private Booking book(UUID customer, int hour, int partySize) {
@@ -207,7 +207,7 @@ class BookingServiceIntegrationTests extends PostgresIntegrationTest {
 
     @Test
     void aBookingMustRespectTheLeadTimeAndTheMaximumPartySize() {
-        var tooSoon = new NewBooking(location, LocalDate.of(2026, 10, 4), LocalTime.of(11, 0), 2, Occasion.DINNER, null, PHONE, List.of());
+        var tooSoon = new NewBooking(location, LocalDate.of(2026, 10, 4), LocalTime.of(11, 0), 2, Occasion.DINNER, null, PHONE, List.of(), List.of());
         var customer = UUID.randomUUID();
 
         assertThatThrownBy(() -> asCustomer(customer, () -> service.request(customer, tooSoon)))
@@ -259,7 +259,7 @@ class BookingServiceIntegrationTests extends PostgresIntegrationTest {
         seed.hoursEveryDay(otherLocation, business, "08:00", "22:00");
         seed.bookingCapacity(otherLocation, 10);
         asCustomer(customer, () -> service.request(customer, new NewBooking(
-            otherLocation, DAY, LocalTime.of(19, 0), 2, Occasion.DINNER, null, PHONE, List.of())));
+            otherLocation, DAY, LocalTime.of(19, 0), 2, Occasion.DINNER, null, PHONE, List.of(), List.of())));
 
         var here = asCustomer(customer, () -> service.list(location, PageRequest.of(0, 20, 50)));
 
@@ -335,12 +335,12 @@ class BookingServiceIntegrationTests extends PostgresIntegrationTest {
         var customer = UUID.randomUUID();
 
         assertThatThrownBy(() -> asCustomer(customer, () -> service.request(customer, new NewBooking(
-                hidden, DAY, LocalTime.of(19, 0), 2, Occasion.DINNER, null, PHONE, List.of()))))
+                hidden, DAY, LocalTime.of(19, 0), 2, Occasion.DINNER, null, PHONE, List.of(), List.of()))))
             .isInstanceOf(ResourceNotFoundException.class);
     }
 
     private BookingRevision revision(int hour, int partySize, String note, List<RequestedItem> items) {
-        return new BookingRevision(DAY, LocalTime.of(hour, 0), partySize, Occasion.ANNIVERSARY, note, PHONE, items);
+        return new BookingRevision(DAY, LocalTime.of(hour, 0), partySize, Occasion.ANNIVERSARY, note, PHONE, items, null);
     }
 
     private Booking revise(UUID customer, UUID bookingId, BookingRevision revision) {
@@ -405,7 +405,7 @@ class BookingServiceIntegrationTests extends PostgresIntegrationTest {
         assertThatThrownBy(() -> revise(customer, booking.id(), revision(19, 21, null, List.of())))
             .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(BookingRuleViolationReason.PARTY_SIZE);
         var tooSoon = new BookingRevision(
-            LocalDate.of(2026, 10, 4), LocalTime.of(11, 0), 2, Occasion.DINNER, null, PHONE, List.of());
+            LocalDate.of(2026, 10, 4), LocalTime.of(11, 0), 2, Occasion.DINNER, null, PHONE, List.of(), List.of());
         assertThatThrownBy(() -> revise(customer, booking.id(), tooSoon))
             .extracting(error -> ((BookingRuleViolation) error).reason()).isEqualTo(BookingRuleViolationReason.TOO_SOON);
     }

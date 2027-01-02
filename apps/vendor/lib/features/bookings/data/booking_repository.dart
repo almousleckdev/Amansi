@@ -1,14 +1,18 @@
-import 'package:amansi_network/amansi_network.dart';
 import 'package:amansi_bookings/amansi_bookings.dart';
+import 'package:amansi_network/amansi_network.dart';
 
+import '../../money/data/report_period.dart';
 import 'attendance_action.dart';
 import 'booking_agenda.dart';
+import 'booking_figures.dart';
 import 'booking_view.dart';
 import 'guest_booking.dart';
 import 'table_choice.dart';
 import 'vendor_booking.dart';
 
 abstract interface class BookingRepository {
+  Future<BookingFigures> figures(ReportPeriod period);
+
   Future<ApiPage<VendorBooking>> list(BookingView view, {required int page, required int size});
 
   Future<BookingAgenda> agenda(String locationId, DateTime day);

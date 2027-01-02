@@ -4,9 +4,11 @@ import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 
 import '../../restaurant/application/dish_selection.dart';
 import '../../restaurant/application/draft_dish.dart';
+import '../../restaurant/application/past_dishes.dart';
 import '../data/booking_details.dart';
 import '../data/new_booking_item.dart';
 import '../data/new_booking_request.dart';
+import 'chosen_extras.dart';
 
 class BookingDraft {
   BookingDraft({this.contactPhone = ''});
@@ -17,7 +19,8 @@ class BookingDraft {
       ..slot = SlotDto(startsAt: booking.startsAt, available: true, remainingSeats: 0)
       ..partySize = booking.partySize
       ..occasion = booking.occasion
-      ..note = booking.note ?? '';
+      ..note = booking.note ?? ''
+      ..extras = ChosenExtras.ofBooking(booking);
     for (final item in booking.items) {
       draft.dishes.add(
         DraftDish(
@@ -33,6 +36,18 @@ class BookingDraft {
     return draft;
   }
 
+  factory BookingDraft.at(DateTime startsAt, int partySize) => BookingDraft()
+    ..date = operatingDay(startsAt)
+    ..slot = SlotDto(startsAt: startsAt, available: true, remainingSeats: 0)
+    ..partySize = partySize;
+
+  factory BookingDraft.again(PastDishes past, {required int partySize, Occasion occasion = Occasion.dinner}) =>
+      BookingDraft()
+        ..partySize = partySize.clamp(1, maxPartySize)
+        ..occasion = occasion
+        ..dishes = DishSelection(past.available)
+        ..missingDishes = past.missing;
+
   static const maxPartySize = 20;
   static const maxNoteLength = 500;
   static const maxReasonLength = 200;
@@ -44,6 +59,8 @@ class BookingDraft {
   String note = '';
   String contactPhone;
   DishSelection dishes = DishSelection();
+  List<String> missingDishes = const [];
+  ChosenExtras extras = ChosenExtras();
   bool _slotNeedsCheck = false;
   bool _slotWasDropped = false;
 
@@ -93,9 +110,10 @@ class BookingDraft {
     }
   }
 
-  NewBookingRequest toRequest(String locationId) => NewBookingRequest(locationId: locationId, details: toDetails());
+  NewBookingRequest toRequest(String locationId, DateTime today) =>
+      NewBookingRequest(locationId: locationId, details: toDetails(today));
 
-  BookingDetails toDetails() {
+  BookingDetails toDetails(DateTime today) {
     if (!isReady) {
       throw StateError('the booking is not ready to be sent');
     }
@@ -109,6 +127,7 @@ class BookingDraft {
       items: dishes.lines
           .map((dish) => NewBookingItem(productId: dish.productId, optionIds: dish.optionIds, quantity: dish.quantity))
           .toList(),
+      extraIds: extras.idsFor(date!, today),
     );
   }
 }

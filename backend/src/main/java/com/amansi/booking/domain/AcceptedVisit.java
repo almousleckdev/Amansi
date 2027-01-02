@@ -4,7 +4,7 @@ import java.time.Instant;
 import java.util.Set;
 import java.util.UUID;
 
-public record AcceptedVisit(Instant startsAt, Instant endsAt, int guests, Set<UUID> tables) {
+public record AcceptedVisit(Instant startsAt, Instant endsAt, int guests, Set<UUID> tables, boolean wholeAddress) {
 
     public AcceptedVisit {
         tables = Set.copyOf(tables);

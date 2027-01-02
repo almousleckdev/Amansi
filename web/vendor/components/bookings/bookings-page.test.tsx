@@ -139,6 +139,17 @@ describe("BookingsPage", () => {
     expect(screen.getByRole("button", { name: "Decline" })).toBeInTheDocument();
   });
 
+  it("lists the extras the customer asked for with their price", async () => {
+    const price = { amountMinorUnits: 15000, currency: "XOF" };
+    mockedFetchBookings.mockResolvedValue(pageOf(buildBooking({ extras: [{ id: "extra-1", name: "Gâteau", price }] })));
+    renderPage();
+    fireEvent.click(await screen.findByText("+22370000001"));
+
+    expect(screen.getByText("Extras")).toBeInTheDocument();
+    expect(screen.getByText("Gâteau")).toBeInTheDocument();
+    expect(screen.getByText(/^15.000/)).toBeInTheDocument();
+  });
+
   it("shows the reason on a declined booking", async () => {
     mockedFetchBookings.mockResolvedValue(pageOf(buildBooking({ status: "DECLINED", reason: "Complet" })));
     renderPage();

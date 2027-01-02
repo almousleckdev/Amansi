@@ -4,6 +4,7 @@ import 'package:amansi_table_orders/amansi_table_orders.dart';
 import '../../orders/data/order_customer.dart';
 import 'cash_collection.dart';
 import 'room_table_state.dart';
+import 'table_gift.dart';
 import 'visit_outcome.dart';
 
 class TableVisit {
@@ -27,6 +28,7 @@ class TableVisit {
     this.people = const [],
     this.waiting = const [],
     this.call,
+    this.gifts = const [],
   });
 
   factory TableVisit.fromJson(Map<String, dynamic> json) => TableVisit(
@@ -51,6 +53,9 @@ class TableVisit {
     people: TablePerson.listFromJson(json['people']),
     waiting: WaitingPerson.listFromJson(json['waiting']),
     call: TableCall.maybeFromJson(json['call']),
+    gifts: [
+      for (final gift in json['gifts'] as List<dynamic>? ?? const []) TableGift.fromJson(gift as Map<String, dynamic>),
+    ],
     orders: TableOrder.listFromJson(json['orders']),
     dueInCash: MoneyDto.fromJson(json['dueInCash'] as Map<String, dynamic>),
     paid: MoneyDto.fromJson(json['paid'] as Map<String, dynamic>),
@@ -74,6 +79,7 @@ class TableVisit {
   final List<TablePerson> people;
   final List<WaitingPerson> waiting;
   final TableCall? call;
+  final List<TableGift> gifts;
   final OrderCustomer? customer;
   final List<TableOrder> orders;
   final MoneyDto dueInCash;

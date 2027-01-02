@@ -1,10 +1,12 @@
-import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/checkout_quote_dto.dart';
+import '../../../../core/money/discount_line_label.dart';
 
 class CheckoutSummary extends StatelessWidget {
   const CheckoutSummary({
@@ -38,7 +40,7 @@ class CheckoutSummary extends StatelessWidget {
           _SummaryRow(label: l10n.checkoutServiceFeeLabel, value: quoted.serviceFee.format(localeName)),
           for (final line in quoted.discounts)
             _SummaryRow(
-              label: line.isCoupon ? l10n.checkoutCouponLine(line.label) : line.label,
+              label: discountLineLabel(l10n, line),
               value: '-${line.amount.format(localeName)}',
               color: AmansiColors.success,
             ),

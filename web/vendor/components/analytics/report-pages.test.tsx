@@ -76,6 +76,13 @@ describe("SalesPage", () => {
     expect(screen.getByText("Awa Hamdallaye")).toBeInTheDocument();
   });
 
+  it("splits the sales between delivery and the tables", async () => {
+    renderPage(<SalesPage />);
+    expect(await screen.findByText("Delivery and at the table")).toBeInTheDocument();
+    expect(screen.getByText("3 orders")).toBeInTheDocument();
+    expect(screen.getByText("1 order")).toBeInTheDocument();
+  });
+
   it("switches the chart between food sales and orders", async () => {
     renderPage(<SalesPage />);
 

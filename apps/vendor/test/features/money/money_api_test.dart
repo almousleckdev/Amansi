@@ -43,6 +43,8 @@ void main() {
         {'weekday': 7, 'hour': 12, 'orders': 0},
       ],
       'locations': [location],
+      'delivery': {'orders': 11, 'foodSales': 42500},
+      'table': {'orders': 7, 'foodSales': 30000},
     };
     final report = await money.sales(period);
 
@@ -55,6 +57,19 @@ void main() {
     expect((report.dishes.single.name, report.dishes.single.count), ('Tiep', 4));
     expect((report.locations.single.name, report.locations.single.count), ('Badala', 18));
     expect((report.busiestHour!.weekday, report.busiestHour!.hour), (6, 19));
+    expect((report.delivery.orders, report.delivery.sales), (11, cfa(42500)));
+    expect((report.table.orders, report.table.sales), (7, cfa(30000)));
+  });
+
+  test('new and returning customers are counted for the asked days', () async {
+    server.nextResponse = {
+      'current': {'unique': 14, 'newCustomers': 5, 'returning': 9},
+    };
+    final customers = await money.customers(period);
+
+    expect(server.path, '/api/v1/vendor/analytics/customers');
+    expect(server.queryParameters, {'from': '2026-12-01', 'to': '2026-12-29'});
+    expect((customers.firstTime, customers.returning), (5, 9));
   });
 
   test('earnings add everything since the restaurant joined', () async {

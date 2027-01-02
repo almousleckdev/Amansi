@@ -3,6 +3,7 @@ package com.amansi.catalog.application;
 import com.amansi.catalog.domain.MenuGroup;
 import com.amansi.catalog.domain.MenuGroupRepository;
 import com.amansi.catalog.domain.ProductRepository;
+import com.amansi.catalog.domain.ProductStatus;
 import com.amansi.platform.tenancy.TenantScoped;
 import com.amansi.sharedkernel.TenantId;
 import org.springframework.modulith.NamedInterface;
@@ -32,6 +33,7 @@ public class DishPriceQueryService {
         var dishes = products.findByBusinessId(tenant).stream()
             .map(product -> new DishPrice(
                 product.id(), product.name(), product.basePrice().amountMinorUnits(), product.priceRaisedAt(),
+                product.status() == ProductStatus.ACTIVE,
                 MenuGroup.idsOfThoseWith(product.id(), groups)))
             .toList();
         return new DishPrices(dishes, groups.stream().map(MenuGroup::id).collect(Collectors.toUnmodifiableSet()));

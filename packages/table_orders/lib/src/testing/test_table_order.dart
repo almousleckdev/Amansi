@@ -28,8 +28,10 @@ TableOrder testTableOrder(
     total: cfa(total),
     dishes: [
       TableDish(
+        productId: 'p-1',
         name: 'Riz au gras',
         options: const ['Sauce à part'],
+        optionIds: const ['o-1'],
         quantity: 1,
         unitPrice: cfa(total),
         total: cfa(total),

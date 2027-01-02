@@ -157,5 +157,8 @@ class FakeTableServiceRepository implements TableServiceRepository {
   Future<void> removePerson(String visitId, String personId) async => _act('remove $personId');
 
   @override
+  Future<void> giveGift(String visitId, String giftId) async => _act('give $giftId');
+
+  @override
   Future<void> answerCall(String visitId, String callId) async => _act('answer $callId');
 }

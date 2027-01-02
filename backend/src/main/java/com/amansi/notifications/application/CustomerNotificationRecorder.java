@@ -4,6 +4,8 @@ import com.amansi.booking.application.BookingReminderDue;
 import com.amansi.booking.application.BookingStatusChanged;
 import com.amansi.booking.application.BookingTableChanged;
 import com.amansi.booking.application.BookingUnanswered;
+import com.amansi.booking.application.PartyMoved;
+import com.amansi.booking.application.TableOpened;
 import com.amansi.booking.domain.BookingReminder;
 import com.amansi.cartordering.application.OrderPartiesQuery;
 import com.amansi.cartordering.application.OrderStatusChanged;
@@ -92,6 +94,34 @@ class CustomerNotificationRecorder {
         record(event.customerId(), NotificationType.BOOKING_UNANSWERED, Map.of(
             "businessName", event.businessName(), "locationName", event.locationName(),
             "startsAt", event.startsAt().toString()));
+    }
+
+    @ApplicationModuleListener
+    void on(PartyMoved event) {
+        var type = switch (event.step()) {
+            case PROPOSED -> NotificationType.PARTY_PROPOSED;
+            case DECLINED -> NotificationType.PARTY_DECLINED;
+            case UNANSWERED -> NotificationType.PARTY_UNANSWERED;
+            case ASKED, STILL_WAITING, ACCEPTED, CANCELLED -> null;
+        };
+        if (type != null) {
+            var params = new HashMap<>(Map.of(
+                "partyId", event.partyId().toString(), "businessName", event.businessName(),
+                "locationName", event.locationName(), "startsAt", event.startsAt().toString(),
+                "partySize", Integer.toString(event.partySize())));
+            if (event.reason() != null) {
+                params.put("reason", event.reason());
+            }
+            record(event.customerId(), type, params);
+        }
+    }
+
+    @ApplicationModuleListener
+    void on(TableOpened event) {
+        record(event.customerId(), NotificationType.TABLE_OPENED, Map.of(
+            "locationId", event.locationId().toString(), "businessName", event.businessName(),
+            "locationName", event.locationName(), "startsAt", event.startsAt().toString(),
+            "partySize", Integer.toString(event.partySize())));
     }
 
     @ApplicationModuleListener

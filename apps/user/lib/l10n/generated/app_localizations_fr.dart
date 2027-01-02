@@ -3143,4 +3143,316 @@ class AppLocalizationsFr extends AppLocalizations {
   String notificationTableServedBody(String restaurant) {
     return 'Bon appétit chez $restaurant.';
   }
+
+  @override
+  String get watchTableAction => 'M\'avertir si une table se libère';
+
+  @override
+  String get watchTableChange => 'Changer mon alerte';
+
+  @override
+  String get watchTableTitle => 'Être averti';
+
+  @override
+  String get watchTableFrom => 'À partir de';
+
+  @override
+  String get watchTableUntil => 'Jusqu\'à';
+
+  @override
+  String get watchTableNotice =>
+      'Aucune table ne vous est gardée : la première personne qui réserve a la table.';
+
+  @override
+  String get watchTableConfirm => 'M\'avertir';
+
+  @override
+  String get watchTableDone => 'Vous serez averti si une table se libère.';
+
+  @override
+  String get watchTableStop => 'Ne plus être averti';
+
+  @override
+  String get watchTableStopped => 'Alerte arrêtée';
+
+  @override
+  String get watchTablesTitle => 'Vous serez averti';
+
+  @override
+  String watchTableHours(String from, String until) {
+    return 'entre $from et $until';
+  }
+
+  @override
+  String watchTableOpen(String time) {
+    return 'Une table est libre à $time. Réservez vite.';
+  }
+
+  @override
+  String watchTableBook(String time) {
+    return 'Réserver à $time';
+  }
+
+  @override
+  String get watchTableIsFree =>
+      'Une table est déjà libre à ces heures. Vous pouvez la réserver.';
+
+  @override
+  String get watchTableTooMany =>
+      'Vous attendez déjà 5 tables. Arrêtez une alerte pour en ajouter une autre.';
+
+  @override
+  String get bookAgainAction => 'Réserver à nouveau';
+
+  @override
+  String dishesNoLongerSold(String names) {
+    return 'Plus au menu : $names';
+  }
+
+  @override
+  String get replaceBasketTitle => 'Remplacer votre panier ?';
+
+  @override
+  String get replaceBasketMessage =>
+      'Votre panier contient déjà des plats. Ils seront remplacés par cette commande.';
+
+  @override
+  String get replaceBasketAction => 'Remplacer';
+
+  @override
+  String get notificationTableOpenedTitle => 'Une table s\'est libérée';
+
+  @override
+  String notificationTableOpenedBody(String restaurant, String when) {
+    return '$restaurant, $when. Réservez vite : elle n\'est pas gardée pour vous.';
+  }
+
+  @override
+  String get extrasPaidAtRestaurant => 'À payer au restaurant, avec le repas';
+
+  @override
+  String extraDaysAhead(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days jours avant',
+      one: '1 jour avant',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyForLargerGroup(int guests) {
+    return 'Plus de $guests personnes ? Demandez une fête';
+  }
+
+  @override
+  String get partyTitle => 'Votre fête';
+
+  @override
+  String get partiesTitle => 'Vos fêtes';
+
+  @override
+  String get partyFormTitle => 'Demande pour un groupe';
+
+  @override
+  String get partyMessageTitle => 'Votre demande';
+
+  @override
+  String get partyMessageHint => 'Plats, place pour danser, enfants…';
+
+  @override
+  String get partyPromise =>
+      'Le restaurant vous répond avec une proposition. Rien n\'est à payer maintenant.';
+
+  @override
+  String get partySentMessage =>
+      'Demande envoyée. Le restaurant vous fera une proposition.';
+
+  @override
+  String get partyProposalTitle => 'La proposition du restaurant';
+
+  @override
+  String get partyAcceptAction => 'Accepter la proposition';
+
+  @override
+  String get partyRefuseAction => 'Refuser';
+
+  @override
+  String get partyCancelAction => 'Annuler ma demande';
+
+  @override
+  String get partyMessageAction => 'Envoyer un message';
+
+  @override
+  String get partyRefuseTitle => 'Renoncer à cette fête ?';
+
+  @override
+  String get partyRefuseMessage =>
+      'Le restaurant sera prévenu. Vous pourrez faire une autre demande.';
+
+  @override
+  String get partyAcceptedMessage => 'Votre fête est réservée.';
+
+  @override
+  String get partyCancelledMessage => 'Demande annulée';
+
+  @override
+  String get partySeeProposal => 'Voir la proposition';
+
+  @override
+  String get partyWaiting => 'En attente';
+
+  @override
+  String get partyToConfirm => 'À confirmer';
+
+  @override
+  String get partyAccepted => 'Acceptée';
+
+  @override
+  String get partyDeclined => 'Refusée';
+
+  @override
+  String get partyCancelled => 'Annulée';
+
+  @override
+  String get partyExpired => 'Terminée';
+
+  @override
+  String get partyProposalChanged =>
+      'Le restaurant a changé sa proposition. Relisez-la avant de répondre.';
+
+  @override
+  String get partyNoLongerOpen => 'Cette demande n\'est plus ouverte.';
+
+  @override
+  String get partyTooMany => 'Vous avez déjà trois demandes de fête en cours.';
+
+  @override
+  String get partyIsWithRestaurant =>
+      'Pour changer une fête, écrivez au restaurant.';
+
+  @override
+  String get extraNotOffered => 'Un des extras choisis n\'est plus proposé.';
+
+  @override
+  String get extraTooLate =>
+      'Un des extras choisis se demande plus de jours avant.';
+
+  @override
+  String get bookingErrorTableTaken =>
+      'Le restaurant n\'a plus la place à cette heure. Écrivez-lui pour trouver une autre heure.';
+
+  @override
+  String get notificationPartyProposedTitle => 'Le restaurant vous répond';
+
+  @override
+  String notificationPartyProposedBody(String restaurant) {
+    return 'La proposition de $restaurant est prête. Acceptez-la pour garder la date.';
+  }
+
+  @override
+  String get notificationPartyDeclinedTitle => 'Demande de fête refusée';
+
+  @override
+  String get notificationPartyUnansweredTitle => 'Demande de fête sans réponse';
+
+  @override
+  String notificationPartyUnansweredBody(String restaurant) {
+    return '$restaurant n\'a pas répondu à temps.';
+  }
+
+  @override
+  String get loyaltyTitle => 'Mes cartes de fidélité';
+
+  @override
+  String loyaltyCount(int visits, int needed) {
+    return '$visits sur $needed';
+  }
+
+  @override
+  String loyaltyVisitsLeft(int left, String dish) {
+    String _temp0 = intl.Intl.pluralLogic(
+      left,
+      locale: localeName,
+      other: 'Encore $left visites',
+      one: 'Encore 1 visite',
+    );
+    return '$_temp0 avant votre plat offert : $dish';
+  }
+
+  @override
+  String get loyaltyOneVisitADay => 'Une visite par jour';
+
+  @override
+  String loyaltyConditions(String amount) {
+    return 'Une visite par jour, à partir de $amount';
+  }
+
+  @override
+  String get loyaltyGiftUnit => 'plat offert';
+
+  @override
+  String loyaltyGiftUntil(String date) {
+    return 'Jusqu\'au $date';
+  }
+
+  @override
+  String get loyaltyGiftReady => 'Prêt';
+
+  @override
+  String get loyaltyHowToUse =>
+      'Commandez ce plat, il est déduit. À table, demandez-le au serveur.';
+
+  @override
+  String get loyaltyEmpty => 'Aucune carte pour le moment';
+
+  @override
+  String get loyaltyEmptyMessage =>
+      'Votre carte commence à votre première commande payée dans un restaurant qui en propose une.';
+
+  @override
+  String checkoutGiftUsed(String dish) {
+    return 'Votre $dish est offert';
+  }
+
+  @override
+  String checkoutGiftWaiting(String dish) {
+    return 'Un plat offert vous attend : $dish';
+  }
+
+  @override
+  String get checkoutGiftAddDish =>
+      'Ajoutez ce plat au panier pour en profiter.';
+
+  @override
+  String checkoutGiftAddFood(String amount) {
+    return 'Ajoutez $amount de plats pour en profiter.';
+  }
+
+  @override
+  String get checkoutGiftKept =>
+      'Une autre réduction est plus avantageuse. Votre plat offert reste disponible.';
+
+  @override
+  String checkoutGiftLine(String dish) {
+    return 'Plat offert : $dish';
+  }
+
+  @override
+  String get notificationLoyaltyGiftWonTitle => 'Un plat offert vous attend';
+
+  @override
+  String notificationLoyaltyGiftWonBody(String dish, String restaurant) {
+    return '$dish chez $restaurant. Valable 60 jours.';
+  }
+
+  @override
+  String get notificationLoyaltyGiftEndsTitle =>
+      'Votre plat offert expire bientôt';
+
+  @override
+  String notificationLoyaltyGiftEndsBody(String dish, String restaurant) {
+    return '$dish chez $restaurant. Il reste moins d\'une semaine.';
+  }
 }

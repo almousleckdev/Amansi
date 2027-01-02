@@ -2,19 +2,19 @@ import 'dart:io';
 
 import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_chat/testing.dart';
+import 'package:amansi_env_config/amansi_env_config.dart';
 import 'package:amansi_live_tracking/amansi_live_tracking.dart';
 import 'package:amansi_network/testing.dart';
 import 'package:amansi_push/amansi_push.dart';
 import 'package:amansi_push/testing.dart';
-import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_realtime/testing.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vendor_app/app/app.dart';
 import 'package:vendor_app/core/chat/vendor_chat_overrides.dart';
-import 'package:amansi_env_config/amansi_env_config.dart';
 import 'package:vendor_app/core/providers/device_place_providers.dart';
 import 'package:vendor_app/core/providers/document_picker_provider.dart';
 import 'package:vendor_app/core/providers/env_config_provider.dart';
@@ -25,26 +25,29 @@ import 'package:vendor_app/core/session/session_controller.dart';
 import 'package:vendor_app/features/table_cards/presentation/providers/cards_document_builder_provider.dart';
 import 'package:vendor_app/features/table_cards/presentation/providers/document_printer_provider.dart';
 
-import 'fake_location_repository.dart';
 import 'fake_booking_repository.dart';
 import 'fake_booking_setup_repository.dart';
 import 'fake_business_profile_repository.dart';
+import 'fake_customer_repository.dart';
 import 'fake_delivery_repository.dart';
 import 'fake_document_picker.dart';
 import 'fake_document_printer.dart';
+import 'fake_location_repository.dart';
+import 'fake_loyalty_repository.dart';
 import 'fake_menu_repository.dart';
 import 'fake_money_repository.dart';
 import 'fake_notifications_repository.dart';
 import 'fake_offer_repository.dart';
 import 'fake_order_repository.dart';
 import 'fake_order_rider_repository.dart';
+import 'fake_party_repository.dart';
+import 'fake_place_search.dart';
 import 'fake_registration_repository.dart';
 import 'fake_review_repository.dart';
 import 'fake_table_service_repository.dart';
 import 'fake_team_repository.dart';
 import 'fake_vendor_account_repository.dart';
 import 'fake_vendor_auth_repository.dart';
-import 'fake_place_search.dart';
 import 'fixed_location_service.dart';
 import 'test_orders.dart';
 
@@ -64,12 +67,15 @@ class VendorTestApp {
   final FakeBusinessProfileRepository profile = FakeBusinessProfileRepository();
   final FakeMoneyRepository money = FakeMoneyRepository();
   final FakeBookingRepository bookings = FakeBookingRepository();
+  final FakePartyRepository parties = FakePartyRepository();
   final FakeBookingSetupRepository bookingSetup = FakeBookingSetupRepository();
   final FakeTableServiceRepository tables = FakeTableServiceRepository();
   final FakeDocumentPrinter printer = FakeDocumentPrinter();
   final FakeReviewRepository reviews = FakeReviewRepository();
   final FakeOfferRepository offers = FakeOfferRepository();
   final FakeNotificationsRepository notifications = FakeNotificationsRepository();
+  final FakeLoyaltyRepository loyalty = FakeLoyaltyRepository();
+  final FakeCustomerRepository customers = FakeCustomerRepository();
   final FakeTeamRepository team = FakeTeamRepository();
   final FakeOrderRiderRepository riders = FakeOrderRiderRepository();
   final FakeTopicConnection riderConnection = FakeTopicConnection();
@@ -104,6 +110,7 @@ class VendorTestApp {
           businessProfileRepositoryProvider.overrideWithValue(profile),
           moneyRepositoryProvider.overrideWithValue(money),
           bookingRepositoryProvider.overrideWithValue(bookings),
+          partyRepositoryProvider.overrideWithValue(parties),
           bookingSetupRepositoryProvider.overrideWithValue(bookingSetup),
           tableServiceRepositoryProvider.overrideWithValue(tables),
           documentPrinterProvider.overrideWithValue(printer),
@@ -111,6 +118,8 @@ class VendorTestApp {
           reviewRepositoryProvider.overrideWithValue(reviews),
           offerRepositoryProvider.overrideWithValue(offers),
           notificationsRepositoryProvider.overrideWithValue(notifications),
+          loyaltyRepositoryProvider.overrideWithValue(loyalty),
+          customerRepositoryProvider.overrideWithValue(customers),
           teamRepositoryProvider.overrideWithValue(team),
           registrationRepositoryProvider.overrideWithValue(registration),
           documentPickerProvider.overrideWithValue(documents),

@@ -5419,6 +5419,498 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Bon appétit chez {restaurant}.'**
   String notificationTableServedBody(String restaurant);
+
+  /// No description provided for @watchTableAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'M\'avertir si une table se libère'**
+  String get watchTableAction;
+
+  /// No description provided for @watchTableChange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer mon alerte'**
+  String get watchTableChange;
+
+  /// No description provided for @watchTableTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Être averti'**
+  String get watchTableTitle;
+
+  /// No description provided for @watchTableFrom.
+  ///
+  /// In fr, this message translates to:
+  /// **'À partir de'**
+  String get watchTableFrom;
+
+  /// No description provided for @watchTableUntil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jusqu\'à'**
+  String get watchTableUntil;
+
+  /// No description provided for @watchTableNotice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune table ne vous est gardée : la première personne qui réserve a la table.'**
+  String get watchTableNotice;
+
+  /// No description provided for @watchTableConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'M\'avertir'**
+  String get watchTableConfirm;
+
+  /// No description provided for @watchTableDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous serez averti si une table se libère.'**
+  String get watchTableDone;
+
+  /// No description provided for @watchTableStop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ne plus être averti'**
+  String get watchTableStop;
+
+  /// No description provided for @watchTableStopped.
+  ///
+  /// In fr, this message translates to:
+  /// **'Alerte arrêtée'**
+  String get watchTableStopped;
+
+  /// No description provided for @watchTablesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous serez averti'**
+  String get watchTablesTitle;
+
+  /// No description provided for @watchTableHours.
+  ///
+  /// In fr, this message translates to:
+  /// **'entre {from} et {until}'**
+  String watchTableHours(String from, String until);
+
+  /// No description provided for @watchTableOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une table est libre à {time}. Réservez vite.'**
+  String watchTableOpen(String time);
+
+  /// No description provided for @watchTableBook.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réserver à {time}'**
+  String watchTableBook(String time);
+
+  /// No description provided for @watchTableIsFree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une table est déjà libre à ces heures. Vous pouvez la réserver.'**
+  String get watchTableIsFree;
+
+  /// No description provided for @watchTableTooMany.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous attendez déjà 5 tables. Arrêtez une alerte pour en ajouter une autre.'**
+  String get watchTableTooMany;
+
+  /// No description provided for @bookAgainAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réserver à nouveau'**
+  String get bookAgainAction;
+
+  /// No description provided for @dishesNoLongerSold.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus au menu : {names}'**
+  String dishesNoLongerSold(String names);
+
+  /// No description provided for @replaceBasketTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remplacer votre panier ?'**
+  String get replaceBasketTitle;
+
+  /// No description provided for @replaceBasketMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre panier contient déjà des plats. Ils seront remplacés par cette commande.'**
+  String get replaceBasketMessage;
+
+  /// No description provided for @replaceBasketAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remplacer'**
+  String get replaceBasketAction;
+
+  /// No description provided for @notificationTableOpenedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une table s\'est libérée'**
+  String get notificationTableOpenedTitle;
+
+  /// No description provided for @notificationTableOpenedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'{restaurant}, {when}. Réservez vite : elle n\'est pas gardée pour vous.'**
+  String notificationTableOpenedBody(String restaurant, String when);
+
+  /// No description provided for @extrasPaidAtRestaurant.
+  ///
+  /// In fr, this message translates to:
+  /// **'À payer au restaurant, avec le repas'**
+  String get extrasPaidAtRestaurant;
+
+  /// No description provided for @extraDaysAhead.
+  ///
+  /// In fr, this message translates to:
+  /// **'{days, plural, one{1 jour avant} other{{days} jours avant}}'**
+  String extraDaysAhead(int days);
+
+  /// No description provided for @partyForLargerGroup.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus de {guests} personnes ? Demandez une fête'**
+  String partyForLargerGroup(int guests);
+
+  /// No description provided for @partyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre fête'**
+  String get partyTitle;
+
+  /// No description provided for @partiesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos fêtes'**
+  String get partiesTitle;
+
+  /// No description provided for @partyFormTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande pour un groupe'**
+  String get partyFormTitle;
+
+  /// No description provided for @partyMessageTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre demande'**
+  String get partyMessageTitle;
+
+  /// No description provided for @partyMessageHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plats, place pour danser, enfants…'**
+  String get partyMessageHint;
+
+  /// No description provided for @partyPromise.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le restaurant vous répond avec une proposition. Rien n\'est à payer maintenant.'**
+  String get partyPromise;
+
+  /// No description provided for @partySentMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande envoyée. Le restaurant vous fera une proposition.'**
+  String get partySentMessage;
+
+  /// No description provided for @partyProposalTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'La proposition du restaurant'**
+  String get partyProposalTitle;
+
+  /// No description provided for @partyAcceptAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepter la proposition'**
+  String get partyAcceptAction;
+
+  /// No description provided for @partyRefuseAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser'**
+  String get partyRefuseAction;
+
+  /// No description provided for @partyCancelAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler ma demande'**
+  String get partyCancelAction;
+
+  /// No description provided for @partyMessageAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer un message'**
+  String get partyMessageAction;
+
+  /// No description provided for @partyRefuseTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renoncer à cette fête ?'**
+  String get partyRefuseTitle;
+
+  /// No description provided for @partyRefuseMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le restaurant sera prévenu. Vous pourrez faire une autre demande.'**
+  String get partyRefuseMessage;
+
+  /// No description provided for @partyAcceptedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre fête est réservée.'**
+  String get partyAcceptedMessage;
+
+  /// No description provided for @partyCancelledMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande annulée'**
+  String get partyCancelledMessage;
+
+  /// No description provided for @partySeeProposal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir la proposition'**
+  String get partySeeProposal;
+
+  /// No description provided for @partyWaiting.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente'**
+  String get partyWaiting;
+
+  /// No description provided for @partyToConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'À confirmer'**
+  String get partyToConfirm;
+
+  /// No description provided for @partyAccepted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Acceptée'**
+  String get partyAccepted;
+
+  /// No description provided for @partyDeclined.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refusée'**
+  String get partyDeclined;
+
+  /// No description provided for @partyCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulée'**
+  String get partyCancelled;
+
+  /// No description provided for @partyExpired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminée'**
+  String get partyExpired;
+
+  /// No description provided for @partyProposalChanged.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le restaurant a changé sa proposition. Relisez-la avant de répondre.'**
+  String get partyProposalChanged;
+
+  /// No description provided for @partyNoLongerOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette demande n\'est plus ouverte.'**
+  String get partyNoLongerOpen;
+
+  /// No description provided for @partyTooMany.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez déjà trois demandes de fête en cours.'**
+  String get partyTooMany;
+
+  /// No description provided for @partyIsWithRestaurant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour changer une fête, écrivez au restaurant.'**
+  String get partyIsWithRestaurant;
+
+  /// No description provided for @extraNotOffered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un des extras choisis n\'est plus proposé.'**
+  String get extraNotOffered;
+
+  /// No description provided for @extraTooLate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un des extras choisis se demande plus de jours avant.'**
+  String get extraTooLate;
+
+  /// No description provided for @bookingErrorTableTaken.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le restaurant n\'a plus la place à cette heure. Écrivez-lui pour trouver une autre heure.'**
+  String get bookingErrorTableTaken;
+
+  /// No description provided for @notificationPartyProposedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le restaurant vous répond'**
+  String get notificationPartyProposedTitle;
+
+  /// No description provided for @notificationPartyProposedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'La proposition de {restaurant} est prête. Acceptez-la pour garder la date.'**
+  String notificationPartyProposedBody(String restaurant);
+
+  /// No description provided for @notificationPartyDeclinedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande de fête refusée'**
+  String get notificationPartyDeclinedTitle;
+
+  /// No description provided for @notificationPartyUnansweredTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande de fête sans réponse'**
+  String get notificationPartyUnansweredTitle;
+
+  /// No description provided for @notificationPartyUnansweredBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'{restaurant} n\'a pas répondu à temps.'**
+  String notificationPartyUnansweredBody(String restaurant);
+
+  /// No description provided for @loyaltyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes cartes de fidélité'**
+  String get loyaltyTitle;
+
+  /// No description provided for @loyaltyCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{visits} sur {needed}'**
+  String loyaltyCount(int visits, int needed);
+
+  /// No description provided for @loyaltyVisitsLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'{left, plural, =1{Encore 1 visite} other{Encore {left} visites}} avant votre plat offert : {dish}'**
+  String loyaltyVisitsLeft(int left, String dish);
+
+  /// No description provided for @loyaltyOneVisitADay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une visite par jour'**
+  String get loyaltyOneVisitADay;
+
+  /// No description provided for @loyaltyConditions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une visite par jour, à partir de {amount}'**
+  String loyaltyConditions(String amount);
+
+  /// No description provided for @loyaltyGiftUnit.
+  ///
+  /// In fr, this message translates to:
+  /// **'plat offert'**
+  String get loyaltyGiftUnit;
+
+  /// No description provided for @loyaltyGiftUntil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jusqu\'au {date}'**
+  String loyaltyGiftUntil(String date);
+
+  /// No description provided for @loyaltyGiftReady.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prêt'**
+  String get loyaltyGiftReady;
+
+  /// No description provided for @loyaltyHowToUse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandez ce plat, il est déduit. À table, demandez-le au serveur.'**
+  String get loyaltyHowToUse;
+
+  /// No description provided for @loyaltyEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune carte pour le moment'**
+  String get loyaltyEmpty;
+
+  /// No description provided for @loyaltyEmptyMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre carte commence à votre première commande payée dans un restaurant qui en propose une.'**
+  String get loyaltyEmptyMessage;
+
+  /// No description provided for @checkoutGiftUsed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre {dish} est offert'**
+  String checkoutGiftUsed(String dish);
+
+  /// No description provided for @checkoutGiftWaiting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un plat offert vous attend : {dish}'**
+  String checkoutGiftWaiting(String dish);
+
+  /// No description provided for @checkoutGiftAddDish.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez ce plat au panier pour en profiter.'**
+  String get checkoutGiftAddDish;
+
+  /// No description provided for @checkoutGiftAddFood.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez {amount} de plats pour en profiter.'**
+  String checkoutGiftAddFood(String amount);
+
+  /// No description provided for @checkoutGiftKept.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une autre réduction est plus avantageuse. Votre plat offert reste disponible.'**
+  String get checkoutGiftKept;
+
+  /// No description provided for @checkoutGiftLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plat offert : {dish}'**
+  String checkoutGiftLine(String dish);
+
+  /// No description provided for @notificationLoyaltyGiftWonTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un plat offert vous attend'**
+  String get notificationLoyaltyGiftWonTitle;
+
+  /// No description provided for @notificationLoyaltyGiftWonBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'{dish} chez {restaurant}. Valable 60 jours.'**
+  String notificationLoyaltyGiftWonBody(String dish, String restaurant);
+
+  /// No description provided for @notificationLoyaltyGiftEndsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre plat offert expire bientôt'**
+  String get notificationLoyaltyGiftEndsTitle;
+
+  /// No description provided for @notificationLoyaltyGiftEndsBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'{dish} chez {restaurant}. Il reste moins d\'une semaine.'**
+  String notificationLoyaltyGiftEndsBody(String dish, String restaurant);
 }
 
 class _AppLocalizationsDelegate

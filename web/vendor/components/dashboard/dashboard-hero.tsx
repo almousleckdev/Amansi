@@ -5,7 +5,7 @@ import { ArrowRight, ChefHat, PackageCheck, Timer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DeltaBadge } from "@/components/analytics/delta-badge";
 import { RespondCountdown } from "@/components/orders/respond-countdown";
-import { deltaBetween, formatFranc, formatNumber } from "@/lib/analytics/format";
+import { deltaBetween, formatFranc, formatNumber, formatOrders } from "@/lib/analytics/format";
 import type { Day } from "@/lib/analytics/day";
 import type { OrderCounts } from "@/lib/orders/order-counts";
 
@@ -107,7 +107,7 @@ export function DashboardHero({
               </div>
               <p className="mt-1 text-3xl leading-none font-semibold tracking-tight tabular-nums">{formatFranc(today.foodSales)}</p>
               <p className="mt-2 text-xs opacity-80">
-                {formatNumber(today.orders)} {today.orders === 1 ? "order" : "orders"} today
+                {formatOrders(today.orders)} today
                 {yesterday ? ` · ${formatFranc(yesterday.foodSales)} yesterday` : ""}
               </p>
             </div>

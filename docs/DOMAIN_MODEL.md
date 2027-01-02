@@ -870,6 +870,15 @@ Invariants:
 - A revision is held to the same rules as a request (lead time, opening hours, party size, seats left
   excluding the booking's own seats, one open booking per customer, Location and slot).
 
+- **Alerts when a table opens** (V125): a customer asks to be told for an address, a day, hours and a number of people, five
+  open requests at most. Everyone waiting is told together and nothing is kept for them.
+- **Extras and parties** (V126): an address offers up to ten extras; name and price are copied into the booking and paid at
+  the restaurant. A group above the largest online booking sends a **PartyRequest** (up to 200 people, 2 to 180 days
+  ahead). `WAITING` -> `PROPOSED` by the restaurant -> accepted by the customer, which creates an accepted booking with its
+  tables after the free tables are checked again. A proposal is valid 3 days. No deposit.
+
+The rules are in `docs/superpowers/specs/2027-01-02-regulars-parties-and-loyalty-design.md`.
+
 ## 24. Footprint Domain
 
 A customer's **footprint** is the private list of restaurants they recently opened. It is its own bounded context (`footprint`), modelled like the wishlist.
@@ -948,3 +957,24 @@ Phone numbers:
 - The customer keeps seeing the recipient number they entered. The restaurant and the admin panel keep the full number. A call answer always carries the hidden number.
 
 API, under `/api/v1/customer/calls` and `/api/v1/driver/calls`: `POST /`, `GET /active`, `GET /{id}`, `POST /{id}/accept`, `POST /{id}/reject`, `POST /{id}/hang-up`, `POST /{id}/join-key`, `GET /availability` (whether calls work, and the live topic of this person). The phone is registered with `PUT` and `DELETE /api/v1/{customer|driver}/devices/call-token` (`platform`, `token`, and for an iPhone `environment`: `SANDBOX` or `PRODUCTION`). Live updates (`CALL_CHANGED`: call id, conversation id, status, end reason) arrive on `/topic/calls.party.<ROLE>.<id>` over the chat connection. LiveKit sends its events to `POST /api/v1/webhooks/livekit`; the signature and the checksum of the body are verified.
+
+## 27. Loyalty card and regular customers
+
+Approved 2027-01-02, specification `docs/superpowers/specs/2027-01-02-regulars-parties-and-loyalty-design.md`.
+
+**LoyaltyProgramme** (one per Business): active, visits needed (5 to 20), smallest amount, one dish as gift. **LoyaltyCard**,
+**LoyaltyStamp** and **LoyaltyGift** belong to one Customer and one Business (V127).
+
+- A visit counts when it is finished and paid: a delivered order or the customer's own dishes at a table. One stamp a day at
+  most, unique per order or visit. The amount is the food really paid, after discounts.
+- A full card gives a gift for 60 days and a new card starts. One reminder 7 days before the end.
+- In a delivery order the gift is a discount of the restaurant on that dish; options stay paid. It is never combined with a
+  coupon and never partly used: when the 70% limit does not leave room, or another discount saves as much, the gift stays.
+  The commission is on the price before discount, as for every promotion.
+- At the table the waiter taps "Offrir"; the bill does not change.
+- A cancelled or refunded order takes its stamp back and returns a gift used in it, with its original end date.
+- A dish promised as a gift cannot be withdrawn before another of the same price or more replaces it (`409 DISH_IS_A_GIFT`).
+
+**Customers of a restaurant** (module `regulars`, no table of its own): first name, photo, visits, last visit, bookings not
+honoured, favourite dish and card, over 12 months and for that Business only. "Habitué": 3 paid visits in 90 days. Needs
+`CUSTOMER_READ` (owner and managers). Phone, address, last name and other restaurants are never returned.

@@ -10,6 +10,7 @@ class BookingDetails {
     this.note,
     required this.contactPhone,
     required this.items,
+    this.extraIds = const [],
   });
 
   final String date;
@@ -19,6 +20,7 @@ class BookingDetails {
   final String? note;
   final String contactPhone;
   final List<NewBookingItem> items;
+  final List<String> extraIds;
 
   Map<String, dynamic> toJson() => {
     'date': date,
@@ -28,5 +30,6 @@ class BookingDetails {
     'note': ?note,
     'contactPhone': contactPhone,
     'items': items.map((item) => item.toJson()).toList(),
+    'extras': extraIds,
   };
 }

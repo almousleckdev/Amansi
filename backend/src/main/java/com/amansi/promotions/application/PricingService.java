@@ -1,7 +1,9 @@
 package com.amansi.promotions.application;
 
+import com.amansi.loyalty.application.LoyaltyGiftService;
 import com.amansi.promotions.domain.Coupon;
 import com.amansi.promotions.domain.CouponRepository;
+import com.amansi.promotions.domain.OfferedDish;
 import com.amansi.promotions.domain.PricedOrder;
 import com.amansi.promotions.domain.PricingContext;
 import com.amansi.promotions.domain.PricingEngine;
@@ -23,14 +25,17 @@ public class PricingService {
     private final PromotionRepository promotions;
     private final CouponRepository coupons;
     private final UsageRepository usage;
+    private final LoyaltyGiftService gifts;
     private final Clock clock;
 
     public PricingService(
             @Qualifier("adminPromotionRepository") PromotionRepository promotions,
-            @Qualifier("adminCouponRepository") CouponRepository coupons, UsageRepository usage, Clock clock) {
+            @Qualifier("adminCouponRepository") CouponRepository coupons, UsageRepository usage, LoyaltyGiftService gifts,
+            Clock clock) {
         this.promotions = promotions;
         this.coupons = coupons;
         this.usage = usage;
+        this.gifts = gifts;
         this.clock = clock;
     }
 
@@ -46,6 +51,8 @@ public class PricingService {
         var found = coupons.findByCodes(codes);
         var promotionUsage = usage.promotionUsage(live.stream().map(promotion -> promotion.id()).toList(), request.customerId());
         var couponUsage = usage.couponUsage(found.values().stream().map(Coupon::id).toList(), request.customerId());
-        return PricingEngine.price(context, live, promotionUsage, found, couponUsage);
+        var gift = gifts.readyFor(request.customerId(), request.businessId())
+            .map(ready -> new OfferedDish(ready.id(), ready.productId(), ready.dishName())).orElse(null);
+        return PricingEngine.price(context, live, promotionUsage, found, couponUsage, gift);
     }
 }

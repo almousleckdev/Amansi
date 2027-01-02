@@ -7,7 +7,12 @@ import 'package:amansi_push/amansi_push.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../features/booking/presentation/providers/table_watches_provider.dart';
 import '../../features/booking/presentation/screens/booking_screen.dart';
+import '../../features/booking/presentation/screens/my_bookings_screen.dart';
+import '../../features/booking/presentation/screens/party_screen.dart';
+import '../../features/loyalty/presentation/providers/customer_loyalty_provider.dart';
+import '../../features/loyalty/presentation/screens/my_loyalty_screen.dart';
 import '../../features/notifications/presentation/providers/notification_list_provider.dart';
 import '../../features/notifications/presentation/providers/unread_count_provider.dart';
 import '../../features/notifications/presentation/screens/notifications_screen.dart';
@@ -58,11 +63,13 @@ class CustomerPushReactions {
     ref.invalidate(tableVisitProvider);
     ref.invalidate(toReviewProvider);
     ref.invalidate(currentBookingsProvider);
+    ref.invalidate(tableWatchesProvider);
     ref.invalidate(orderTrackingProvider);
     ref.invalidate(orderHistoryProvider);
     ref.invalidate(invitationOverviewProvider);
     ref.invalidate(referralRewardsProvider);
     ref.invalidate(customerCouponsProvider);
+    ref.invalidate(customerLoyaltyProvider);
     ref.invalidate(chatUnreadProvider);
     if (ref.exists(chatListProvider)) ref.read(chatListProvider.notifier).refresh();
   }
@@ -95,6 +102,18 @@ class CustomerPushReactions {
       Navigator.of(
         context,
       ).push(MaterialPageRoute<void>(builder: (_) => const OrdersScreen(initialTab: OrdersScreen.toReviewTab)));
+      return;
+    }
+    if (push.type == CustomerPushTypes.tableOpened) {
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const MyBookingsScreen()));
+      return;
+    }
+    if (CustomerPushTypes.isAboutLoyalty(push.type)) {
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const MyLoyaltyScreen()));
+      return;
+    }
+    if (push.data['partyId'] case final String partyId) {
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PartyScreen(partyId: partyId)));
       return;
     }
     final orderId = push.orderId;

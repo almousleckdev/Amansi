@@ -37,6 +37,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> with 
       type,
       ref.read(vendorAccountProvider).valueOrNull,
       visitId: notification.params['visitId'],
+      partyId: notification.params['partyId'],
     );
     Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => destination ?? NotificationDetailScreen(notification: notification)),

@@ -12,6 +12,7 @@ export type VendorPermission =
   | "ORDER_UPDATE"
   | "BOOKING_READ"
   | "BOOKING_UPDATE"
+  | "CUSTOMER_READ"
   | "FINANCE_READ"
   | "REVIEW_READ"
   | "REVIEW_RESPOND"

@@ -172,6 +172,33 @@ class NotificationContent extends InboxNotice {
         l10n.notificationBookingUnansweredTitle,
         l10n.notificationBookingUnansweredBody(restaurant),
       ),
+      NotificationType.tableOpened => (
+        AmansiIcons.table,
+        AmansiColors.success,
+        l10n.notificationTableOpenedTitle,
+        l10n.notificationTableOpenedBody(
+          restaurant,
+          amansiMomentLabel(context, DateTime.parse(params['startsAt'] ?? ''), now),
+        ),
+      ),
+      NotificationType.partyProposed => (
+        AmansiIcons.celebration,
+        AmansiColors.success,
+        l10n.notificationPartyProposedTitle,
+        l10n.notificationPartyProposedBody(restaurant),
+      ),
+      NotificationType.partyDeclined => (
+        AmansiIcons.cancelled,
+        AmansiColors.danger,
+        l10n.notificationPartyDeclinedTitle,
+        l10n.notificationReasonBody(restaurant, params['reason'] ?? ''),
+      ),
+      NotificationType.partyUnanswered => (
+        AmansiIcons.cancelled,
+        AmansiColors.danger,
+        l10n.notificationPartyUnansweredTitle,
+        l10n.notificationPartyUnansweredBody(restaurant),
+      ),
       NotificationType.visitReviewAsked => (
         AmansiIcons.review,
         AmansiColors.primary,
@@ -201,6 +228,18 @@ class NotificationContent extends InboxNotice {
         AmansiColors.success,
         l10n.notificationReferralRewardedTitle,
         l10n.notificationReferralRewardedBody,
+      ),
+      NotificationType.loyaltyGiftWon => (
+        AmansiIcons.gift,
+        AmansiColors.success,
+        l10n.notificationLoyaltyGiftWonTitle,
+        l10n.notificationLoyaltyGiftWonBody(params['dishName'] ?? '', restaurant),
+      ),
+      NotificationType.loyaltyGiftEndsSoon => (
+        AmansiIcons.gift,
+        AmansiColors.primary,
+        l10n.notificationLoyaltyGiftEndsTitle,
+        l10n.notificationLoyaltyGiftEndsBody(params['dishName'] ?? '', restaurant),
       ),
       NotificationType.promotionNearby => (
         AmansiIcons.offer,

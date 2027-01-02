@@ -1,4 +1,5 @@
 import type { ReportPeriod } from "./report-period";
+import type { ChannelSales } from "./channel-sales";
 import type { Figures } from "./figures";
 import type { Day } from "./day";
 import type { Product } from "./product";
@@ -14,4 +15,6 @@ export type SalesReport = {
   topProducts: Product[];
   hourly: HourCell[];
   locations: LocationSales[];
+  delivery: ChannelSales;
+  table: ChannelSales;
 };

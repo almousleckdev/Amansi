@@ -42,3 +42,7 @@ export function formatDelta(delta: Delta): string {
   if (delta.kind === "flat") return "No change";
   return `${formatDecimal(delta.percent, delta.percent < 10 ? 1 : 0)}%`;
 }
+
+export function formatOrders(orders: number): string {
+  return `${formatNumber(orders)} ${orders === 1 ? "order" : "orders"}`;
+}

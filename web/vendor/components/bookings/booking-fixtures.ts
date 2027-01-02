@@ -16,6 +16,7 @@ export function buildBooking(overrides: Partial<VendorBooking> = {}): VendorBook
     addedByRestaurant: false,
     confirmedByCustomer: false,
     items: [],
+    extras: [],
     estimatedTotal: { amountMinorUnits: 0, currency: "XOF" },
     respondedAt: null,
     createdAt: "2026-10-04T10:00:00Z",

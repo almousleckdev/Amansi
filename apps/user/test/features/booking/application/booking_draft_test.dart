@@ -203,7 +203,7 @@ void main() {
       ..note = '  Un gâteau  '
       ..dishes.add(_dish(optionIds: ['o-1'], quantity: 2));
 
-    final request = draft.toRequest('loc-1');
+    final request = draft.toRequest('loc-1', DateTime.utc(2026, 10, 10));
 
     expect(request.toJson(), {
       'locationId': 'loc-1',
@@ -220,21 +220,22 @@ void main() {
           'quantity': 2,
         },
       ],
+      'extras': [],
     });
   });
 
   test('leaves the note out when it is blank', () {
-    final request = _readyDraft().toRequest('loc-1');
+    final request = _readyDraft().toRequest('loc-1', DateTime.utc(2026, 10, 10));
 
     expect(request.toJson().containsKey('note'), isFalse);
   });
 
   test('refuses to build a request that is not ready', () {
-    expect(() => BookingDraft(contactPhone: '').toRequest('loc-1'), throwsStateError);
+    expect(() => BookingDraft(contactPhone: '').toRequest('loc-1', DateTime.utc(2026, 10, 10)), throwsStateError);
   });
 
   test('details leave out the location and carry everything else', () {
-    final details = _readyDraft().toDetails();
+    final details = _readyDraft().toDetails(DateTime.utc(2026, 10, 10));
 
     expect(details.toJson().containsKey('locationId'), isFalse);
     expect(details.date, '2026-10-10');
@@ -295,7 +296,7 @@ void main() {
       expect(draft.dishes.lines.single.optionIds, ['o-1']);
       expect(draft.dishes.lines.single.quantity, 2);
       expect(draft.dishes.total?.amountMinorUnits, 9000);
-      expect(draft.toDetails().items.single.optionIds, ['o-1']);
+      expect(draft.toDetails(DateTime.utc(2026, 10, 10)).items.single.optionIds, ['o-1']);
     });
 
     test('has no note when the booking had none', () {

@@ -1,6 +1,7 @@
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'occasion.dart';
 import 'booking_status.dart';
+import 'booking_extra.dart';
 import 'booking_item_dto.dart';
 import 'booking_table.dart';
 
@@ -24,6 +25,8 @@ class BookingDto {
     this.tables = const [],
     this.tableChangedAt,
     required this.items,
+    this.extras = const [],
+    this.partyId,
     required this.estimatedTotal,
     required this.createdAt,
   });
@@ -47,6 +50,8 @@ class BookingDto {
     tables: BookingTable.listFromJson(json['tables']),
     tableChangedAt: _momentFrom(json['tableChangedAt']),
     items: (json['items'] as List).map((item) => BookingItemDto.fromJson(item as Map<String, dynamic>)).toList(),
+    extras: BookingExtra.listFromJson(json['extras']),
+    partyId: json['partyId'] as String?,
     estimatedTotal: MoneyDto.fromJson(json['estimatedTotal'] as Map<String, dynamic>),
     createdAt: DateTime.parse(json['createdAt'] as String),
   );
@@ -71,6 +76,8 @@ class BookingDto {
   final List<BookingTable> tables;
   final DateTime? tableChangedAt;
   final List<BookingItemDto> items;
+  final List<BookingExtra> extras;
+  final String? partyId;
   final MoneyDto estimatedTotal;
   final DateTime createdAt;
 

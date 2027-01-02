@@ -3,14 +3,15 @@ import 'package:amansi_sign_in/amansi_sign_in.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../booking/presentation/screens/my_bookings_screen.dart';
 import '../../../../core/providers/app_links_provider.dart';
 import '../../../../core/providers/locale_provider.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../addresses/presentation/screens/address_list_screen.dart';
+import '../../../booking/presentation/screens/my_bookings_screen.dart';
 import '../../../feedback/presentation/screens/feedback_screen.dart';
 import '../../../footprint/presentation/screens/footprint_screen.dart';
 import '../../../invoices/presentation/screens/invoices_screen.dart';
+import '../../../loyalty/presentation/screens/my_loyalty_screen.dart';
 import '../../../promotions/presentation/screens/my_coupons_screen.dart';
 import '../../../referrals/presentation/screens/invite_friends_screen.dart';
 import '../../../reviews/presentation/screens/my_reviews_screen.dart';
@@ -101,6 +102,11 @@ class ProfileScreen extends ConsumerWidget {
               icon: AmansiIcons.gift,
               label: l10n.myCouponsTitle,
               onTap: () => _openSignedIn(context, ref, const MyCouponsScreen()),
+            ),
+            AmansiFeatureTile(
+              icon: AmansiIcons.loyalty,
+              label: l10n.loyaltyTitle,
+              onTap: () => _openSignedIn(context, ref, const MyLoyaltyScreen()),
             ),
             AmansiFeatureTile(
               icon: AmansiIcons.favorite,

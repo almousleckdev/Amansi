@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart';
 
+import '../../../../core/money/discount_line_label.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../orders/data/order_dto.dart';
 
@@ -19,7 +20,8 @@ String invoiceShareText(AppLocalizations l10n, OrderDto order, String localeName
     '${l10n.cartSubtotalLabel}: ${order.subtotal.format(localeName)}',
     '${l10n.checkoutDeliveryFeeLabel}: ${order.deliveryFee.format(localeName)}',
     '${l10n.checkoutServiceFeeLabel}: ${order.serviceFee.format(localeName)}',
-    for (final discount in order.discounts) '${discount.label}: ${(discount.amount * -1).format(localeName)}',
+    for (final discount in order.discounts)
+      '${discountLineLabel(l10n, discount)}: ${(discount.amount * -1).format(localeName)}',
     '${l10n.checkoutTotalLabel}: ${order.total.format(localeName)}',
   ].join('\n');
 }

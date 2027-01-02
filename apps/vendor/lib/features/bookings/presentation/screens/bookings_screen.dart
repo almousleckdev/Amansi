@@ -1,8 +1,10 @@
 import 'dart:async';
+
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../core/widgets/action_button.dart';
 import '../../../../core/widgets/filter_chip_bar.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -15,12 +17,14 @@ import '../../../restaurant/presentation/providers/selected_location_id_provider
 import '../../data/booking_setup.dart';
 import '../providers/agenda_provider.dart';
 import '../providers/booking_setup_provider.dart';
+import '../providers/open_parties_provider.dart';
 import '../providers/waiting_bookings_provider.dart';
 import '../widgets/agenda_view.dart';
+import '../widgets/answer_request_card.dart';
 import '../widgets/booking_readiness_card.dart';
 import '../widgets/booking_shortcuts.dart';
 import '../widgets/bookings_start.dart';
-import '../widgets/answer_request_card.dart';
+import '../widgets/party_requests_card.dart';
 import 'add_booking_screen.dart';
 
 class BookingsScreen extends ConsumerStatefulWidget {
@@ -36,6 +40,7 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with PeriodicRe
     if (!ref.read(appInForegroundProvider)()) return;
     if (ref.exists(agendaProvider)) unawaited(ref.read(agendaProvider.notifier).refreshQuietly());
     unawaited(ref.read(waitingBookingsProvider.notifier).refreshQuietly());
+    ref.invalidate(openPartiesProvider);
   }
 
   void _open(Widget screen) => unawaited(Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen)));
@@ -62,6 +67,7 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with PeriodicRe
                         child: BookingReadinessCard(location: location, setup: setup),
                       ),
                     const AnswerRequestCard(),
+                    const PartyRequestsCard(),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(AmansiSpacing.m, AmansiSpacing.m, AmansiSpacing.m, 0),
                       child: shortcuts,

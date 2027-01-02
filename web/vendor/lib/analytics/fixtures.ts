@@ -40,6 +40,8 @@ export function salesReport(overrides: Partial<SalesReport> = {}): SalesReport {
       { weekday: 5, hour: 19, orders: 3 },
     ],
     locations: [{ id: "loc-1", name: "Awa Hamdallaye", orders: 4, foodSales: 15000 }],
+    delivery: { orders: 3, foodSales: 11000 },
+    table: { orders: 1, foodSales: 4000 },
     ...overrides,
   };
 }

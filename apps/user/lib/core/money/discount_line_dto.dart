@@ -16,4 +16,6 @@ class DiscountLineDto {
   final MoneyDto amount;
 
   bool get isCoupon => source == 'COUPON';
+
+  bool get isLoyaltyGift => source == 'LOYALTY';
 }

@@ -4,8 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/providers/network_providers.dart';
 import '../../../booking/data/arrival_outcome.dart';
 import '../../../booking/data/booking_arrival.dart';
+import '../../../restaurant/application/past_dish.dart';
+import '../../../restaurant/application/past_dishes.dart';
 import '../../../user_auth/presentation/providers/session_provider.dart';
-import '../../application/booked_dishes.dart';
 import '../../application/table_reception.dart';
 import '../../data/seat_state.dart';
 import '../../data/table_seat.dart';
@@ -26,7 +27,7 @@ final tableReceptionProvider = FutureProvider.autoDispose.family<TableReception,
     seat: seat,
     arrival: arrival,
     dishes: chosen.isNotEmpty && startsWithThem && canOrder
-        ? BookedDishes.onTodaysMenu(chosen, await storefront.fetchMenu(table.location.id))
-        : BookedDishes.none,
+        ? PastDishes.onTodaysMenu(PastDish.ofBooking(chosen), await storefront.fetchMenu(table.location.id))
+        : PastDishes.none,
   );
 });

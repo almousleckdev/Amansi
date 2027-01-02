@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vendor_app/features/account/data/business_status.dart';
 import 'package:vendor_app/features/account/data/vendor_account.dart';
 import 'package:vendor_app/features/account/data/vendor_permission.dart';
+import 'package:vendor_app/features/money/data/channel_sales.dart';
 import 'package:vendor_app/features/money/data/payment_status.dart';
 import 'package:vendor_app/features/money/data/ranked_sales.dart';
 import 'package:vendor_app/features/money/data/sales_report.dart';
@@ -52,6 +53,11 @@ void main() {
     expect(find.text('12 vendus'), findsOneWidget);
     expect(find.text('Samedi, de 19:00 à 20:00'), findsOneWidget);
     expect(find.text('Par adresse'), findsNothing);
+    expect(find.text('Livraison et sur place'), findsOneWidget);
+    expect(amount(42, '500'), findsOneWidget);
+    expect(find.text('7 commandes'), findsOneWidget);
+    expect(find.text('Revenus'), findsOneWidget);
+    expect(find.text('9'), findsOneWidget);
     expect((app.money.salesPeriods.last.from, app.money.salesPeriods.last.to), ('2026-12-23', '2026-12-29'));
 
     await tap(tester, find.text('Ce mois'));
@@ -90,6 +96,8 @@ void main() {
       dishes: const [],
       hourly: const [],
       locations: const [],
+      delivery: ChannelSales(orders: 0, sales: cfa(0)),
+      table: ChannelSales(orders: 0, sales: cfa(0)),
     );
     await open(tester, 'Ventes');
 

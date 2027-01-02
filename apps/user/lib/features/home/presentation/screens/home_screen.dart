@@ -1,21 +1,20 @@
-import '../../../scan/presentation/screens/scan_code_screen.dart';
-import '../../../user_auth/presentation/guest/require_sign_in.dart';
 import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../app/shell_providers.dart';
-import '../../../notifications/presentation/providers/unread_count_provider.dart';
-import '../../../notifications/presentation/screens/notifications_screen.dart';
 import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../addresses/presentation/providers/address_list_provider.dart';
 import '../../../addresses/presentation/providers/current_device_location_provider.dart';
 import '../../../addresses/presentation/screens/address_list_screen.dart';
-import '../../application/restaurant_filter.dart';
-import '../../data/category_icon.dart';
-import '../../../promotions/presentation/providers/active_promotions_provider.dart';
+import '../../../notifications/presentation/providers/unread_count_provider.dart';
+import '../../../notifications/presentation/screens/notifications_screen.dart';
+import '../../../orders/presentation/providers/order_history_provider.dart';
+import '../../../orders/presentation/widgets/order_again_row.dart';
 import '../../../promotions/data/campaign_dto.dart';
+import '../../../promotions/presentation/providers/active_promotions_provider.dart';
 import '../../../promotions/presentation/providers/nearby_campaigns_provider.dart';
 import '../../../promotions/presentation/providers/nearby_promotions_provider.dart';
 import '../../../promotions/presentation/providers/new_restaurants_provider.dart';
@@ -23,15 +22,19 @@ import '../../../promotions/presentation/screens/campaign_screen.dart';
 import '../../../promotions/presentation/widgets/campaign_banner.dart';
 import '../../../promotions/presentation/widgets/nearby_promotions_section.dart';
 import '../../../promotions/presentation/widgets/new_restaurants_row.dart';
+import '../../../scan/presentation/screens/scan_code_screen.dart';
+import '../../../user_auth/presentation/guest/require_sign_in.dart';
+import '../../application/restaurant_filter.dart';
+import '../../data/category_icon.dart';
 import '../providers/category_list_provider.dart';
 import '../providers/nearby_storefront_list_provider.dart';
 import '../providers/no_restaurant_nearby_provider.dart';
 import '../widgets/home_header.dart';
 import '../widgets/home_location_label.dart';
 import '../widgets/home_panel_corner_band.dart';
-import 'category_browse_screen.dart';
 import '../widgets/restaurant_filter_bar.dart';
 import '../widgets/restaurant_results.dart';
+import 'category_browse_screen.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -94,6 +97,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ref.invalidate(addressListProvider);
     ref.invalidate(categoryListProvider);
     ref.invalidate(nearbyStorefrontListProvider);
+    ref.invalidate(orderHistoryProvider);
     try {
       await Future.wait([ref.read(categoryListProvider.future), ref.read(nearbyStorefrontListProvider.future)]);
     } catch (_) {}
@@ -157,6 +161,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m),
                             child: CampaignBanner(campaign: campaign, onTap: () => _openCampaign(campaign)),
                           ),
+                        const OrderAgainRow(),
                         NearbyPromotionsSection(onSeeAll: _openOffers),
                         const NewRestaurantsRow(),
                         const SizedBox(height: AmansiSpacing.m - 4),

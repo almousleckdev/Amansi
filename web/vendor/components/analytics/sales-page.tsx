@@ -13,7 +13,7 @@ import { PeriodPicker } from "@/components/analytics/period-picker";
 import { ReportHeader } from "@/components/analytics/report-header";
 import { ReportError, ReportLoading } from "@/components/analytics/report-state";
 import { TrendChart } from "@/components/analytics/trend-chart";
-import { deltaBetween, formatAxisFranc, formatFranc, formatNumber, formatPercent } from "@/lib/analytics/format";
+import { deltaBetween, formatAxisFranc, formatFranc, formatNumber, formatOrders, formatPercent } from "@/lib/analytics/format";
 import { useSalesWithPrevious } from "@/lib/analytics/hooks";
 import { presetPeriod } from "@/lib/analytics/period-dates";
 import { busiestInsight, sparkValues, trendPoints } from "@/lib/analytics/series";
@@ -126,12 +126,28 @@ export function SalesPage() {
                     label: location.name,
                     value: location.foodSales,
                     valueLabel: formatFranc(location.foodSales),
-                    detail: `${formatNumber(location.orders)} ${location.orders === 1 ? "order" : "orders"}`,
+                    detail: formatOrders(location.orders),
                   }))}
                 />
               )}
             </ChartCard>
           </div>
+
+          <ChartCard title="Delivery and at the table" description="Food sales by the way customers ordered.">
+            <BarList
+              emptyMessage="No sales in this period."
+              items={[
+                { key: "delivery", label: "Delivery", sales: report.delivery },
+                { key: "table", label: "At the table", sales: report.table },
+              ].map(({ key, label, sales }) => ({
+                key,
+                label,
+                value: sales.foodSales,
+                valueLabel: formatFranc(sales.foodSales),
+                detail: formatOrders(sales.orders),
+              }))}
+            />
+          </ChartCard>
 
           <Card className="border-dashed bg-transparent p-4 text-sm text-muted-foreground shadow-none">
             Food sales count the dishes of paid orders that were not cancelled or rejected, at the moment they were paid.

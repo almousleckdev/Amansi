@@ -81,6 +81,7 @@ class VendorPushReactions {
           NotificationType.tryParse(push.type),
           ref.read(vendorAccountProvider).valueOrNull,
           visitId: push.visitId,
+          partyId: push.data['partyId'],
         )
         case final destination?) {
       final isForOrders = NotificationType.tryParse(push.type)?.isAboutATable ?? false;

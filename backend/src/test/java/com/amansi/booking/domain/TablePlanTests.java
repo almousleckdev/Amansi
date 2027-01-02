@@ -26,7 +26,7 @@ class TablePlanTests {
     }
 
     private static SeatOccupancy taken(String from, String until, int guests, UUID... tables) {
-        return new SeatOccupancy(List.of(new AcceptedVisit(at(from), at(until), guests, Set.of(tables))));
+        return new SeatOccupancy(List.of(new AcceptedVisit(at(from), at(until), guests, Set.of(tables), false)));
     }
 
     private static Set<UUID> proposal(int guests, SeatOccupancy occupancy) {

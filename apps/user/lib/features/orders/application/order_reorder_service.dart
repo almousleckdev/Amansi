@@ -1,7 +1,7 @@
 import 'package:amansi_network/amansi_network.dart';
 
 import '../../cart/data/cart_repository.dart';
-import '../data/order_dto.dart';
+import '../../restaurant/application/past_dish.dart';
 import 'reorder_result.dart';
 
 class OrderReorderService {
@@ -9,17 +9,17 @@ class OrderReorderService {
 
   final CartRepository _cart;
 
-  Future<ReorderResult> reorder(OrderDto order) async {
+  Future<ReorderResult> reorder(String locationId, List<PastDish> dishes) async {
     await _cart.clear();
     var added = 0;
     var skipped = 0;
-    for (final line in order.lines) {
+    for (final dish in dishes) {
       try {
         await _cart.addItem(
-          locationId: order.location.id,
-          productId: line.productId,
-          optionIds: line.optionIds,
-          quantity: line.quantity,
+          locationId: locationId,
+          productId: dish.productId,
+          optionIds: dish.optionIds,
+          quantity: dish.quantity,
         );
         added++;
       } on ApiException {

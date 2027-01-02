@@ -3,6 +3,7 @@ package com.amansi.booking.infrastructure;
 import com.amansi.booking.domain.AddedGuest;
 import com.amansi.booking.domain.Attendance;
 import com.amansi.booking.domain.Booking;
+import com.amansi.booking.domain.BookingExtra;
 import com.amansi.booking.domain.BookingItem;
 import com.amansi.booking.domain.BookingRepository;
 import com.amansi.booking.domain.BookingStatus;
@@ -43,18 +44,21 @@ class BookingRepositoryImpl implements BookingRepository {
         select id, customer_id, guest_name, added_by, request_id, business_id, location_id, business_display_name, location_name, starts_at,
                duration_minutes, party_size,
                occasion, note, contact_phone, status, reason, responded_at, hidden_by_customer, unanswered,
-               attendance, attendance_marked_at, attendance_marked_by, left_at, confirmed_at, created_at, updated_at
+               attendance, attendance_marked_at, attendance_marked_by, left_at, confirmed_at, created_at, updated_at,
+               (select party.id from booking.party_request party where party.booking_id = booking.id) as party_id
         from booking.booking
         """;
 
     private final JdbcTemplate jdbc;
     private final NamedParameterJdbcTemplate named;
     private final BookingTableRepository tables;
+    private final ChosenExtraRows extras;
 
     BookingRepositoryImpl(JdbcTemplate jdbc, BookingTableRepository tables) {
         this.jdbc = jdbc;
         this.named = new NamedParameterJdbcTemplate(jdbc);
         this.tables = tables;
+        this.extras = ChosenExtraRows.ofBookings(jdbc);
     }
 
     @Override
@@ -74,10 +78,15 @@ class BookingRepositoryImpl implements BookingRepository {
             booking.contactPhone().value(), booking.status().name(), booking.reason(), timestampOf(booking.respondedAt()),
             Timestamp.from(booking.createdAt()), Timestamp.from(booking.updatedAt()), Timestamp.from(booking.createdAt()),
             guest == null ? null : guest.name(), guest == null ? null : guest.addedBy(), guest == null ? null : guest.requestId());
+        insertChoices(booking);
+    }
+
+    private void insertChoices(Booking booking) {
         var position = 0;
         for (var item : booking.items()) {
             insertItem(booking, item, position++);
         }
+        extras.replace(booking.id(), booking.businessId(), booking.extras());
     }
 
     private void insertItem(Booking booking, BookingItem item, int position) {
@@ -153,10 +162,7 @@ class BookingRepositoryImpl implements BookingRepository {
             "delete from booking.booking_item_option where booking_item_id in "
                 + "(select id from booking.booking_item where booking_id = ?)", booking.id());
         jdbc.update("delete from booking.booking_item where booking_id = ?", booking.id());
-        var position = 0;
-        for (var item : booking.items()) {
-            insertItem(booking, item, position++);
-        }
+        insertChoices(booking);
         return true;
     }
 
@@ -257,8 +263,12 @@ class BookingRepositoryImpl implements BookingRepository {
         if (rows.isEmpty()) {
             return List.of();
         }
-        var items = itemsOf(rows.stream().map(BookingRow::id).toList());
-        return rows.stream().map(row -> toBooking(row, items.getOrDefault(row.id(), List.of()))).toList();
+        var ids = rows.stream().map(BookingRow::id).toList();
+        var items = itemsOf(ids);
+        var chosen = extras.of(ids);
+        return rows.stream()
+            .map(row -> toBooking(row, items.getOrDefault(row.id(), List.of()), chosen.getOrDefault(row.id(), List.of())))
+            .toList();
     }
 
     private Map<UUID, List<BookingItem>> itemsOf(Collection<UUID> bookingIds) {
@@ -311,6 +321,7 @@ class BookingRepositoryImpl implements BookingRepository {
             PhoneNumber.of(rs.getString("contact_phone")), BookingStatus.valueOf(rs.getString("status")),
             rs.getString("reason"), responded == null ? null : responded.toInstant(), rs.getBoolean("hidden_by_customer"),
             rs.getBoolean("unanswered"), outcomeOf(rs), confirmed == null ? null : confirmed.toInstant(),
+            rs.getObject("party_id", UUID.class),
             rs.getTimestamp("created_at").toInstant(), rs.getTimestamp("updated_at").toInstant());
     }
 
@@ -332,11 +343,11 @@ class BookingRepositoryImpl implements BookingRepository {
             rs.getObject("attendance_marked_by", UUID.class), left == null ? null : left.toInstant());
     }
 
-    private static Booking toBooking(BookingRow row, List<BookingItem> items) {
+    private static Booking toBooking(BookingRow row, List<BookingItem> items, List<BookingExtra> extras) {
         return Booking.reconstitute(
             row.id(), row.customerId(), row.guest(), row.businessId(), row.locationId(), row.locationName(),
             row.businessDisplayName(), row.startsAt(), row.visit(), row.partySize(), row.occasion(), row.note(), row.contactPhone(),
-            items, row.status(), row.reason(), row.respondedAt(), row.hiddenByCustomer(), row.unanswered(), row.outcome(), row.confirmedAt(),
+            items, extras, row.partyId(), row.status(), row.reason(), row.respondedAt(), row.hiddenByCustomer(), row.unanswered(), row.outcome(), row.confirmedAt(),
             row.createdAt(), row.updatedAt());
     }
 

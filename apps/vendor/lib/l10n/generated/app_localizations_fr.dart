@@ -3626,4 +3626,415 @@ class AppLocalizationsFr extends AppLocalizations {
   String notificationTableOrderUnansweredTitle(String number) {
     return 'Table $number, commande sans réponse';
   }
+
+  @override
+  String waitingForTable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personnes attendent une table ce jour-là.',
+      one: '1 personne attend une table ce jour-là.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyRequestsTitle => 'Demandes de fête';
+
+  @override
+  String get partyRequestTitle => 'Demande de fête';
+
+  @override
+  String get partyProposed => 'Réponse attendue du client';
+
+  @override
+  String get partyAccepted => 'Acceptée';
+
+  @override
+  String get partyDeclined => 'Refusée';
+
+  @override
+  String get partyCancelled => 'Annulée par le client';
+
+  @override
+  String get partyExpired => 'Sans réponse';
+
+  @override
+  String get yourProposalTitle => 'Votre proposition';
+
+  @override
+  String get wholeAddressHint => 'Aucune autre réservation à cette heure';
+
+  @override
+  String get optionalPriceHint => 'En FCFA, si vous voulez';
+
+  @override
+  String get includedLabel => 'Ce qui est compris';
+
+  @override
+  String get includedHint => 'Plats, boissons, décoration…';
+
+  @override
+  String get proposalNote =>
+      'Le client a 3 jours pour répondre. Les tables sont gardées quand il accepte. Il paie au restaurant.';
+
+  @override
+  String get sendProposalAction => 'Envoyer la proposition';
+
+  @override
+  String get proposalSentMessage => 'Proposition envoyée au client';
+
+  @override
+  String get declinePartyTitle => 'Refuser cette fête ?';
+
+  @override
+  String get keepRequestAction => 'Garder la demande';
+
+  @override
+  String get partyDeclinedMessage => 'Demande refusée';
+
+  @override
+  String get partyNoLongerOpenMessage => 'Cette demande n\'est plus ouverte.';
+
+  @override
+  String get partyIsNotEditableMessage =>
+      'Cette réservation vient d\'une fête acceptée.';
+
+  @override
+  String get bookingClosedMessage => 'Le restaurant est fermé à cette heure.';
+
+  @override
+  String get extrasTitle => 'Extras pour les fêtes';
+
+  @override
+  String extrasNote(int count) {
+    return 'Gâteau, décoration, musique… Le client les choisit en réservant et les paie chez vous. $count au plus.';
+  }
+
+  @override
+  String extrasSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count extras',
+      one: '1 extra',
+      zero: 'Aucun extra',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get addExtraAction => 'Ajouter un extra';
+
+  @override
+  String get removeExtraAction => 'Retirer';
+
+  @override
+  String get extraNameLabel => 'Nom';
+
+  @override
+  String get extraNameHint => 'Gâteau, décoration…';
+
+  @override
+  String get extraPriceLabel => 'Prix en FCFA';
+
+  @override
+  String get extraPriceHint => 'Laissez vide si offert';
+
+  @override
+  String get extraDaysAheadLabel => 'Jours à l\'avance';
+
+  @override
+  String get extrasSavedMessage => 'Extras enregistrés';
+
+  @override
+  String get notificationPartyRequestedTitle => 'Demande de fête';
+
+  @override
+  String get notificationPartyRequestedMessage =>
+      'Un client veut organiser une fête chez vous. Faites-lui une proposition.';
+
+  @override
+  String get notificationPartyStillWaitingTitle =>
+      'Une fête attend votre réponse';
+
+  @override
+  String get notificationPartyStillWaitingMessage =>
+      'La demande se ferme 3 jours après son envoi.';
+
+  @override
+  String get notificationPartyAcceptedTitle => 'Fête confirmée';
+
+  @override
+  String get notificationPartyAcceptedMessage =>
+      'Le client a accepté votre proposition. Les tables sont gardées.';
+
+  @override
+  String get notificationPartyCancelledTitle => 'Fête annulée';
+
+  @override
+  String get notificationPartyCancelledMessage =>
+      'Le client a renoncé à sa demande.';
+
+  @override
+  String get loyaltyTitle => 'Carte de fidélité';
+
+  @override
+  String get yourCardTitle => 'Votre carte';
+
+  @override
+  String get cardActiveLabel => 'Carte active';
+
+  @override
+  String get cardActiveHint =>
+      'Vos clients la reçoivent à leur première visite.';
+
+  @override
+  String get cardRulesTitle => 'Les règles';
+
+  @override
+  String get visitsForGiftLabel => 'Visites pour un cadeau';
+
+  @override
+  String visitsCount(int visits) {
+    String _temp0 = intl.Intl.pluralLogic(
+      visits,
+      locale: localeName,
+      other: '$visits visites',
+      one: '1 visite',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get minimumAmountLabel => 'Montant minimum';
+
+  @override
+  String get noMinimumAmount => 'Aucun minimum';
+
+  @override
+  String get giftDishLabel => 'Plat offert';
+
+  @override
+  String get chooseDishValue => 'Choisir un plat';
+
+  @override
+  String get giftCostNote =>
+      'Vous payez le plat offert. Il est valable 60 jours.';
+
+  @override
+  String get startedCardsNote =>
+      'Les cartes déjà commencées gardent leurs règles.';
+
+  @override
+  String get openCardsLabel => 'Cartes en cours';
+
+  @override
+  String get giftsGivenLabel => 'Cadeaux offerts';
+
+  @override
+  String get cardSavedMessage => 'Carte de fidélité enregistrée';
+
+  @override
+  String get dishIsAGiftMessage =>
+      'Ce plat est offert avec votre carte de fidélité. Un responsable doit d\'abord choisir un autre plat.';
+
+  @override
+  String get giftDishNotOnSaleMessage =>
+      'Ce plat n\'est pas en vente. Choisissez-en un autre.';
+
+  @override
+  String get giftDishCheaperMessage =>
+      'Choisissez un plat au même prix ou plus cher.';
+
+  @override
+  String get giftGoneMessage => 'Ce cadeau n\'est plus disponible.';
+
+  @override
+  String get replaceGiftTitle => 'Ce plat est votre cadeau de fidélité';
+
+  @override
+  String get replaceGiftMessage =>
+      'Avant de le retirer, choisissez un autre plat au même prix ou plus cher. Les cadeaux déjà gagnés porteront sur ce plat.';
+
+  @override
+  String get noGiftReplacementMessage =>
+      'Aucun autre plat en vente n\'est au même prix ou plus cher.';
+
+  @override
+  String get tableGiftsTitle => 'Cadeaux de fidélité';
+
+  @override
+  String get giveGiftAction => 'Offrir';
+
+  @override
+  String giveGiftQuestion(String dish) {
+    return 'Offrir $dish ?';
+  }
+
+  @override
+  String giveGiftMessage(String name) {
+    return 'Le plat n\'est pas ajouté à l\'addition. Le cadeau de $name sera utilisé.';
+  }
+
+  @override
+  String get giftGivenMessage => 'Cadeau offert';
+
+  @override
+  String get myCustomersTitle => 'Mes clients';
+
+  @override
+  String get regularsTab => 'Habitués';
+
+  @override
+  String get everyoneTab => 'Tous';
+
+  @override
+  String regularsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count habitués',
+      one: '1 habitué',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get regularsRule => '3 visites ou plus en 90 jours';
+
+  @override
+  String customersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count clients',
+      one: '1 client',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get customersRule => 'Sur les 12 derniers mois';
+
+  @override
+  String customerVisitsLine(String visits, String when) {
+    return '$visits, la dernière $when';
+  }
+
+  @override
+  String get visitToday => 'aujourd\'hui';
+
+  @override
+  String get visitYesterday => 'hier';
+
+  @override
+  String visitOnDay(String day) {
+    return 'le $day';
+  }
+
+  @override
+  String get giftReadyTag => 'Cadeau prêt';
+
+  @override
+  String get noRegularsTitle => 'Pas encore d\'habitués';
+
+  @override
+  String get noRegularsMessage =>
+      'Un client devient un habitué après 3 visites payées en 90 jours.';
+
+  @override
+  String get noCustomersTitle => 'Pas encore de clients';
+
+  @override
+  String get noCustomersMessage =>
+      'Vos clients apparaissent ici après leur première visite payée.';
+
+  @override
+  String get customerYearTitle => 'Chez vous, en 12 mois';
+
+  @override
+  String get deliveriesLabel => 'Livraisons';
+
+  @override
+  String get tableVisitsLabel => 'Sur place';
+
+  @override
+  String get lastVisitFact => 'Dernière visite';
+
+  @override
+  String get favouriteDishFact => 'Plat préféré';
+
+  @override
+  String get missedBookingsFact => 'Réservations non venues';
+
+  @override
+  String stampsCount(int visits, int needed) {
+    return '$visits sur $needed';
+  }
+
+  @override
+  String get bookingFiguresTile => 'Bilan des réservations';
+
+  @override
+  String get peopleReceivedLabel => 'Personnes reçues';
+
+  @override
+  String get roomFilledLabel => 'Salle remplie';
+
+  @override
+  String get bookingOutcomesTitle => 'Ce que sont devenues les réservations';
+
+  @override
+  String get arrivedBookingsLabel => 'Venues';
+
+  @override
+  String get cancelledBookingsLabel => 'Annulées';
+
+  @override
+  String get missedBookingsLabel => 'Pas venues';
+
+  @override
+  String get peopleByWeekdayTitle => 'Personnes par jour';
+
+  @override
+  String weekdayPeopleLine(String day, int people) {
+    String _temp0 = intl.Intl.pluralLogic(
+      people,
+      locale: localeName,
+      other: '$people personnes',
+      one: '1 personne',
+      zero: '0 personne',
+    );
+    return '$day : $_temp0';
+  }
+
+  @override
+  String get noBookingFiguresTitle => 'Aucune réservation sur cette période';
+
+  @override
+  String get noBookingFiguresMessage =>
+      'Le bilan apparaît après vos premières réservations.';
+
+  @override
+  String get roomFilledNote =>
+      'Salle remplie : au moment le plus chargé de chaque jour, en moyenne.';
+
+  @override
+  String get salesByChannelTitle => 'Livraison et sur place';
+
+  @override
+  String get deliveryChannel => 'Livraison';
+
+  @override
+  String get tableChannel => 'Sur place';
+
+  @override
+  String get customersTitle => 'Vos clients';
+
+  @override
+  String get newCustomersLabel => 'Nouveaux';
+
+  @override
+  String get returningCustomersLabel => 'Revenus';
 }

@@ -8,5 +8,5 @@ import java.util.Set;
 import java.util.UUID;
 
 @NamedInterface
-public record DishPrice(UUID productId, String name, long price, @Nullable Instant raisedAt, Set<UUID> groupIds) {
+public record DishPrice(UUID productId, String name, long price, @Nullable Instant raisedAt, boolean onSale, Set<UUID> groupIds) {
 }

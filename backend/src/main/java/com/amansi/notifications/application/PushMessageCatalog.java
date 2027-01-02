@@ -68,7 +68,8 @@ class PushMessageCatalog {
             case ORDER_CANCELLED_BY_CUSTOMER, ORDER_HANDED_TO_RIDER, ORDER_REACHED_CUSTOMER, ORDER_UNANSWERED ->
                 Optional.of("/orders/history");
             case NEW_BOOKING_REQUEST, BOOKING_CHANGED_BY_CUSTOMER, BOOKING_CANCELLED_BY_CUSTOMER, BOOKING_STILL_WAITING,
-                BOOKING_CONFIRMED_BY_CUSTOMER, BOOKING_DAY_SUMMARY, BOOKING_IN_ONE_HOUR, BOOKING_ATTENDANCE_DUE ->
+                BOOKING_CONFIRMED_BY_CUSTOMER, BOOKING_DAY_SUMMARY, BOOKING_IN_ONE_HOUR, BOOKING_ATTENDANCE_DUE,
+                PARTY_REQUESTED, PARTY_STILL_WAITING, PARTY_ACCEPTED, PARTY_CANCELLED ->
                 Optional.of("/bookings");
             case REVIEW_RECEIVED -> Optional.of("/reviews");
             case OFFER_APPROVED, OFFER_REJECTED, OFFER_PAUSED -> Optional.of("/promotions/offers");
@@ -152,6 +153,9 @@ class PushMessageCatalog {
             case BOOKING_TABLE_CHANGED -> text(
                 "Votre table a changé", "Le restaurant vous a donné une autre table.",
                 "Your table changed", "The restaurant gave you another table.");
+            case TABLE_OPENED -> text(
+                "Une table s'est libérée", "Réservez vite : elle n'est pas gardée pour vous.",
+                "A table opened", "Book quickly: it is not kept for you.");
             case BOOKING_TOMORROW -> text(
                 "Votre table demain", "Dites au restaurant si vous venez.",
                 "Your table tomorrow", "Tell the restaurant whether you are coming.");
@@ -260,6 +264,9 @@ class PushMessageCatalog {
                 TABLE_ORDER_SERVED, TABLE_ORDER_REFUSED, TABLE_ORDER_NO_ANSWER, TABLE_CASH_ASKED, TABLE_BILL_PAID,
                 TABLE_JOIN_ASKED, TABLE_JOIN_ACCEPTED, TABLE_JOIN_REFUSED, TABLE_WAITER_CALLED, TABLE_WAITER_COMING ->
                  TablePushTexts.of(type);
+            case PARTY_REQUESTED, PARTY_STILL_WAITING, PARTY_ACCEPTED, PARTY_CANCELLED, PARTY_PROPOSED, PARTY_DECLINED,
+                PARTY_UNANSWERED -> PartyPushTexts.of(type);
+            case LOYALTY_GIFT_WON, LOYALTY_GIFT_ENDS_SOON -> LoyaltyPushTexts.of(type);
         };
     }
 

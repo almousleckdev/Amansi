@@ -88,6 +88,10 @@ class ApiTableServiceRepository implements TableServiceRepository {
       _client.post('$_root/table-visits/$visitId/calls/$callId/answer');
 
   @override
+  Future<void> giveGift(String visitId, String giftId) =>
+      _client.post('$_root/table-visits/$visitId/gifts/$giftId/give');
+
+  @override
   Future<void> correct(String visitId, String collectionId, String reason) =>
       _send('table-visits/$visitId/cash/$collectionId/reverse', {'reason': reason});
 

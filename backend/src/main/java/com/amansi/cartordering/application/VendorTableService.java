@@ -44,13 +44,14 @@ public class VendorTableService {
     private final TableCompanyRepository company;
     private final TableCompanyViews views;
     private final CustomerProfileService customers;
+    private final TableGifts gifts;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
     public VendorTableService(
             TableVisitRepository visits, TableOrderRepository orders, CashRepository cash, TableBillPaymentRepository payments,
             TableCompanyRepository company, TableCompanyViews views, CustomerProfileService customers,
-            ApplicationEventPublisher events, Clock clock) {
+            TableGifts gifts, ApplicationEventPublisher events, Clock clock) {
         this.visits = visits;
         this.orders = orders;
         this.cash = cash;
@@ -58,6 +59,7 @@ public class VendorTableService {
         this.company = company;
         this.views = views;
         this.customers = customers;
+        this.gifts = gifts;
         this.events = events;
         this.clock = clock;
     }
@@ -146,6 +148,16 @@ public class VendorTableService {
         return close(visitId, (visit, bill) -> visit.closeUnpaid(bill, reason, staffAccountId, clock.instant()));
     }
 
+    @Transactional
+    @TenantScoped
+    @RequiresVendorPermission(VendorPermission.ORDER_UPDATE)
+    public VendorTableVisit give(UUID staffAccountId, UUID visitId, UUID giftId) {
+        var visit = locked(visitId);
+        visit.requireOpen();
+        gifts.give(giftId, describedOne(visit), staffAccountId);
+        return describedOne(visit);
+    }
+
     private VendorTableVisit close(UUID visitId, BiFunction<TableVisit, TableBill, TableVisit> ending) {
         var visit = locked(visitId);
         if (payments.openOf(visitId).isPresent()) {
@@ -185,11 +197,13 @@ public class VendorTableService {
         var people = customers.summariesOf(found.stream().map(TableVisit::customerId).distinct().toList());
         var companies = views.described(company.ofVisits(ids, clock.instant()));
         var received = cash.ofVisits(ids).stream().collect(Collectors.groupingBy(CashCollection::visitId));
+        var offered = gifts.readyAt(found, companies);
         return TableVisitViews.of(found, orders, payments).stream()
             .map(view -> new VendorTableVisit(
                 view.visit(), view.bill(), view.openPayment() != null,
                 received.getOrDefault(view.visit().id(), List.of()), people.get(view.visit().customerId()),
-                Objects.requireNonNull(companies.get(view.visit().id()))))
+                Objects.requireNonNull(companies.get(view.visit().id())),
+                offered.getOrDefault(view.visit().id(), List.of())))
             .toList();
     }
 

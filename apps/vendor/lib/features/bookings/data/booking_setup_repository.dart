@@ -1,3 +1,5 @@
+import 'package:amansi_bookings/amansi_bookings.dart';
+
 import 'booking_settings.dart';
 import 'booking_setup.dart';
 import 'dining_table.dart';
@@ -19,4 +21,8 @@ abstract interface class BookingSetupRepository {
   Future<void> useTable(String locationId, String tableId, {required bool inUse});
 
   Future<void> replaceCode(String locationId, String tableId);
+
+  Future<List<ExtraOffer>> extrasOf(String locationId);
+
+  Future<void> saveExtras(String locationId, List<ExtraOffer> extras);
 }

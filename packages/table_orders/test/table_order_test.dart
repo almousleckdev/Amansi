@@ -14,6 +14,7 @@ Map<String, dynamic> _order({
   'total': {'amountMinorUnits': 5000, 'currency': 'XOF'},
   'lines': [
     {
+      'productId': 'p1',
       'productName': 'Riz gras',
       'imageUrl': null,
       'options': [

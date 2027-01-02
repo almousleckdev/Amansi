@@ -17,5 +17,6 @@ public record NewBooking(
     Occasion occasion,
     @Nullable String note,
     PhoneNumber contactPhone,
-    List<RequestedItem> items) {
+    List<RequestedItem> items,
+    List<UUID> extras) {
 }

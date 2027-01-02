@@ -37,8 +37,9 @@ class DaySlots {
                 continue;
             }
             var endsAt = startsAt.plus(visit);
-            var free = bookable.test(startsAt) && plan.hasRoomFor(partySize, occupancy, startsAt, endsAt);
-            slots.add(new SlotAvailability(startsAt, free, plan.seatsLeft(occupancy, startsAt, endsAt)));
+            var withinReach = bookable.test(startsAt);
+            var free = withinReach && plan.hasRoomFor(partySize, occupancy, startsAt, endsAt);
+            slots.add(new SlotAvailability(startsAt, withinReach, free, plan.seatsLeft(occupancy, startsAt, endsAt)));
         }
         return slots;
     }

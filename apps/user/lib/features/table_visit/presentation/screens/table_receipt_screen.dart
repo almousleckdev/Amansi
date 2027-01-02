@@ -9,6 +9,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../profile/presentation/providers/customer_profile_provider.dart';
 import '../../data/table_visit.dart';
 import '../widgets/table_receipt.dart';
+import '../widgets/visit_again_actions.dart';
 
 class TableReceiptScreen extends ConsumerStatefulWidget {
   const TableReceiptScreen({super.key, required this.visit});
@@ -59,9 +60,19 @@ class _TableReceiptScreenState extends ConsumerState<TableReceiptScreen> {
       bottomNavigationBar: BottomActionBar(actionLabel: l10n.receiptDownload, loading: false, onPressed: _save),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(AmansiSpacing.m),
-        child: RepaintBoundary(
-          key: _receipt,
-          child: TableReceipt(visit: widget.visit, customerName: ref.watch(customerProfileProvider).valueOrNull?.name),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AmansiSpacing.m,
+          children: [
+            RepaintBoundary(
+              key: _receipt,
+              child: TableReceipt(
+                visit: widget.visit,
+                customerName: ref.watch(customerProfileProvider).valueOrNull?.name,
+              ),
+            ),
+            VisitAgainActions(visit: widget.visit),
+          ],
         ),
       ),
     );

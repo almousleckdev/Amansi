@@ -5,13 +5,17 @@ import '../../features/account/data/api_vendor_account_repository.dart';
 import '../../features/account/data/vendor_account_repository.dart';
 import '../../features/bookings/data/api_booking_repository.dart';
 import '../../features/bookings/data/api_booking_setup_repository.dart';
+import '../../features/bookings/data/api_party_repository.dart';
 import '../../features/bookings/data/booking_repository.dart';
 import '../../features/bookings/data/booking_setup_repository.dart';
+import '../../features/bookings/data/party_repository.dart';
+import '../../features/customers/data/api_customer_repository.dart';
+import '../../features/customers/data/customer_repository.dart';
 import '../../features/deliveries/data/api_delivery_repository.dart';
 import '../../features/deliveries/data/delivery_repository.dart';
+import '../../features/loyalty/data/api_loyalty_repository.dart';
+import '../../features/loyalty/data/loyalty_repository.dart';
 import '../../features/menu/data/api_menu_repository.dart';
-import '../../features/reviews/data/api_review_repository.dart';
-import '../../features/reviews/data/review_repository.dart';
 import '../../features/menu/data/menu_repository.dart';
 import '../../features/money/data/api_money_repository.dart';
 import '../../features/money/data/money_repository.dart';
@@ -27,6 +31,8 @@ import '../../features/restaurant/data/api_business_profile_repository.dart';
 import '../../features/restaurant/data/api_location_repository.dart';
 import '../../features/restaurant/data/business_profile_repository.dart';
 import '../../features/restaurant/data/location_repository.dart';
+import '../../features/reviews/data/api_review_repository.dart';
+import '../../features/reviews/data/review_repository.dart';
 import '../../features/rider_tracking/data/api_order_rider_repository.dart';
 import '../../features/rider_tracking/data/order_rider_repository.dart';
 import '../../features/sign_in/data/api_vendor_auth_repository.dart';
@@ -92,12 +98,22 @@ final bookingRepositoryProvider = Provider<BookingRepository>(
   (ref) => ApiBookingRepository(ref.watch(apiClientProvider)),
 );
 
+final partyRepositoryProvider = Provider<PartyRepository>((ref) => ApiPartyRepository(ref.watch(apiClientProvider)));
+
 final bookingSetupRepositoryProvider = Provider<BookingSetupRepository>(
   (ref) => ApiBookingSetupRepository(ref.watch(apiClientProvider)),
 );
 
 final tableServiceRepositoryProvider = Provider<TableServiceRepository>(
   (ref) => ApiTableServiceRepository(ref.watch(apiClientProvider)),
+);
+
+final loyaltyRepositoryProvider = Provider<LoyaltyRepository>(
+  (ref) => ApiLoyaltyRepository(ref.watch(apiClientProvider)),
+);
+
+final customerRepositoryProvider = Provider<CustomerRepository>(
+  (ref) => ApiCustomerRepository(ref.watch(apiClientProvider)),
 );
 
 final reviewRepositoryProvider = Provider<ReviewRepository>((ref) => ApiReviewRepository(ref.watch(apiClientProvider)));

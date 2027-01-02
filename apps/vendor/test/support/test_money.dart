@@ -1,4 +1,5 @@
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
+import 'package:vendor_app/features/money/data/channel_sales.dart';
 import 'package:vendor_app/features/money/data/day_sales.dart';
 import 'package:vendor_app/features/money/data/earnings_report.dart';
 import 'package:vendor_app/features/money/data/hour_orders.dart';
@@ -38,6 +39,8 @@ SalesReport testSales({SalesFigures? current, SalesFigures? previous, List<Ranke
   ],
   hourly: const [HourOrders(weekday: 5, hour: 12, orders: 3), HourOrders(weekday: 6, hour: 19, orders: 9)],
   locations: locations ?? [RankedSales(name: 'Badala', count: 18, sales: cfa(72500))],
+  delivery: ChannelSales(orders: 11, sales: cfa(42500)),
+  table: ChannelSales(orders: 7, sales: cfa(30000)),
 );
 
 EarningsReport testEarnings() => EarningsReport(
