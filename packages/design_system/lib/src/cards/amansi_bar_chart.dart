@@ -32,7 +32,7 @@ class AmansiBarChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (values.isEmpty) return const SizedBox.shrink();
-    final highest = values.reduce(max);
+    final highest = values.fold<num>(0, max);
     return Semantics(
       label: semanticLabel,
       child: LayoutBuilder(

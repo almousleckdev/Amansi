@@ -1,12 +1,14 @@
 package com.amansi.cartordering.infrastructure;
 
-import com.amansi.cartordering.domain.OrderReportRepository;
+import com.amansi.cartordering.domain.ChannelSales;
 import com.amansi.cartordering.domain.CustomerFigures;
 import com.amansi.cartordering.domain.DailyCustomers;
 import com.amansi.cartordering.domain.DailyPoint;
 import com.amansi.cartordering.domain.FrequencyBucket;
 import com.amansi.cartordering.domain.HourlyCell;
 import com.amansi.cartordering.domain.LocationSales;
+import com.amansi.cartordering.domain.OrderKind;
+import com.amansi.cartordering.domain.OrderReportRepository;
 import com.amansi.cartordering.domain.ProductSales;
 import com.amansi.cartordering.domain.SalesFigures;
 import com.amansi.sharedkernel.ReportPeriod;
@@ -17,8 +19,10 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import java.sql.Date;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 abstract class JdbcOrderReports implements OrderReportRepository {
@@ -77,6 +81,23 @@ abstract class JdbcOrderReports implements OrderReportRepository {
                 rs.getLong("orders"), rs.getLong("food_sales"), rs.getLong("total"), rs.getLong("delivery_fees"),
                 rs.getLong("service_fees"), rs.getLong("driver_fees"), rs.getLong("refunded_orders"),
                 rs.getLong("refunded_food_sales")));
+    }
+
+    @Override
+    public Map<OrderKind, ChannelSales> byKind(ReportPeriod period) {
+        var sales = new EnumMap<OrderKind, ChannelSales>(OrderKind.class);
+        jdbc.query("""
+            select o.kind, count(*) as orders, sum(o.subtotal_minor_units) as food_sales
+            from cartordering.orders o
+            where %s and %s
+            group by o.kind
+            """.formatted(paidInPeriod, OPEN),
+            window(period),
+            rs -> {
+                sales.put(
+                    OrderKind.valueOf(rs.getString("kind")), new ChannelSales(rs.getLong("orders"), rs.getLong("food_sales")));
+            });
+        return sales;
     }
 
     @Override

@@ -34,6 +34,13 @@ void main() {
     expect(heightOf(tester, 2), AmansiBarChart.emptyHeight);
   });
 
+  testWidgets('a list of whole numbers draws like any other', (tester) async {
+    final people = <int>[12, 62];
+    await show(tester, people);
+    expect(tester.takeException(), isNull);
+    expect(heightOf(tester, 1), AmansiBarChart.height);
+  });
+
   testWidgets('only zeros draw thin lines', (tester) async {
     await show(tester, [0, 0]);
 

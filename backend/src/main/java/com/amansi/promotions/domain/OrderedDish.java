@@ -22,6 +22,11 @@ public record OrderedDish(UUID productId, Set<UUID> groupIds, int quantity, long
         this(productId, groupIds, quantity, unitPrice, unitPrice);
     }
 
+    OrderedDish withOneLess() {
+        return quantity == 1
+            ? new OrderedDish(productId, groupIds, 1, 0) : new OrderedDish(productId, groupIds, quantity - 1, unitPrice, basePrice);
+    }
+
     public long total() {
         return Math.multiplyExact(unitPrice, (long) quantity);
     }

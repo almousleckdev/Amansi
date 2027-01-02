@@ -1,9 +1,10 @@
 import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/money/amount_row.dart';
+import '../../../../core/money/discount_line_label.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/order_dto.dart';
-import '../../../../core/money/amount_row.dart';
 import 'order_line_row.dart';
 
 class OrderItemsCard extends StatelessWidget {
@@ -35,7 +36,7 @@ class OrderItemsCard extends StatelessWidget {
           AmountRow(label: l10n.checkoutDeliveryFeeLabel, money: order.deliveryFee, localeName: localeName),
           AmountRow(label: l10n.checkoutServiceFeeLabel, money: order.serviceFee, localeName: localeName),
           for (final discount in order.discounts)
-            AmountRow(label: discount.label, money: discount.amount * -1, localeName: localeName),
+            AmountRow(label: discountLineLabel(l10n, discount), money: discount.amount * -1, localeName: localeName),
           AmountRow(label: l10n.checkoutTotalLabel, money: order.total, localeName: localeName, strong: true),
         ],
       ),

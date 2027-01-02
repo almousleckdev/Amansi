@@ -127,7 +127,7 @@ void main() {
     ];
     await open(tester);
 
-    expect(find.byType(BookingFactTiles), findsOneWidget);
+    expect(find.byType(AmansiFactTiles), findsOneWidget);
     expect(find.text('8'), findsOneWidget);
     expect(find.text('Votre table a changé'), findsOneWidget);
     expect(find.textContaining("jusqu'à"), findsOneWidget);
@@ -364,5 +364,18 @@ void main() {
       expect(find.byType(CupertinoAlertDialog), findsOneWidget);
       expect(find.byType(AlertDialog), findsNothing);
     });
+  });
+
+  testWidgets('a past booking is booked again with the same people and occasion', (tester) async {
+    repository.bookings = [
+      buildBooking(status: BookingStatus.accepted, startsAt: DateTime.now().toUtc().subtract(const Duration(days: 4))),
+    ];
+    await open(tester);
+
+    await tester.tap(find.widgetWithText(AmansiButton, 'Réserver à nouveau'));
+    await tester.pumpAndSettle();
+
+    final draft = tester.widget<BookingFormScreen>(find.byType(BookingFormScreen)).draft;
+    expect((draft.partySize, draft.occasion, draft.hasAvailableSlot), (4, Occasion.birthday, false));
   });
 }

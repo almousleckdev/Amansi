@@ -2,8 +2,10 @@ import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:amansi_network/amansi_network.dart';
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 
+import '../../money/data/report_period.dart';
 import 'attendance_action.dart';
 import 'booking_agenda.dart';
+import 'booking_figures.dart';
 import 'booking_repository.dart';
 import 'booking_view.dart';
 import 'guest_booking.dart';
@@ -21,6 +23,15 @@ class ApiBookingRepository implements BookingRepository {
   Future<ApiPage<VendorBooking>> list(BookingView view, {required int page, required int size}) async {
     final response = await _client.get(_root, queryParameters: {'view': view.apiName, 'page': page, 'size': size});
     return ApiPage.fromJson(response.data as Map<String, dynamic>, VendorBooking.fromJson);
+  }
+
+  @override
+  Future<BookingFigures> figures(ReportPeriod period) async {
+    final response = await _client.get(
+      '${ApiActor.vendor.apiRoot}/analytics/bookings',
+      queryParameters: period.toQuery(),
+    );
+    return BookingFigures.fromJson(response.data as Map<String, dynamic>);
   }
 
   @override
@@ -59,12 +70,8 @@ class ApiBookingRepository implements BookingRepository {
   @override
   Future<List<TableChoice>> tableChoices(String bookingId) async {
     final response = await _client.get('$_root/$bookingId/tables');
-    return _choices(response.data);
+    return TableChoice.listFromJson(response.data);
   }
-
-  static List<TableChoice> _choices(Object? data) => [
-    for (final choice in data as List<dynamic>) TableChoice.fromJson(choice as Map<String, dynamic>),
-  ];
 
   @override
   Future<List<SlotDto>> freeTimes(String locationId, DateTime day, int guests) async {
@@ -99,7 +106,7 @@ class ApiBookingRepository implements BookingRepository {
         'partySize': guests,
       },
     );
-    return _choices(response.data);
+    return TableChoice.listFromJson(response.data);
   }
 
   @override

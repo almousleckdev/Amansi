@@ -29,11 +29,11 @@ class AgendaView extends ConsumerWidget {
     }
     return [
       AmansiSectionCard(
-        child: BookingFactTiles(
+        child: AmansiFactTiles(
           facts: [
-            BookingFact(label: l10n.bookingsTitle, value: '${agenda.bookings.length}'),
-            BookingFact(label: BookingStrings.of(context).guestsLabel, value: '${agenda.guests}'),
-            if (agenda.tables > 0) BookingFact(label: l10n.freeTablesLabel, value: '${agenda.freeTables}'),
+            AmansiFact(label: l10n.bookingsTitle, value: '${agenda.bookings.length}'),
+            AmansiFact(label: BookingStrings.of(context).guestsLabel, value: '${agenda.guests}'),
+            if (agenda.tables > 0) AmansiFact(label: l10n.freeTablesLabel, value: '${agenda.freeTables}'),
           ],
         ),
       ),
@@ -74,7 +74,17 @@ class AgendaView extends ConsumerWidget {
             .when(
               loading: () => const ShimmerCard(),
               error: (error, _) => ApiErrorRetry(error: error, onRetry: () => ref.invalidate(agendaProvider)),
-              data: (agenda) => Column(children: _day(context, agenda)),
+              data: (agenda) => Column(
+                children: [
+                  if (agenda != null && agenda.waiting > 0)
+                    AmansiNote(
+                      icon: AmansiIcons.guests,
+                      message: AppLocalizations.of(context).waitingForTable(agenda.waiting),
+                      margin: const EdgeInsets.only(bottom: AmansiSpacing.m),
+                    ),
+                  ..._day(context, agenda),
+                ],
+              ),
             ),
       ),
     ],

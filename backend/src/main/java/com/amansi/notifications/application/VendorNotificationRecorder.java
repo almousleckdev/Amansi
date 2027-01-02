@@ -7,6 +7,7 @@ import com.amansi.booking.application.BookingReminderDue;
 import com.amansi.booking.application.BookingRequested;
 import com.amansi.booking.application.BookingRevisedByCustomer;
 import com.amansi.booking.application.BookingStillWaiting;
+import com.amansi.booking.application.PartyMoved;
 import com.amansi.cartordering.application.OrderCancelledByCustomer;
 import com.amansi.cartordering.application.OrderPaid;
 import com.amansi.notifications.domain.Notification;
@@ -121,6 +122,22 @@ class VendorNotificationRecorder {
     @ApplicationModuleListener
     void on(SubscriptionOverdue event) {
         record(event.businessId(), NotificationType.SUBSCRIPTION_OVERDUE, Map.of("suspendedAt", event.suspendedAt().toString()));
+    }
+
+    @ApplicationModuleListener
+    void on(PartyMoved event) {
+        var type = switch (event.step()) {
+            case ASKED -> NotificationType.PARTY_REQUESTED;
+            case STILL_WAITING -> NotificationType.PARTY_STILL_WAITING;
+            case ACCEPTED -> NotificationType.PARTY_ACCEPTED;
+            case CANCELLED -> NotificationType.PARTY_CANCELLED;
+            case PROPOSED, DECLINED, UNANSWERED -> null;
+        };
+        if (type != null) {
+            var params = new HashMap<>(bookingParams(event.locationName(), event.startsAt(), event.partySize()));
+            params.put("partyId", event.partyId().toString());
+            record(event.businessId(), type, params);
+        }
     }
 
     private static Map<String, String> bookingParams(String locationName, Instant startsAt, int partySize) {

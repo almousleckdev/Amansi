@@ -137,6 +137,19 @@ Deploy the server first. Use one iPhone and one Android phone. "Commander à tab
 - [ ] Restaurant and rider: clear the notifications with the bin. They are gone after a reload.
 - [ ] Log out in the three apps: the same dialog.
 
+## Parties, loyalty card and regular customers
+
+- [ ] Customer: on a full day, ask to be told. Cancel a booking from the restaurant: the alert arrives and opens the booking page.
+- [ ] Restaurant: add an extra. Customer: tick it while booking. The restaurant sees it with its price.
+- [ ] Customer: ask for a party of 40. Restaurant: answer with a proposal. Customer: accept. The booking is in both apps.
+- [ ] Customer: "Réserver à nouveau" and "Commander à nouveau", with a basket that is not empty: the app asks first.
+- [ ] Restaurant: create the card with 5 visits. A delivered order and a paid table give one stamp a day at most.
+- [ ] Customer: with a gift ready, add the dish to the basket: it is free. Pay, then cancel: the gift is back.
+- [ ] Restaurant: at the table, tap "Offrir". The bill does not change and the gift is gone from the customer's app.
+- [ ] Restaurant: take the gift dish off sale. The app asks for another dish first.
+- [ ] Restaurant: "Mes clients" as owner. As an employee, the page is not there.
+- [ ] Restaurant: "Bilan des réservations" and "Ventes" show the day's real numbers.
+
 ## 6. Every app
 
 - [ ] French and English, on a small phone, with large text in the phone settings.

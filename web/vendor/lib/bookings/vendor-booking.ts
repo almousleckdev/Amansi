@@ -2,6 +2,7 @@ import type { Money } from "@/lib/menu/money";
 import type { Attendance } from "./attendance";
 import type { AttendanceAction } from "./attendance-action";
 import type { BookedTable } from "./booked-table";
+import type { BookingExtra } from "./booking-extra";
 import type { BookingClient } from "./booking-client";
 import type { BookingStatus } from "./booking-status";
 import type { Occasion } from "./occasion";
@@ -22,6 +23,7 @@ export type VendorBooking = {
   addedByRestaurant: boolean;
   confirmedByCustomer: boolean;
   items: BookingItem[];
+  extras: BookingExtra[];
   estimatedTotal: Money;
   respondedAt: string | null;
   createdAt: string;

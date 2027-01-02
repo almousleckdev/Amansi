@@ -152,6 +152,7 @@ public class ProductService {
     @RequiresVendorPermission(VendorPermission.MENU_AVAILABILITY)
     public void deactivate(UUID productId) {
         var product = findForChangeOrThrow(productId);
+        events.publishEvent(new DishWithdrawalRequested(product.businessId().value(), productId));
         product.deactivate();
         repository.save(product);
     }

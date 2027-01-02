@@ -22,6 +22,8 @@ public record BookingResponse(
     boolean unanswered,
     boolean confirmedByCustomer,
     List<BookingItemResponse> items,
+    List<BookingExtraResponse> extras,
+    @Nullable UUID partyId,
     BookingPriceResponse estimatedTotal,
     @Nullable Instant respondedAt,
     Instant createdAt) {
@@ -32,7 +34,8 @@ public record BookingResponse(
             booking.startsAt(), booking.partySize(), booking.occasion().name(), booking.note(),
             booking.contactPhone().value(), booking.status().name(), booking.reason(), booking.unanswered(),
             booking.confirmedAt() != null,
-            booking.items().stream().map(BookingItemResponse::from).toList(), BookingPriceResponse.of(booking.estimatedTotal()),
+            booking.items().stream().map(BookingItemResponse::from).toList(),
+            BookingExtraResponse.listOf(booking.extras()), booking.partyId(), BookingPriceResponse.of(booking.estimatedTotal()),
             booking.respondedAt(), booking.createdAt());
     }
 }

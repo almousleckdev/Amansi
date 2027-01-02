@@ -121,7 +121,7 @@ class VendorBookingServiceIntegrationTests extends PostgresIntegrationTest {
         AuthenticatedActorContext.set(new AuthenticatedToken(customer, ActorType.CUSTOMER, TokenPurpose.ACCESS));
         try {
             return customers.request(customer, new NewBooking(
-                location, DAY, LocalTime.of(hour, 0), partySize, Occasion.DINNER, null, PHONE, List.of()));
+                location, DAY, LocalTime.of(hour, 0), partySize, Occasion.DINNER, null, PHONE, List.of(), List.of()));
         } finally {
             AuthenticatedActorContext.clear();
         }

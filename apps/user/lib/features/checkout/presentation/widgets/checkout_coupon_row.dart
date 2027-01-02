@@ -15,7 +15,8 @@ class CheckoutCouponRow extends ConsumerWidget {
     final code = ref.watch(usedCouponProvider);
     final quote = ref.watch(checkoutQuoteProvider).valueOrNull;
     final rejection = quote?.rejectedCodes.where((rejected) => rejected.code == code).firstOrNull;
-    final hasAutomaticDiscount = quote?.discounts.any((discount) => !discount.isCoupon) ?? false;
+    final hasAutomaticDiscount =
+        quote?.discounts.any((discount) => !discount.isCoupon && !discount.isLoyaltyGift) ?? false;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AmansiSpacing.m, vertical: AmansiSpacing.s),
       decoration: BoxDecoration(

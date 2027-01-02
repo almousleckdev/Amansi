@@ -8,6 +8,9 @@ import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../application/booking_draft.dart';
 import '../providers/booking_providers.dart';
+import '../providers/party_providers.dart';
+import 'larger_group_button.dart';
+import 'watch_table_button.dart';
 
 class BookingMomentPicker extends ConsumerStatefulWidget {
   const BookingMomentPicker({
@@ -86,9 +89,12 @@ class _BookingMomentPickerState extends ConsumerState<BookingMomentPicker> {
             label: BookingStrings.of(context).guestsLabel,
             count: _draft.partySize,
             least: 1,
-            most: BookingDraft.maxPartySize,
+            most:
+                ref.watch(bookingTermsProvider(widget.locationId)).valueOrNull?.largestParty ??
+                BookingDraft.maxPartySize,
             onChanged: (guests) => _edit(() => _draft.changePartySize(guests)),
           ),
+          if (widget.excludingBookingId == null) LargerGroupButton(locationId: widget.locationId),
           const AmansiDivider(),
           BookingDayRow(today: _today, selected: _day, onChosen: (day) => _edit(() => _draft.changeDate(day))),
           const AmansiDivider(),
@@ -109,6 +115,13 @@ class _BookingMomentPickerState extends ConsumerState<BookingMomentPicker> {
                 ? Text(l10n.bookingNoSlotsMessage, style: const TextStyle(color: AmansiColors.textMuted))
                 : BookingHourRow(slots: offered, selectedStart: _draft.slot?.startsAt, onChosen: _chooseSlot),
           ),
+          if (widget.excludingBookingId == null)
+            WatchTableButton(
+              locationId: widget.locationId,
+              day: _day,
+              partySize: _draft.partySize,
+              slots: slots.valueOrNull ?? const [],
+            ),
         ],
       ),
     );

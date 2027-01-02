@@ -8,12 +8,14 @@ public record SeatCountPlan(int seats) implements SeatingPlan {
 
     @Override
     public boolean hasRoomFor(int guests, SeatOccupancy occupancy, Instant from, Instant until) {
-        return occupancy.mostGuestsBetween(from, until) + guests <= seats;
+        return guests <= seatsLeft(occupancy, from, until);
     }
 
     @Override
     public int seatsLeft(SeatOccupancy occupancy, Instant from, Instant until) {
-        return Math.max(0, seats - occupancy.mostGuestsBetween(from, until));
+        return occupancy.isWholeAddressTakenBetween(from, until)
+            ? 0
+            : Math.max(0, seats - occupancy.mostGuestsBetween(from, until));
     }
 
     @Override

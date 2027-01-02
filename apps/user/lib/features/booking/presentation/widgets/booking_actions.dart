@@ -9,12 +9,16 @@ import '../../../../core/order_progress/current_bookings_provider.dart';
 import '../../../../core/providers/network_providers.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../profile/presentation/providers/customer_profile_provider.dart';
+import '../../../restaurant/application/past_dish.dart';
+import '../../../restaurant/application/past_dishes.dart';
 import '../../../restaurant/data/restaurant_menu_dto.dart';
+import '../../../restaurant/presentation/actions/explain_chat_failure.dart';
+import '../../../restaurant/presentation/providers/restaurant_menu_provider.dart';
 import '../../../user_auth/presentation/guest/require_sign_in.dart';
+import '../../application/booking_draft.dart';
 import '../booking_error_message.dart';
 import '../providers/booking_providers.dart';
-import '../../../restaurant/presentation/actions/explain_chat_failure.dart';
-import '../../application/booking_draft.dart';
+import '../providers/table_watches_provider.dart';
 import '../screens/booking_form_screen.dart';
 import '../screens/booking_screen.dart';
 import 'cancel_booking_sheet.dart';
@@ -47,6 +51,32 @@ class BookingActions {
     );
     return true;
   }
+
+  Future<void> openPrefilled(BookingDraft Function(RestaurantMenuDto menu) prefill) async {
+    final RestaurantMenuDto menu;
+    final kept = ref.listenManual(restaurantMenuProvider(locationId), (_, _) {});
+    try {
+      menu = await ref.read(restaurantMenuProvider(locationId).future);
+    } on ApiException catch (error) {
+      if (context.mounted) {
+        showAmansiMessage(context, describeBookingError(context, error), tone: AmansiMessageTone.error);
+      }
+      return;
+    } finally {
+      kept.close();
+    }
+    if (!context.mounted) return;
+    if (!menu.location.acceptsBookings) {
+      showAmansiMessage(context, BookingStrings.of(context).notTakingBookings, tone: AmansiMessageTone.warning);
+      return;
+    }
+    await openForm(menu, draft: prefill(menu));
+  }
+
+  Future<void> bookAgain(List<PastDish> dishes, {required int partySize, Occasion occasion = Occasion.dinner}) =>
+      openPrefilled(
+        (menu) => BookingDraft.again(PastDishes.onTodaysMenu(dishes, menu), partySize: partySize, occasion: occasion),
+      );
 
   Future<void> open(BookingDto booking) =>
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => BookingScreen(bookingId: booking.id)));
@@ -104,5 +134,6 @@ class BookingActions {
     ref.invalidate(myBookingsProvider);
     ref.invalidate(bookingProvider);
     ref.invalidate(currentBookingsProvider);
+    ref.invalidate(tableWatchesProvider);
   }
 }

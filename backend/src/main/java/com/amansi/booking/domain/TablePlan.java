@@ -54,6 +54,9 @@ public record TablePlan(List<SeatingTable> tables) implements SeatingPlan {
     }
 
     private List<SeatingTable> untakenTables(SeatOccupancy occupancy, Instant from, Instant until) {
+        if (occupancy.isWholeAddressTakenBetween(from, until)) {
+            return List.of();
+        }
         var taken = occupancy.between(from, until).stream()
             .flatMap(visit -> visit.tables().stream()).collect(Collectors.toSet());
         return tables.stream().filter(table -> !taken.contains(table.id())).toList();

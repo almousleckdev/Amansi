@@ -4,6 +4,7 @@ import com.amansi.booking.domain.Booking;
 import com.amansi.booking.domain.BookingRepository;
 import com.amansi.booking.domain.BookingSlot;
 import com.amansi.booking.domain.BookingTableRepository;
+import com.amansi.booking.domain.TableWatchRepository;
 import com.amansi.customeridentity.application.CustomerScoped;
 import com.amansi.platform.api.ConflictException;
 import com.amansi.platform.api.ResourceNotFoundException;
@@ -19,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
@@ -33,13 +35,17 @@ public class BookingTransactions {
 
     private final BookingRepository repository;
     private final BookingTableRepository tables;
+    private final TableWatchRepository watches;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
-    public BookingTransactions(BookingRepository repository, BookingTableRepository tables, ApplicationEventPublisher events, Clock clock) {
+    public BookingTransactions(
+            BookingRepository repository, BookingTableRepository tables, TableWatchRepository watches,
+            ApplicationEventPublisher events, Clock clock) {
         this.events = events;
         this.repository = repository;
         this.tables = tables;
+        this.watches = watches;
         this.clock = clock;
     }
 
@@ -51,6 +57,7 @@ public class BookingTransactions {
         } catch (DuplicateKeyException duplicate) {
             throw alreadyBooked();
         }
+        endWaitFor(booking);
         events.publishEvent(new BookingRequested(
             booking.businessId(), booking.locationName(), booking.startsAt(), booking.partySize()));
         return booking;
@@ -70,6 +77,7 @@ public class BookingTransactions {
         } catch (DuplicateKeyException duplicate) {
             throw alreadyBooked();
         }
+        endWaitFor(booking);
         events.publishEvent(new BookingRevisedByCustomer(
             booking.businessId(), booking.locationName(), booking.startsAt(), booking.partySize()));
         events.publishEvent(new BookingProgressed(bookingId));
@@ -175,7 +183,12 @@ public class BookingTransactions {
         return tables.movesOf(bookingIds);
     }
 
-    private static ConflictException alreadyBooked() {
+    private void endWaitFor(Booking booking) {
+        watches.removeFor(
+            booking.locationId(), LocalDate.ofInstant(booking.startsAt(), BookingLocationQueryService.operatingZone()));
+    }
+
+    static ConflictException alreadyBooked() {
         return new ConflictException(
             "you already have a booking at this restaurant for that time", "BOOKING_ALREADY_BOOKED", Map.of());
     }

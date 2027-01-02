@@ -43,6 +43,13 @@ class VendorStaffRoleTests {
     }
 
     @Test
+    void onlyOwnersAndManagersSeeTheCustomersOfTheRestaurant() {
+        assertThat(VendorStaffRole.OWNER.permissions()).contains(VendorPermission.CUSTOMER_READ);
+        assertThat(VendorStaffRole.MANAGER.permissions()).contains(VendorPermission.CUSTOMER_READ);
+        assertThat(VendorStaffRole.STAFF.permissions()).doesNotContain(VendorPermission.CUSTOMER_READ);
+    }
+
+    @Test
     void ownersAndManagersCanHandleBookings() {
         assertThat(VendorStaffRole.OWNER.permissions())
             .contains(VendorPermission.BOOKING_READ, VendorPermission.BOOKING_UPDATE);

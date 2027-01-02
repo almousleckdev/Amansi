@@ -128,6 +128,7 @@ void main() {
           'quantity': 2,
         },
       ],
+      'extras': [],
     });
     expect(booking.id, 'b-1');
   });
@@ -151,6 +152,7 @@ void main() {
       'occasion': 'DINNER',
       'contactPhone': '+22370000001',
       'items': [],
+      'extras': [],
     });
   });
 

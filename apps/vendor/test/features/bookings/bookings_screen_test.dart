@@ -264,7 +264,7 @@ void main() {
 
     expect(find.text('Aminata Diallo'), findsOneWidget);
     expect(find.text('Table 5'), findsOneWidget);
-    expect(tester.widget<BookingFactTiles>(find.byType(BookingFactTiles)).facts.map((fact) => fact.value), [
+    expect(tester.widget<AmansiFactTiles>(find.byType(AmansiFactTiles)).facts.map((fact) => fact.value), [
       '2',
       '12',
       '9',
@@ -363,7 +363,7 @@ void main() {
     await tap(tester, button('Mettre à la table 2'));
 
     expect(app.bookings.actions, ['move b1 table-2 Plus au calme']);
-    expect(tester.widget<BookingFactTiles>(find.byType(BookingFactTiles)).facts.last.value, '2');
+    expect(tester.widget<AmansiFactTiles>(find.byType(AmansiFactTiles)).facts.last.value, '2');
   }, variant: phones);
 
   testWidgets('the day answers the first request with the proposed table', (tester) async {
@@ -474,5 +474,12 @@ void main() {
     expect(find.text("C'est encore trop tôt pour cela."), findsOneWidget);
     expect(find.text('Attendu'), findsOneWidget);
     await tester.pump(messageStays);
+  });
+
+  testWidgets('the day says how many people wait for a table', (tester) async {
+    app.bookings.waiting = 3;
+    await openBookings(tester);
+
+    expect(find.text('3 personnes attendent une table ce jour-là.'), findsOneWidget);
   });
 }

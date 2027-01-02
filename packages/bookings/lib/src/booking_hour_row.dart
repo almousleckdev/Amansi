@@ -12,34 +12,22 @@ class BookingHourRow extends StatelessWidget {
   final DateTime? selectedStart;
   final ValueChanged<SlotDto> onChosen;
 
-  Future<void> _choose(BuildContext context, List<SlotDto> free) async {
-    final strings = BookingStrings.of(context);
-    final slot = await showAmansiListPicker(
-      context: context,
-      title: strings.hourLabel,
-      choices: [for (final slot in free) AmansiChoice(value: slot, label: formatOperatingTime(slot.startsAt))],
-      selected: free.where((slot) => slot.startsAt == selectedStart).firstOrNull,
-      doneLabel: strings.doneLabel,
-    );
-    if (slot != null && context.mounted) onChosen(slot);
-  }
-
   @override
   Widget build(BuildContext context) {
     final strings = BookingStrings.of(context);
     final free = slots.where((slot) => slot.available).toList();
-    final isFull = free.isEmpty;
-    return AmansiDetailRow(
+    return AmansiPickerRow<SlotDto>(
       icon: AmansiIcons.time,
       label: strings.hourLabel,
-      value: switch (selectedStart) {
-        _ when isFull => strings.fullDay,
-        null => strings.chooseHour,
+      choices: [for (final slot in free) AmansiChoice(value: slot, label: formatOperatingTime(slot.startsAt))],
+      selected: free.where((slot) => slot.startsAt == selectedStart).firstOrNull,
+      valueLabel: switch (selectedStart) {
+        null => null,
         final start => formatOperatingTime(start),
       },
-      valueColor: selectedStart == null || isFull ? AmansiColors.textMuted : AmansiColors.textPrimary,
-      trailing: isFull ? null : const AmansiIcon(AmansiIcons.chevronDown, size: 20, color: AmansiColors.textMuted),
-      onTap: isFull ? null : () => _choose(context, free),
+      emptyLabel: free.isEmpty ? strings.fullDay : strings.chooseHour,
+      doneLabel: strings.doneLabel,
+      onChosen: onChosen,
     );
   }
 }

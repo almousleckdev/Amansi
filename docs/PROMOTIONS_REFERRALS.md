@@ -433,6 +433,7 @@ Rules, each independently switchable, with the **[DEFAULT]** the Owner should co
 | More than one coupon on the same order | **Not allowed** |
 | A referral coupon (`source = REFERRAL`) with a promotion | **Not allowed** |
 | A delivery-target discount with a food-target discount | **Allowed** (different targets) |
+| A loyalty gift with a coupon | **Not allowed** (approved 2027-01-02, G6) |
 | Total discount cap per order | **None** [DEFAULT]; configurable as a % of the food subtotal |
 
 Resolution is deterministic: candidates are sorted by (customer saving desc, priority desc, id asc)

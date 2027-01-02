@@ -11,6 +11,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -36,6 +37,8 @@ public final class Booking {
     private @Nullable String note;
     private PhoneNumber contactPhone;
     private List<BookingItem> items;
+    private List<BookingExtra> extras;
+    private final @Nullable UUID partyId;
     private final Instant createdAt;
     private BookingStatus status;
     private @Nullable String reason;
@@ -49,7 +52,7 @@ public final class Booking {
     private Booking(
             UUID id, @Nullable UUID customerId, @Nullable AddedGuest guest, UUID businessId, UUID locationId, String locationName,
             String businessDisplayName, Instant startsAt, Duration visit, int partySize, Occasion occasion, @Nullable String note,
-            PhoneNumber contactPhone, List<BookingItem> items, BookingStatus status, @Nullable String reason,
+            PhoneNumber contactPhone, List<BookingItem> items, List<BookingExtra> extras, @Nullable UUID partyId, BookingStatus status, @Nullable String reason,
             @Nullable Instant respondedAt, boolean hiddenByCustomer, boolean unanswered, @Nullable VisitOutcome outcome,
             @Nullable Instant confirmedAt,
             Instant createdAt, Instant updatedAt) {
@@ -67,6 +70,8 @@ public final class Booking {
         this.note = note;
         this.contactPhone = contactPhone;
         this.items = List.copyOf(items);
+        this.extras = List.copyOf(extras);
+        this.partyId = partyId;
         this.status = status;
         this.reason = reason;
         this.respondedAt = respondedAt;
@@ -81,11 +86,11 @@ public final class Booking {
     public static Booking request(
             UUID customerId, UUID businessId, UUID locationId, String locationName, String businessDisplayName,
             Instant startsAt, Duration visit, int partySize, Occasion occasion, @Nullable String note, PhoneNumber contactPhone,
-            List<BookingItem> items, Instant now) {
+            List<BookingItem> items, List<BookingExtra> extras, Instant now) {
         requireValidDetails(visit, partySize, items);
         return new Booking(
             UUID.randomUUID(), customerId, null, businessId, locationId, locationName, businessDisplayName, startsAt,
-            visit, partySize, occasion, normalizedNote(note), contactPhone, items, BookingStatus.PENDING, null, null, false,
+            visit, partySize, occasion, normalizedNote(note), contactPhone, items, extras, null, BookingStatus.PENDING, null, null, false,
             false, null, null, now, now);
     }
 
@@ -95,20 +100,31 @@ public final class Booking {
         requireValidDetails(visit, partySize, List.of());
         return new Booking(
             UUID.randomUUID(), null, guest, businessId, locationId, locationName, businessDisplayName, startsAt, visit,
-            partySize, Occasion.OTHER, null, contactPhone, List.of(), BookingStatus.ACCEPTED, null, now, false, false,
+            partySize, Occasion.OTHER, null, contactPhone, List.of(), List.of(), null, BookingStatus.ACCEPTED, null, now, false, false,
+            null, null, now, now);
+    }
+
+    public static Booking agreed(PartyRequest party, PartyProposal proposal, Duration visit, Instant now) {
+        var place = party.place();
+        var wish = party.wish();
+        requireValidDetails(visit, wish.partySize(), List.of());
+        return new Booking(
+            UUID.randomUUID(), party.customerId(), null, place.businessId(), place.locationId(), place.locationName(),
+            place.businessName(), proposal.startsAt(), visit, wish.partySize(), wish.occasion(), wish.message(),
+            wish.contactPhone(), List.of(), wish.extras(), party.id(), BookingStatus.ACCEPTED, null, now, false, false,
             null, null, now, now);
     }
 
     public static Booking reconstitute(
             UUID id, @Nullable UUID customerId, @Nullable AddedGuest guest, UUID businessId, UUID locationId, String locationName,
             String businessDisplayName, Instant startsAt, Duration visit, int partySize, Occasion occasion, @Nullable String note,
-            PhoneNumber contactPhone, List<BookingItem> items, BookingStatus status, @Nullable String reason,
+            PhoneNumber contactPhone, List<BookingItem> items, List<BookingExtra> extras, @Nullable UUID partyId, BookingStatus status, @Nullable String reason,
             @Nullable Instant respondedAt, boolean hiddenByCustomer, boolean unanswered, @Nullable VisitOutcome outcome,
             @Nullable Instant confirmedAt,
             Instant createdAt, Instant updatedAt) {
         return new Booking(
             id, customerId, guest, businessId, locationId, locationName, businessDisplayName, startsAt, visit, partySize,
-            occasion, note, contactPhone, items, status, reason, respondedAt, hiddenByCustomer, unanswered,
+            occasion, note, contactPhone, items, extras, partyId, status, reason, respondedAt, hiddenByCustomer, unanswered,
             outcome, confirmedAt, createdAt, updatedAt);
     }
 
@@ -137,9 +153,10 @@ public final class Booking {
 
     public void revise(
             Instant now, Instant startsAt, Duration visit, int partySize, Occasion occasion, @Nullable String note,
-            PhoneNumber contactPhone, List<BookingItem> items) {
+            PhoneNumber contactPhone, List<BookingItem> items, List<BookingExtra> extras) {
         requireNotStarted(now);
         requireOpen("changed");
+        requireNotAParty();
         requireValidDetails(visit, partySize, items);
         this.startsAt = startsAt;
         this.visit = visit;
@@ -148,6 +165,7 @@ public final class Booking {
         this.note = normalizedNote(note);
         this.contactPhone = contactPhone;
         this.items = List.copyOf(items);
+        this.extras = List.copyOf(extras);
         this.status = BookingStatus.PENDING;
         this.reason = null;
         this.respondedAt = null;
@@ -168,6 +186,12 @@ public final class Booking {
     private void requireOpen(String action) {
         if (!status.isOpen()) {
             throw new ConflictException("this booking can no longer be " + action);
+        }
+    }
+
+    private void requireNotAParty() {
+        if (partyId != null) {
+            throw new ConflictException("a party is changed with the restaurant", "BOOKING_IS_A_PARTY", Map.of());
         }
     }
 
@@ -379,6 +403,14 @@ public final class Booking {
 
     public PhoneNumber contactPhone() {
         return contactPhone;
+    }
+
+    public List<BookingExtra> extras() {
+        return extras;
+    }
+
+    public @Nullable UUID partyId() {
+        return partyId;
     }
 
     public List<BookingItem> items() {

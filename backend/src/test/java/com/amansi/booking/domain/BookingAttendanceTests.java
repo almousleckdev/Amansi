@@ -23,7 +23,7 @@ class BookingAttendanceTests {
     private static Booking pendingAt(Instant startsAt) {
         return Booking.request(
             UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), "ACI 2000", "Chez Fatou", startsAt, Duration.ofHours(2),
-            2, Occasion.DINNER, null, PhoneNumber.of("+22370000001"), List.of(), MORNING);
+            2, Occasion.DINNER, null, PhoneNumber.of("+22370000001"), List.of(), List.of(), MORNING);
     }
 
     private static Booking accepted() {

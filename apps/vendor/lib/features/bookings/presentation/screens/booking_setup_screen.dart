@@ -12,11 +12,13 @@ import '../../../restaurant/presentation/screens/opening_hours_screen.dart';
 import '../../data/booking_readiness.dart';
 import '../booking_words.dart';
 import '../providers/booking_setup_provider.dart';
+import '../providers/extra_offers_provider.dart';
 import '../widgets/accept_bookings_card.dart';
 import '../widgets/booking_setup_loader.dart';
 import 'booking_rules_screen.dart';
 import 'client_view_screen.dart';
 import 'dining_tables_screen.dart';
+import 'extra_offers_screen.dart';
 
 class BookingSetupScreen extends ConsumerStatefulWidget {
   const BookingSetupScreen({super.key, required this.location});
@@ -75,6 +77,15 @@ class _BookingSetupScreenState extends ConsumerState<BookingSetupScreen> with Ap
                 title: l10n.bookingRulesTitle,
                 subtitle: setup.settings.summary(l10n),
                 onTap: () => _open(BookingRulesScreen(locationId: location.id)),
+              ),
+              AmansiMenuRow(
+                icon: AmansiIcons.celebration,
+                title: l10n.extrasTitle,
+                subtitle: switch (ref.watch(extraOffersProvider(location.id)).valueOrNull) {
+                  final extras? => l10n.extrasSummary(extras.length),
+                  null => null,
+                },
+                onTap: () => _open(ExtraOffersScreen(locationId: location.id)),
               ),
             ],
           ),

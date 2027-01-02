@@ -2,6 +2,7 @@ package com.amansi.booking.interfaces;
 
 import com.amansi.booking.application.BookingRevision;
 import com.amansi.booking.domain.Booking;
+import com.amansi.booking.domain.ExtraOffer;
 import com.amansi.booking.domain.Occasion;
 import com.amansi.sharedkernel.PhoneNumber;
 import jakarta.validation.Valid;
@@ -15,6 +16,7 @@ import org.jspecify.annotations.Nullable;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.UUID;
 
 public record ReviseBookingRequest(
     @NotNull LocalDate date,
@@ -23,11 +25,12 @@ public record ReviseBookingRequest(
     @NotNull Occasion occasion,
     @Nullable @Size(max = Booking.MAX_NOTE_LENGTH) String note,
     @NotBlank String contactPhone,
-    @Nullable @Size(max = Booking.MAX_ITEMS) List<@Valid CreateBookingItemRequest> items) {
+    @Nullable @Size(max = Booking.MAX_ITEMS) List<@Valid CreateBookingItemRequest> items,
+    @Nullable @Size(max = ExtraOffer.MOST) List<@NotNull UUID> extras) {
 
     BookingRevision toRevision() {
         return new BookingRevision(
             date, time, partySize, occasion, note, PhoneNumber.of(contactPhone.trim()),
-            CreateBookingRequest.requestedItems(items));
+            CreateBookingRequest.requestedItems(items), extras);
     }
 }

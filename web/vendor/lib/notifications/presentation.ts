@@ -94,6 +94,14 @@ export function describeNotification({ type, params }: Pick<VendorNotification, 
       return { title: "Booking in one hour", body: describeTable(params), href: "/bookings" };
     case "BOOKING_ATTENDANCE_DUE":
       return { title: "Has the customer arrived?", body: describeTable(params), href: "/bookings" };
+    case "PARTY_REQUESTED":
+      return { title: "New party request", body: `${describeTable(params)} Answer in the Naddina restaurant app.`, href: "/bookings" };
+    case "PARTY_STILL_WAITING":
+      return { title: "A party request is waiting", body: `${describeTable(params)} Answer in the Naddina restaurant app.`, href: "/bookings" };
+    case "PARTY_ACCEPTED":
+      return { title: "Party confirmed", body: `The customer accepted your offer: ${describeTable(params)}`, href: "/bookings" };
+    case "PARTY_CANCELLED":
+      return { title: "Party cancelled", body: `The customer cancelled: ${describeTable(params)}`, href: "/bookings" };
     case "SUBSCRIPTION_DUE_SOON":
       return { title: "Subscription due soon", body: `Your subscription is due on ${WHEN.format(new Date(params.dueAt))}.`, href: "/finance/subscription" };
     case "SUBSCRIPTION_OVERDUE":

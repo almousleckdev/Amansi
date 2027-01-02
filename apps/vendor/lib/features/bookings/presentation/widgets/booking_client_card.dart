@@ -3,17 +3,15 @@ import 'dart:async';
 import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:amansi_chat/amansi_chat.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
-import 'package:amansi_external_links/amansi_external_links.dart';
-import 'package:amansi_sign_in/amansi_sign_in.dart';
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/providers/link_opener_provider.dart';
-import '../../../../l10n/generated/app_localizations.dart';
-import '../../data/vendor_booking.dart';
 import '../../../../core/widgets/action_button.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../messages/presentation/tell_chat_unavailable.dart';
+import '../../data/vendor_booking.dart';
+import '../../../../core/widgets/client_row.dart';
 
 class BookingClientCard extends ConsumerWidget {
   const BookingClientCard({
@@ -40,29 +38,12 @@ class BookingClientCard extends ConsumerWidget {
     if (failure != null && context.mounted) tellChatUnavailable(context);
   }
 
-  Widget _client(BuildContext context, WidgetRef ref, AppLocalizations l10n, BookingStrings strings) => Row(
-    spacing: AmansiSpacing.s,
-    children: [
-      AmansiAvatar(imageUrl: entry.client?.avatarUrl, size: 48, backgroundColor: AmansiColors.surfaceMuted),
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              entry.client?.name ?? l10n.unknownCustomer,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AmansiColors.textPrimary),
-            ),
-            Text(_known(l10n, strings), style: const TextStyle(fontSize: 13, color: AmansiColors.textMuted)),
-          ],
-        ),
-      ),
-      if (!entry.detailsErased)
-        AmansiContactButton(
-          icon: AmansiIcons.phone,
-          label: l10n.callCustomerAction,
-          onPressed: () =>
-              unawaited(openLinkOrExplain(context, ref.read(linkOpenerProvider), phoneUri(entry.booking.contactPhone))),
-        ),
+  Widget _client(BuildContext context, WidgetRef ref, AppLocalizations l10n, BookingStrings strings) => ClientRow(
+    name: entry.client?.name,
+    avatarUrl: entry.client?.avatarUrl,
+    detail: _known(l10n, strings),
+    phone: entry.detailsErased ? null : entry.booking.contactPhone,
+    contacts: [
       if (entry.mayChatAt(now))
         AmansiContactButton(
           icon: AmansiIcons.chat,
@@ -73,16 +54,16 @@ class BookingClientCard extends ConsumerWidget {
     ],
   );
 
-  List<BookingFact> _facts(AppLocalizations l10n, BookingStrings strings) {
+  List<AmansiFact> _facts(AppLocalizations l10n, BookingStrings strings) {
     final booking = entry.booking;
     return [
-      BookingFact(
+      AmansiFact(
         label: strings.dayOf(booking.startsAt),
         value: formatOperatingTime(booking.startsAt),
         detail: strings.until(formatOperatingTime(entry.endsAt)),
       ),
-      BookingFact(label: strings.guestsLabel, value: '${booking.partySize}', detail: strings.purpose(booking)),
-      BookingFact(
+      AmansiFact(label: strings.guestsLabel, value: '${booking.partySize}', detail: strings.purpose(booking)),
+      AmansiFact(
         label: strings.tableLabel,
         value: tables.isEmpty ? '–' : tables.numbers.join(', '),
         detail: tables.isEmpty
@@ -102,7 +83,7 @@ class BookingClientCard extends ConsumerWidget {
         spacing: AmansiSpacing.m,
         children: [
           _client(context, ref, l10n, strings),
-          BookingFactTiles(facts: _facts(l10n, strings)),
+          AmansiFactTiles(facts: _facts(l10n, strings)),
           if (onChangeTable case final change?) ActionButton.secondary(label: l10n.changeTableTitle, onPressed: change),
         ],
       ),

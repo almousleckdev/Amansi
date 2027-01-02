@@ -18,6 +18,7 @@ class FakeBookingSetupRepository implements BookingSetupRepository {
     largestParty: 20,
   );
   List<DiningTable> tables = [testDiningTable(1, area: 'Terrasse'), testDiningTable(2, seats: 2, active: false)];
+  List<ExtraOffer> extras = [];
   ApiException? failure;
   ApiException? settingsFailure;
   final List<String> changes = [];
@@ -85,4 +86,10 @@ class FakeBookingSetupRepository implements BookingSetupRepository {
 
   void _replace(String tableId, DiningTable Function(DiningTable known) apply) =>
       tables = [for (final known in tables) known.table.id == tableId ? apply(known) : known];
+
+  @override
+  Future<List<ExtraOffer>> extrasOf(String locationId) async => extras;
+
+  @override
+  Future<void> saveExtras(String locationId, List<ExtraOffer> changed) async => extras = changed;
 }

@@ -1,5 +1,6 @@
 import 'package:amansi_network/amansi_network.dart';
 import 'package:vendor_app/features/money/data/cash_report.dart';
+import 'package:vendor_app/features/money/data/customer_counts.dart';
 import 'package:vendor_app/features/money/data/earnings_report.dart';
 import 'package:vendor_app/features/money/data/money_repository.dart';
 import 'package:vendor_app/features/money/data/order_payment.dart';
@@ -38,6 +39,11 @@ class FakeMoneyRepository implements MoneyRepository {
     salesPeriods.add(period);
     return _answer(() => salesReport);
   }
+
+  CustomerCounts customerCounts = const CustomerCounts(firstTime: 5, returning: 9);
+
+  @override
+  Future<CustomerCounts> customers(ReportPeriod period) => _answer(() => customerCounts);
 
   @override
   Future<EarningsReport> earnings(ReportPeriod period) => _answer(() => earningsReport);

@@ -16,7 +16,8 @@ enum VendorPermission {
   reviewRead('REVIEW_READ'),
   reviewRespond('REVIEW_RESPOND'),
   promotionRead('PROMOTION_READ'),
-  promotionManage('PROMOTION_MANAGE');
+  promotionManage('PROMOTION_MANAGE'),
+  customerRead('CUSTOMER_READ');
 
   const VendorPermission(this.apiName);
 

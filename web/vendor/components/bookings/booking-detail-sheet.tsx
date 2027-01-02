@@ -101,6 +101,18 @@ export function BookingDetailSheet({ booking, onChanged, onClose }: BookingDetai
             </div>
           ) : null}
 
+          {booking.extras.length > 0 ? (
+            <div className="flex flex-col gap-2 rounded-lg border p-3 text-sm">
+              <p className="text-xs font-medium text-muted-foreground">Extras</p>
+              {booking.extras.map((extra) => (
+                <div key={extra.id} className="flex items-center justify-between gap-3">
+                  <p>{extra.name}</p>
+                  <p className="font-medium">{formatMoney(extra.price)}</p>
+                </div>
+              ))}
+            </div>
+          ) : null}
+
           <BookingActions booking={booking} tableIds={chosen?.map((table) => table.id) ?? null} onDone={onClose} />
         </div>
       </SheetContent>

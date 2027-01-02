@@ -3588,4 +3588,412 @@ class AppLocalizationsEn extends AppLocalizations {
   String notificationTableOrderUnansweredTitle(String number) {
     return 'Table $number, unanswered order';
   }
+
+  @override
+  String waitingForTable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people are waiting for a table that day.',
+      one: '1 person is waiting for a table that day.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyRequestsTitle => 'Party requests';
+
+  @override
+  String get partyRequestTitle => 'Party request';
+
+  @override
+  String get partyProposed => 'Waiting for the customer';
+
+  @override
+  String get partyAccepted => 'Accepted';
+
+  @override
+  String get partyDeclined => 'Declined';
+
+  @override
+  String get partyCancelled => 'Cancelled by the customer';
+
+  @override
+  String get partyExpired => 'No answer';
+
+  @override
+  String get yourProposalTitle => 'Your proposal';
+
+  @override
+  String get wholeAddressHint => 'No other booking at that time';
+
+  @override
+  String get optionalPriceHint => 'In FCFA, if you wish';
+
+  @override
+  String get includedLabel => 'What is included';
+
+  @override
+  String get includedHint => 'Dishes, drinks, decoration…';
+
+  @override
+  String get proposalNote =>
+      'The customer has 3 days to answer. The tables are kept once they accept. They pay at the restaurant.';
+
+  @override
+  String get sendProposalAction => 'Send the proposal';
+
+  @override
+  String get proposalSentMessage => 'Proposal sent to the customer';
+
+  @override
+  String get declinePartyTitle => 'Decline this party?';
+
+  @override
+  String get keepRequestAction => 'Keep the request';
+
+  @override
+  String get partyDeclinedMessage => 'Request declined';
+
+  @override
+  String get partyNoLongerOpenMessage => 'This request is no longer open.';
+
+  @override
+  String get partyIsNotEditableMessage =>
+      'This booking comes from an accepted party.';
+
+  @override
+  String get bookingClosedMessage => 'The restaurant is closed at that time.';
+
+  @override
+  String get extrasTitle => 'Extras for parties';
+
+  @override
+  String extrasNote(int count) {
+    return 'Cake, decoration, music… The customer picks them when booking and pays you on site. $count at most.';
+  }
+
+  @override
+  String extrasSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count extras',
+      one: '1 extra',
+      zero: 'No extras',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get addExtraAction => 'Add an extra';
+
+  @override
+  String get removeExtraAction => 'Remove';
+
+  @override
+  String get extraNameLabel => 'Name';
+
+  @override
+  String get extraNameHint => 'Cake, decoration…';
+
+  @override
+  String get extraPriceLabel => 'Price in FCFA';
+
+  @override
+  String get extraPriceHint => 'Leave empty if free';
+
+  @override
+  String get extraDaysAheadLabel => 'Days ahead';
+
+  @override
+  String get extrasSavedMessage => 'Extras saved';
+
+  @override
+  String get notificationPartyRequestedTitle => 'Party request';
+
+  @override
+  String get notificationPartyRequestedMessage =>
+      'A customer wants to hold a party at your place. Send them a proposal.';
+
+  @override
+  String get notificationPartyStillWaitingTitle =>
+      'A party is waiting for your answer';
+
+  @override
+  String get notificationPartyStillWaitingMessage =>
+      'The request closes 3 days after it was sent.';
+
+  @override
+  String get notificationPartyAcceptedTitle => 'Party confirmed';
+
+  @override
+  String get notificationPartyAcceptedMessage =>
+      'The customer accepted your proposal. The tables are kept.';
+
+  @override
+  String get notificationPartyCancelledTitle => 'Party cancelled';
+
+  @override
+  String get notificationPartyCancelledMessage =>
+      'The customer gave up their request.';
+
+  @override
+  String get loyaltyTitle => 'Loyalty card';
+
+  @override
+  String get yourCardTitle => 'Your card';
+
+  @override
+  String get cardActiveLabel => 'Card active';
+
+  @override
+  String get cardActiveHint => 'Your customers get it on their first visit.';
+
+  @override
+  String get cardRulesTitle => 'The rules';
+
+  @override
+  String get visitsForGiftLabel => 'Visits for a gift';
+
+  @override
+  String visitsCount(int visits) {
+    String _temp0 = intl.Intl.pluralLogic(
+      visits,
+      locale: localeName,
+      other: '$visits visits',
+      one: '1 visit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get minimumAmountLabel => 'Minimum amount';
+
+  @override
+  String get noMinimumAmount => 'No minimum';
+
+  @override
+  String get giftDishLabel => 'Free dish';
+
+  @override
+  String get chooseDishValue => 'Choose a dish';
+
+  @override
+  String get giftCostNote =>
+      'You pay for the free dish. It is valid for 60 days.';
+
+  @override
+  String get startedCardsNote => 'Cards already started keep their rules.';
+
+  @override
+  String get openCardsLabel => 'Cards in progress';
+
+  @override
+  String get giftsGivenLabel => 'Gifts given';
+
+  @override
+  String get cardSavedMessage => 'Loyalty card saved';
+
+  @override
+  String get dishIsAGiftMessage =>
+      'This dish is the gift of your loyalty card. A manager must first choose another dish.';
+
+  @override
+  String get giftDishNotOnSaleMessage =>
+      'This dish is not on sale. Choose another one.';
+
+  @override
+  String get giftDishCheaperMessage =>
+      'Choose a dish at the same price or higher.';
+
+  @override
+  String get giftGoneMessage => 'This gift is no longer available.';
+
+  @override
+  String get replaceGiftTitle => 'This dish is your loyalty gift';
+
+  @override
+  String get replaceGiftMessage =>
+      'Before removing it, choose another dish at the same price or higher. Gifts already won will be for that dish.';
+
+  @override
+  String get noGiftReplacementMessage =>
+      'No other dish on sale is at the same price or higher.';
+
+  @override
+  String get tableGiftsTitle => 'Loyalty gifts';
+
+  @override
+  String get giveGiftAction => 'Give';
+
+  @override
+  String giveGiftQuestion(String dish) {
+    return 'Give $dish?';
+  }
+
+  @override
+  String giveGiftMessage(String name) {
+    return 'The dish is not added to the bill. $name\'s gift will be used.';
+  }
+
+  @override
+  String get giftGivenMessage => 'Gift given';
+
+  @override
+  String get myCustomersTitle => 'My customers';
+
+  @override
+  String get regularsTab => 'Regulars';
+
+  @override
+  String get everyoneTab => 'All';
+
+  @override
+  String regularsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count regulars',
+      one: '1 regular',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get regularsRule => '3 visits or more in 90 days';
+
+  @override
+  String customersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count customers',
+      one: '1 customer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get customersRule => 'Over the last 12 months';
+
+  @override
+  String customerVisitsLine(String visits, String when) {
+    return '$visits, the last $when';
+  }
+
+  @override
+  String get visitToday => 'today';
+
+  @override
+  String get visitYesterday => 'yesterday';
+
+  @override
+  String visitOnDay(String day) {
+    return 'on $day';
+  }
+
+  @override
+  String get giftReadyTag => 'Gift ready';
+
+  @override
+  String get noRegularsTitle => 'No regulars yet';
+
+  @override
+  String get noRegularsMessage =>
+      'A customer becomes a regular after 3 paid visits in 90 days.';
+
+  @override
+  String get noCustomersTitle => 'No customers yet';
+
+  @override
+  String get noCustomersMessage =>
+      'Your customers appear here after their first paid visit.';
+
+  @override
+  String get customerYearTitle => 'With you, in 12 months';
+
+  @override
+  String get deliveriesLabel => 'Deliveries';
+
+  @override
+  String get tableVisitsLabel => 'At the table';
+
+  @override
+  String get lastVisitFact => 'Last visit';
+
+  @override
+  String get favouriteDishFact => 'Favourite dish';
+
+  @override
+  String get missedBookingsFact => 'Missed bookings';
+
+  @override
+  String stampsCount(int visits, int needed) {
+    return '$visits of $needed';
+  }
+
+  @override
+  String get bookingFiguresTile => 'Bookings report';
+
+  @override
+  String get peopleReceivedLabel => 'People received';
+
+  @override
+  String get roomFilledLabel => 'Room filled';
+
+  @override
+  String get bookingOutcomesTitle => 'What became of the bookings';
+
+  @override
+  String get arrivedBookingsLabel => 'Came';
+
+  @override
+  String get cancelledBookingsLabel => 'Cancelled';
+
+  @override
+  String get missedBookingsLabel => 'Did not come';
+
+  @override
+  String get peopleByWeekdayTitle => 'People by day';
+
+  @override
+  String weekdayPeopleLine(String day, int people) {
+    String _temp0 = intl.Intl.pluralLogic(
+      people,
+      locale: localeName,
+      other: '$people people',
+      one: '1 person',
+    );
+    return '$day: $_temp0';
+  }
+
+  @override
+  String get noBookingFiguresTitle => 'No bookings in this period';
+
+  @override
+  String get noBookingFiguresMessage =>
+      'The report appears after your first bookings.';
+
+  @override
+  String get roomFilledNote =>
+      'Room filled: at the busiest moment of each day, on average.';
+
+  @override
+  String get salesByChannelTitle => 'Delivery and at the table';
+
+  @override
+  String get deliveryChannel => 'Delivery';
+
+  @override
+  String get tableChannel => 'At the table';
+
+  @override
+  String get customersTitle => 'Your customers';
+
+  @override
+  String get newCustomersLabel => 'New';
+
+  @override
+  String get returningCustomersLabel => 'Returning';
 }

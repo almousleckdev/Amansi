@@ -3,11 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/money/amount_row.dart';
+import '../../../../core/money/discount_line_label.dart';
 import '../../../../core/providers/external_actions_provider.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../orders/data/order_dto.dart';
 import '../formatting/invoice_share_text.dart';
-import '../../../../core/money/amount_row.dart';
 import '../widgets/invoice_line_row.dart';
 
 class InvoiceScreen extends ConsumerWidget {
@@ -79,7 +80,11 @@ class InvoiceScreen extends ConsumerWidget {
                 AmountRow(label: l10n.checkoutDeliveryFeeLabel, money: order.deliveryFee, localeName: localeName),
                 AmountRow(label: l10n.checkoutServiceFeeLabel, money: order.serviceFee, localeName: localeName),
                 for (final discount in order.discounts)
-                  AmountRow(label: discount.label, money: discount.amount * -1, localeName: localeName),
+                  AmountRow(
+                    label: discountLineLabel(l10n, discount),
+                    money: discount.amount * -1,
+                    localeName: localeName,
+                  ),
                 AmountRow(label: l10n.checkoutTotalLabel, money: order.total, localeName: localeName, strong: true),
                 const SizedBox(height: AmansiSpacing.s),
                 const AmansiDivider(),

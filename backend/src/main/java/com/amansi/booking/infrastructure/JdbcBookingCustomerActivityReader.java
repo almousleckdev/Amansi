@@ -19,7 +19,10 @@ class JdbcBookingCustomerActivityReader implements BookingCustomerActivityReader
     @Override
     public boolean hasOpenWork(UUID customerId) {
         return Boolean.TRUE.equals(jdbc.queryForObject(
-            "select exists (select 1 from booking.booking where customer_id = ? and status in ('PENDING', 'ACCEPTED') and slot_start > now())",
-            Boolean.class, customerId));
+            """
+            select exists (select 1 from booking.booking where customer_id = ? and status in ('PENDING', 'ACCEPTED') and slot_start > now())
+                or exists (select 1 from booking.party_request where customer_id = ? and status in ('WAITING', 'PROPOSED') and closes_at > now())
+            """,
+            Boolean.class, customerId, customerId));
     }
 }

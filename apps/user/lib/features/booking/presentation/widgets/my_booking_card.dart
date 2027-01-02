@@ -31,13 +31,13 @@ class MyBookingCard extends ConsumerWidget {
     ],
   );
 
-  List<BookingFact> _facts(AppLocalizations l10n, BookingStrings strings) => [
-    BookingFact(
+  List<AmansiFact> _facts(AppLocalizations l10n, BookingStrings strings) => [
+    AmansiFact(
       label: strings.dayLabel,
       value: strings.dayOf(booking.startsAt),
       detail: strings.monthOf(booking.startsAt),
     ),
-    BookingFact(
+    AmansiFact(
       label: strings.hourLabel,
       value: formatOperatingTime(booking.startsAt),
       detail: switch (booking.endsAt) {
@@ -46,7 +46,7 @@ class MyBookingCard extends ConsumerWidget {
       },
     ),
     if (booking.tables.isNotEmpty)
-      BookingFact(
+      AmansiFact(
         label: strings.tableLabel,
         value: booking.tables.numbers.join(', '),
         detail: booking.tables.areas.isEmpty ? null : booking.tables.areas,
@@ -92,7 +92,7 @@ class MyBookingCard extends ConsumerWidget {
             ],
           ),
           gap,
-          BookingFactTiles(facts: _facts(l10n, strings)),
+          AmansiFactTiles(facts: _facts(l10n, strings)),
           gap,
           Text(
             '${strings.guests(booking.partySize)}, ${strings.purpose(booking)}',

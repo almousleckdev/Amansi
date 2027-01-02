@@ -3,6 +3,7 @@ package com.amansi.booking.interfaces;
 import com.amansi.booking.application.NewBooking;
 import com.amansi.booking.application.RequestedItem;
 import com.amansi.booking.domain.Booking;
+import com.amansi.booking.domain.ExtraOffer;
 import com.amansi.booking.domain.Occasion;
 import com.amansi.sharedkernel.PhoneNumber;
 import jakarta.validation.Valid;
@@ -26,7 +27,8 @@ public record CreateBookingRequest(
     @NotNull Occasion occasion,
     @Nullable @Size(max = Booking.MAX_NOTE_LENGTH) String note,
     @NotBlank String contactPhone,
-    @Nullable @Size(max = Booking.MAX_ITEMS) List<@Valid CreateBookingItemRequest> items) {
+    @Nullable @Size(max = Booking.MAX_ITEMS) List<@Valid CreateBookingItemRequest> items,
+    @Nullable @Size(max = ExtraOffer.MOST) List<@NotNull UUID> extras) {
 
     static List<RequestedItem> requestedItems(@Nullable List<CreateBookingItemRequest> items) {
         return items == null
@@ -40,6 +42,6 @@ public record CreateBookingRequest(
     NewBooking toNewBooking() {
         return new NewBooking(
             locationId, date, time, partySize, occasion, note, PhoneNumber.of(contactPhone.trim()),
-            requestedItems(items));
+            requestedItems(items), extras == null ? List.of() : extras);
     }
 }

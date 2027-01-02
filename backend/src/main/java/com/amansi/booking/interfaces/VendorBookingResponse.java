@@ -32,6 +32,6 @@ public record VendorBookingResponse(
         if (guest != null) {
             return new BookingClientResponse(guest.name(), null, 0);
         }
-        return customer == null ? null : BookingClientResponse.from(customer, earlierVisits);
+        return BookingClientResponse.from(customer, earlierVisits);
     }
 }

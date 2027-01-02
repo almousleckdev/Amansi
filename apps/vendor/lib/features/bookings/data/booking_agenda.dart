@@ -9,6 +9,7 @@ class BookingAgenda {
     required this.date,
     required this.seats,
     required this.tables,
+    this.waiting = 0,
     required this.bookedDays,
     required this.bookings,
   });
@@ -19,6 +20,7 @@ class BookingAgenda {
     date: _dayFrom(json['date'] as String),
     seats: (json['seats'] as num).toInt(),
     tables: (json['tables'] as num?)?.toInt() ?? 0,
+    waiting: (json['waiting'] as num?)?.toInt() ?? 0,
     bookedDays: {for (final day in json['bookedDays'] as List<dynamic>) _dayFrom(day as String)},
     bookings: [
       for (final booking in json['bookings'] as List<dynamic>) VendorBooking.fromJson(booking as Map<String, dynamic>),
@@ -30,6 +32,7 @@ class BookingAgenda {
   final DateTime date;
   final int seats;
   final int tables;
+  final int waiting;
   final Set<DateTime> bookedDays;
   final List<VendorBooking> bookings;
 

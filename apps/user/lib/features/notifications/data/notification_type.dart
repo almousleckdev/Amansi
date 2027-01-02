@@ -24,11 +24,17 @@ enum NotificationType {
   bookingUnanswered('BOOKING_UNANSWERED'),
   bookingTomorrow('BOOKING_TOMORROW'),
   bookingTableChanged('BOOKING_TABLE_CHANGED'),
+  tableOpened('TABLE_OPENED'),
+  partyProposed('PARTY_PROPOSED'),
+  partyDeclined('PARTY_DECLINED'),
+  partyUnanswered('PARTY_UNANSWERED'),
   visitReviewAsked('VISIT_REVIEW_ASKED'),
   reviewReply('REVIEW_REPLY'),
   referralUnlocked('REFERRAL_UNLOCKED'),
   referralJoined('REFERRAL_JOINED'),
   referralRewarded('REFERRAL_REWARDED'),
+  loyaltyGiftWon('LOYALTY_GIFT_WON'),
+  loyaltyGiftEndsSoon('LOYALTY_GIFT_ENDS_SOON'),
   promotionNearby('PROMOTION_NEARBY'),
   restaurantOpenedNearby('RESTAURANT_OPENED_NEARBY'),
   orderCancelledNoAnswer('ORDER_CANCELLED_NO_ANSWER'),
@@ -41,6 +47,8 @@ enum NotificationType {
   final String apiValue;
 
   bool get isAboutInvitations => const {referralUnlocked, referralJoined, referralRewarded}.contains(this);
+
+  bool get isAboutLoyalty => const {loyaltyGiftWon, loyaltyGiftEndsSoon}.contains(this);
 
   static NotificationType? tryParse(String value) {
     for (final type in values) {

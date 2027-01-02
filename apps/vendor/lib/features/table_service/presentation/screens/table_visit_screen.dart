@@ -13,6 +13,7 @@ import '../../data/visit_outcome.dart';
 import '../providers/table_visit_provider.dart';
 import '../widgets/cash_received_card.dart';
 import '../widgets/table_company.dart';
+import '../widgets/table_gifts_card.dart';
 import '../widgets/table_order_actions.dart';
 import '../widgets/table_visit_actions.dart';
 import '../widgets/table_visit_header.dart';
@@ -49,6 +50,7 @@ class _TableVisitScreenState extends ConsumerState<TableVisitScreen> with Period
           child: WaiterCallPanel(visitId: visit.id, call: call),
         ),
       if (visit.waiting.isNotEmpty || visit.isShared) TableCompany(visit: visit),
+      if (visit.isOpen && visit.gifts.isNotEmpty) TableGiftsCard(visit: visit),
       if (visit.outcome == VisitOutcome.leftUnpaid)
         AmansiReasonCard(
           title: '${l10n.leftUnpaidLabel}, ${visit.unpaidAmount.format(l10n.localeName)}',

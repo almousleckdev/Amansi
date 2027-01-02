@@ -14,7 +14,8 @@ public record VendorTableVisitResponse(
     @Nullable String outcome, @Nullable String closeReason, long unpaidMinorUnits, @Nullable UUID closedBy,
     @Nullable VendorOrderCustomerResponse customer, List<TableOrderResponse> orders, CartPriceResponse dueInCash,
     CartPriceResponse paid, List<CashCollectionResponse> cash, @Nullable Instant cashAskedAt, boolean payingInApp,
-    List<TablePersonResponse> people, List<TableWaitingPersonResponse> waiting, @Nullable TableCallResponse call) {
+    List<TablePersonResponse> people, List<TableWaitingPersonResponse> waiting, @Nullable TableCallResponse call,
+    List<TableGiftResponse> gifts) {
 
     static VendorTableVisitResponse from(VendorTableVisit described, TableOrderWindows windows) {
         var visit = described.visit();
@@ -30,6 +31,7 @@ public record VendorTableVisitResponse(
             CartPriceResponse.from(described.bill().dueInCash()), CartPriceResponse.from(described.bill().paid()),
             described.cash().stream().map(CashCollectionResponse::from).toList(), visit.cashAskedAt(),
             described.payingInApp(), company.people(visit, described.bill(), null), company.waiting(),
-            TableCallResponse.from(described.company().company().call()));
+            TableCallResponse.from(described.company().company().call()),
+            described.gifts().stream().map(TableGiftResponse::from).toList());
     }
 }

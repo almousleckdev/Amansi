@@ -39,6 +39,13 @@ abstract class BookingStrings {
   String wholeDay(DateTime day) =>
       toBeginningOfSentenceCase(DateFormat.MMMMEEEEd(languageCode).format(day), languageCode);
   String get payOnSite;
+  String get extrasTitle;
+  String get offered;
+  String extraPrice(MoneyDto price) => price.amountMinorUnits == 0 ? offered : price.format(languageCode);
+  String get placeLabel;
+  String get wholeAddress;
+  String get pricePerPerson;
+  String validUntil(String moment);
   String monthOf(DateTime startsAt) => DateFormat.MMMM(languageCode).format(operatingTime(startsAt));
   String dayOf(DateTime startsAt) =>
       toBeginningOfSentenceCase(DateFormat('E d', languageCode).format(operatingTime(startsAt)), languageCode);

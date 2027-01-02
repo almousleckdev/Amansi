@@ -4,16 +4,30 @@ import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:vendor_app/features/bookings/data/attendance.dart';
 import 'package:vendor_app/features/bookings/data/attendance_action.dart';
 import 'package:vendor_app/features/bookings/data/booking_agenda.dart';
+import 'package:vendor_app/features/bookings/data/booking_figures.dart';
 import 'package:vendor_app/features/bookings/data/booking_repository.dart';
 import 'package:vendor_app/features/bookings/data/booking_view.dart';
 import 'package:vendor_app/features/bookings/data/guest_booking.dart';
 import 'package:vendor_app/features/bookings/data/table_choice.dart';
 import 'package:vendor_app/features/bookings/data/vendor_booking.dart';
+import 'package:vendor_app/features/money/data/report_period.dart';
 
 import 'test_bookings.dart';
 import 'test_orders.dart';
 
 class FakeBookingRepository implements BookingRepository {
+  BookingFigures bookingFigures = const BookingFigures(
+    people: 214,
+    arrived: 58,
+    cancelled: 9,
+    missed: 4,
+    peopleByWeekday: [12, 18, 22, 25, 41, 62, 34],
+    roomFilledPercent: 62,
+  );
+
+  @override
+  Future<BookingFigures> figures(ReportPeriod period) async => bookingFigures;
+
   List<VendorBooking> bookings = [];
   List<TableChoice> choices = [];
   ApiException? listFailure;
@@ -26,6 +40,7 @@ class FakeBookingRepository implements BookingRepository {
   final List<String> actions = [];
   final List<String> agendas = [];
   int lists = 0;
+  int waiting = 0;
 
   BookingView? _viewOf(VendorBooking entry) => switch (entry.booking.status) {
     BookingStatus.pending when entry.booking.isOpenAt(noon) => BookingView.requests,
@@ -57,6 +72,7 @@ class FakeBookingRepository implements BookingRepository {
       date: day,
       seats: 40,
       tables: 10,
+      waiting: waiting,
       bookedDays: accepted.map(dayOf).toSet(),
       bookings: accepted.where((entry) => dayOf(entry) == day).toList(),
     );

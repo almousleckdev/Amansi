@@ -23,6 +23,10 @@ enum NotificationType {
   bookingDaySummary('BOOKING_DAY_SUMMARY'),
   bookingInOneHour('BOOKING_IN_ONE_HOUR'),
   bookingAttendanceDue('BOOKING_ATTENDANCE_DUE'),
+  partyRequested('PARTY_REQUESTED'),
+  partyStillWaiting('PARTY_STILL_WAITING'),
+  partyAccepted('PARTY_ACCEPTED'),
+  partyCancelled('PARTY_CANCELLED'),
   reviewReceived('REVIEW_RECEIVED'),
   subscriptionDueSoon('SUBSCRIPTION_DUE_SOON'),
   subscriptionOverdue('SUBSCRIPTION_OVERDUE'),
@@ -72,6 +76,10 @@ enum NotificationType {
     bookingDaySummary,
     bookingInOneHour,
     bookingAttendanceDue,
+    partyRequested,
+    partyStillWaiting,
+    partyAccepted,
+    partyCancelled,
   }.contains(this);
 
   bool get isAboutAnOffer => const {offerApproved, offerRejected, offerPaused}.contains(this);

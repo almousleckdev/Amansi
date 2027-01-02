@@ -1,3 +1,4 @@
+import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:amansi_network/amansi_network.dart';
 
 import 'booking_settings.dart';
@@ -56,4 +57,20 @@ class ApiBookingSetupRepository implements BookingSetupRepository {
   @override
   Future<void> replaceCode(String locationId, String tableId) =>
       _client.post('${_location(locationId)}/tables/$tableId/replace-code');
+
+  @override
+  Future<List<ExtraOffer>> extrasOf(String locationId) async {
+    final response = await _client.get(_extras(locationId));
+    return ExtraOffer.listFromJson((response.data as Map<String, dynamic>)['extras']);
+  }
+
+  @override
+  Future<void> saveExtras(String locationId, List<ExtraOffer> extras) => _client.put(
+    _extras(locationId),
+    data: {
+      'extras': [for (final extra in extras) extra.toJson()],
+    },
+  );
+
+  static String _extras(String locationId) => '${_location(locationId)}/booking-extras';
 }

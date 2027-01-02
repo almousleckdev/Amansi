@@ -10,4 +10,6 @@ class SlotDto {
   final DateTime startsAt;
   final bool available;
   final int remainingSeats;
+
+  SlotDto get regardlessOfSeats => SlotDto(startsAt: startsAt, available: true, remainingSeats: remainingSeats);
 }

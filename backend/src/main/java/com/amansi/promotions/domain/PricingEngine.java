@@ -1,5 +1,7 @@
 package com.amansi.promotions.domain;
 
+import org.jspecify.annotations.Nullable;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
@@ -13,6 +15,8 @@ import java.util.UUID;
 public final class PricingEngine {
 
     private static final long SMALLEST_PAYABLE = 1;
+    private static final Comparator<Candidate> IN_ORDER = Comparator
+        .comparingInt((Candidate candidate) -> candidate.target().ordinal()).thenComparing(Candidate::isCoupon);
 
     private PricingEngine() {
     }
@@ -21,9 +25,7 @@ public final class PricingEngine {
             PricingContext context, List<Promotion> promotions, Map<UUID, OfferUsage> promotionUsage,
             Map<String, Coupon> couponsByCode, Map<UUID, OfferUsage> couponUsage) {
         var rejected = new ArrayList<RejectedCode>();
-        var eligible = promotions.stream()
-            .filter(promotion -> OfferEligibility.allows(promotion, context, usageOf(promotionUsage, promotion.id())))
-            .toList();
+        var eligible = eligible(context, promotions, promotionUsage);
         var dishDeals = DishDeals.best(context, eligible, promotionUsage);
         var candidates = promotionsToApply(context, eligible, promotionUsage, dishDeals);
         var coupon = acceptedCoupon(context, couponsByCode, couponUsage, rejected)
@@ -32,8 +34,51 @@ public final class PricingEngine {
             coupon = referralOrPromotions(coupon.get(), candidates, rejected);
         }
         coupon.ifPresent(candidates::add);
-        candidates.sort(Comparator.comparingInt((Candidate candidate) -> candidate.target().ordinal()).thenComparing(Candidate::isCoupon));
+        candidates.sort(IN_ORDER);
         return apply(context, candidates, dishDeals, rejected);
+    }
+
+    public static PricedOrder price(
+            PricingContext context, List<Promotion> promotions, Map<UUID, OfferUsage> promotionUsage,
+            Map<String, Coupon> couponsByCode, Map<UUID, OfferUsage> couponUsage, @Nullable OfferedDish gift) {
+        var ordinary = price(context, promotions, promotionUsage, couponsByCode, couponUsage);
+        if (gift == null) {
+            return ordinary;
+        }
+        var dish = context.dishOf(gift.productId());
+        if (dish.isEmpty()) {
+            return ordinary.with(GiftOnOrder.of(gift, GiftState.DISH_NOT_ORDERED));
+        }
+        var missingFood = RestaurantDiscountLimit.foodNeededFor(dish.get().basePrice()) - context.foodSubtotal();
+        if (missingFood > 0) {
+            return ordinary.with(GiftOnOrder.waitingFor(gift, missingFood));
+        }
+        var withGift = priceWithGift(context, promotions, promotionUsage, couponsByCode, couponUsage, gift, dish.get());
+        return withGift.totalDiscount() > ordinary.totalDiscount()
+            ? withGift.with(GiftOnOrder.of(gift, GiftState.USED))
+            : ordinary.with(GiftOnOrder.of(gift, GiftState.BETTER_DISCOUNT));
+    }
+
+    private static PricedOrder priceWithGift(
+            PricingContext context, List<Promotion> promotions, Map<UUID, OfferUsage> promotionUsage,
+            Map<String, Coupon> couponsByCode, Map<UUID, OfferUsage> couponUsage, OfferedDish gift, OrderedDish dish) {
+        var rest = context.withOneLessOf(dish);
+        var rejected = new ArrayList<RejectedCode>();
+        acceptedCoupon(rest, couponsByCode, couponUsage, rejected)
+            .ifPresent(coupon -> rejected.add(new RejectedCode(coupon.code(), CouponRejection.CANNOT_COMBINE)));
+        var eligible = eligible(rest, promotions, promotionUsage);
+        var dishDeals = DishDeals.best(rest, eligible, promotionUsage);
+        var candidates = promotionsToApply(rest, eligible, promotionUsage, dishDeals);
+        candidates.sort(IN_ORDER);
+        candidates.addFirst(Candidate.of(gift, dish.basePrice()));
+        return apply(context, candidates, dishDeals, rejected);
+    }
+
+    private static List<Promotion> eligible(
+            PricingContext context, List<Promotion> promotions, Map<UUID, OfferUsage> usage) {
+        return promotions.stream()
+            .filter(promotion -> OfferEligibility.allows(promotion, context, usageOf(usage, promotion.id())))
+            .toList();
     }
 
     private static PricedOrder apply(
@@ -60,7 +105,9 @@ public final class PricingEngine {
             var split = candidate.funding().split(amount);
             applied.add(new AppliedDiscount(
                 candidate.source(), candidate.id(), candidate.label(), candidate.target(), amount, split.platform(), split.vendor()));
-            limits.add(candidate.limitFor(amount));
+            if (candidate.source() != DiscountSource.LOYALTY) {
+                limits.add(candidate.limitFor(amount));
+            }
             remaining.merge(candidate.target(), -amount, Long::sum);
             allowance -= amount;
             restaurantLeft -= split.vendor();

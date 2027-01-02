@@ -124,6 +124,30 @@ class NotificationContent extends InboxNotice {
         l10n.notificationTableWaiterCalledTitle(tableNumber),
         TableOrderStrings.of(context).callReason(TableCallReason.parse(params['reason'] ?? '')),
       ),
+      NotificationType.partyRequested => (
+        AmansiIcons.celebration,
+        AmansiColors.primary,
+        l10n.notificationPartyRequestedTitle,
+        l10n.notificationPartyRequestedMessage,
+      ),
+      NotificationType.partyStillWaiting => (
+        AmansiIcons.waiting,
+        AmansiColors.messageWarning,
+        l10n.notificationPartyStillWaitingTitle,
+        l10n.notificationPartyStillWaitingMessage,
+      ),
+      NotificationType.partyAccepted => (
+        AmansiIcons.celebration,
+        AmansiColors.success,
+        l10n.notificationPartyAcceptedTitle,
+        l10n.notificationPartyAcceptedMessage,
+      ),
+      NotificationType.partyCancelled => (
+        AmansiIcons.cancelled,
+        AmansiColors.danger,
+        l10n.notificationPartyCancelledTitle,
+        l10n.notificationPartyCancelledMessage,
+      ),
       NotificationType.bookingRequested => (
         AmansiIcons.calendar,
         AmansiColors.primary,

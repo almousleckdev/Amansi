@@ -32,7 +32,7 @@ class BookingTests {
     private static Booking request(int partySize, String note, List<BookingItem> items) {
         return Booking.request(
             UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), "ACI 2000", "Chez Fatou", STARTS_AT, VISIT,
-            partySize, Occasion.BIRTHDAY, note, PHONE, items, NOW);
+            partySize, Occasion.BIRTHDAY, note, PHONE, items, List.of(), NOW);
     }
 
     private static Booking pending() {
@@ -204,7 +204,7 @@ class BookingTests {
 
     private static void revise(Booking booking, Instant now, Instant startsAt, int partySize, String note, List<BookingItem> items) {
         booking.revise(
-            now, startsAt, VISIT, partySize, Occasion.ANNIVERSARY, note, PhoneNumber.of("+22370000002"), items);
+            now, startsAt, VISIT, partySize, Occasion.ANNIVERSARY, note, PhoneNumber.of("+22370000002"), items, List.of());
     }
 
     @Test
@@ -318,7 +318,7 @@ class BookingTests {
     private static Booking requestLasting(Duration visit) {
         return Booking.request(
             UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), "ACI 2000", "Chez Fatou", STARTS_AT, visit, 4,
-            Occasion.DINNER, null, PHONE, List.of(), NOW);
+            Occasion.DINNER, null, PHONE, List.of(), List.of(), NOW);
     }
 
     @Test

@@ -15,6 +15,6 @@ record BookingRow(
     UUID id, @Nullable UUID customerId, @Nullable AddedGuest guest, UUID businessId, UUID locationId, String businessDisplayName, String locationName,
     Instant startsAt, Duration visit, int partySize, Occasion occasion, @Nullable String note, PhoneNumber contactPhone,
     BookingStatus status, @Nullable String reason, @Nullable Instant respondedAt, boolean hiddenByCustomer,
-    boolean unanswered, @Nullable VisitOutcome outcome, @Nullable Instant confirmedAt,
+    boolean unanswered, @Nullable VisitOutcome outcome, @Nullable Instant confirmedAt, @Nullable UUID partyId,
     Instant createdAt, Instant updatedAt) {
 }

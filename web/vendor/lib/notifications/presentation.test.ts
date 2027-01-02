@@ -35,6 +35,19 @@ describe("describeNotification", () => {
     expect(describeNotification({ type, params })).toMatchObject({ body, href: "/bookings" });
   });
 
+  it.each([
+    ["PARTY_REQUESTED", "New party request"],
+    ["PARTY_STILL_WAITING", "A party request is waiting"],
+    ["PARTY_ACCEPTED", "Party confirmed"],
+    ["PARTY_CANCELLED", "Party cancelled"],
+  ])("tells about a party: %s", (type, title) => {
+    const params = { locationName: "ACI 2000", startsAt: "2027-01-09T19:00:00Z", partySize: "40", partyId: "p" };
+    const text = describeNotification({ type, params });
+    expect(text.title).toBe(title);
+    expect(text.body).toContain("40 guests at ACI 2000");
+    expect(text.href).toBe("/bookings");
+  });
+
   it("points an unpaid subscription to the subscription page", () => {
     expect(describeNotification({ type: "SUBSCRIPTION_LAPSED", params: {} }).href).toBe("/finance/subscription");
   });

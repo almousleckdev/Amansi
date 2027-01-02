@@ -1,5 +1,6 @@
 package com.amansi.promotions.application;
 
+import com.amansi.loyalty.application.LoyaltyGiftService;
 import com.amansi.platform.api.ConflictException;
 import com.amansi.promotions.domain.DiscountSource;
 import com.amansi.promotions.domain.OfferLimit;
@@ -21,10 +22,12 @@ import java.util.UUID;
 public class PromotionUsageService {
 
     private final UsageRepository usage;
+    private final LoyaltyGiftService gifts;
     private final Clock clock;
 
-    public PromotionUsageService(UsageRepository usage, Clock clock) {
+    public PromotionUsageService(UsageRepository usage, LoyaltyGiftService gifts, Clock clock) {
         this.usage = usage;
+        this.gifts = gifts;
         this.clock = clock;
     }
 
@@ -43,7 +46,14 @@ public class PromotionUsageService {
                     "a discount on this order is no longer available", "OFFER_NO_LONGER_AVAILABLE", Map.of("offerId", limit.offerId().toString()));
             }
         }
-        usage.reserve(orderId, customerId, priced.discounts(), order, clock.instant());
+        usage.reserve(
+            orderId, customerId,
+            priced.discounts().stream().filter(discount -> discount.source() != DiscountSource.LOYALTY).toList(), order,
+            clock.instant());
+        var gift = priced.gift();
+        if (gift != null && gift.isUsed()) {
+            gifts.useInOrder(gift.giftId(), orderId);
+        }
     }
 
     @Transactional
@@ -54,6 +64,7 @@ public class PromotionUsageService {
     @Transactional
     public void release(UUID orderId) {
         usage.release(orderId, clock.instant());
+        gifts.freeFromOrder(orderId);
     }
 
     private static boolean exceeded(OfferLimit limit, OfferUsage current) {

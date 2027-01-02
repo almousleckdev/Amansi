@@ -1,6 +1,7 @@
 import 'package:amansi_network/amansi_network.dart';
 
 import 'cash_report.dart';
+import 'customer_counts.dart';
 import 'earnings_report.dart';
 import 'money_repository.dart';
 import 'order_payment.dart';
@@ -24,6 +25,11 @@ class ApiMoneyRepository implements MoneyRepository {
   @override
   Future<SalesReport> sales(ReportPeriod period) async =>
       SalesReport.fromJson(await _read('$_root/analytics/sales', period.toQuery()));
+
+  @override
+  Future<CustomerCounts> customers(ReportPeriod period) async => CustomerCounts.fromJson(
+    (await _read('$_root/analytics/customers', period.toQuery()))['current'] as Map<String, dynamic>,
+  );
 
   @override
   Future<EarningsReport> earnings(ReportPeriod period) async =>

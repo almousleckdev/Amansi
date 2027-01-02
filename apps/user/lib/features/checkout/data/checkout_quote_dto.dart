@@ -1,5 +1,7 @@
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
+
 import '../../../core/money/discount_line_dto.dart';
+import 'checkout_gift_dto.dart';
 import 'rejected_code_dto.dart';
 
 class CheckoutQuoteDto {
@@ -15,6 +17,7 @@ class CheckoutQuoteDto {
     this.discount = const MoneyDto(amountMinorUnits: 0, currency: 'XOF'),
     this.discounts = const [],
     this.rejectedCodes = const [],
+    this.gift,
   });
 
   factory CheckoutQuoteDto.fromJson(Map<String, dynamic> json) => CheckoutQuoteDto(
@@ -35,6 +38,7 @@ class CheckoutQuoteDto {
     rejectedCodes: ((json['rejectedCodes'] as List?) ?? const [])
         .map((code) => RejectedCodeDto.fromJson(code as Map<String, dynamic>))
         .toList(),
+    gift: json['gift'] == null ? null : CheckoutGiftDto.fromJson(json['gift'] as Map<String, dynamic>),
   );
 
   final MoneyDto subtotal;
@@ -48,6 +52,7 @@ class CheckoutQuoteDto {
   final MoneyDto discount;
   final List<DiscountLineDto> discounts;
   final List<RejectedCodeDto> rejectedCodes;
+  final CheckoutGiftDto? gift;
 
   String? get couponCode => discounts.where((line) => line.isCoupon).firstOrNull?.label;
 }

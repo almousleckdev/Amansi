@@ -35,19 +35,21 @@ No module reads another module's tables: each listener lives in the module that 
 | Code | When |
 |---|---|
 | `ACCOUNT_DELETION_BLOCKED_ACTIVE_ORDERS` | A customer has an order that is not delivered, rejected or cancelled. |
-| `ACCOUNT_DELETION_BLOCKED_OPEN_BOOKINGS` | A customer has a pending or accepted booking in the future. |
+| `ACCOUNT_DELETION_BLOCKED_OPEN_BOOKINGS` | A customer has a pending or accepted booking in the future, or an open party request. |
 | `ACCOUNT_DELETION_BLOCKED_ACTIVE_DELIVERY` | A rider has a delivery between `ASSIGNED` and `ARRIVED_AT_CUSTOMER`. |
 | `ACCOUNT_DELETION_BLOCKED_UNPAID_EARNINGS` | A rider has a withdrawal waiting to be paid, or an available balance at or above the minimum withdrawal. |
 | `ACCOUNT_DELETION_BLOCKED_BUSINESS_ACTIVE_ORDERS` | The business of a deleting Owner has an order in progress. |
-| `ACCOUNT_DELETION_BLOCKED_BUSINESS_OPEN_BOOKINGS` | The business of a deleting Owner has a pending or accepted booking in the future. |
+| `ACCOUNT_DELETION_BLOCKED_BUSINESS_OPEN_BOOKINGS` | The business of a deleting Owner has a pending or accepted booking in the future, or an open party request. |
 
 ## Erased
 
-- **Customer:** account identity, saved addresses, cart, wishlist, footprint (recently viewed restaurants), the promotions and openings announced to them and the switch for it, notifications and device tokens, chat conversations with their images and voice messages, review text, images and reviewer name (the rating stays), platform feedback, visits to a restaurant not yet reviewed, booking phone and note, the delivery recipient, address and coordinates stored on past orders and delivery tasks, arrival proofs and their photos, open referral invitations (revoked), avatar file.
+- **Customer:** account identity, saved addresses, cart, wishlist, footprint (recently viewed restaurants), the promotions and openings announced to them and the switch for it, notifications and device tokens, chat conversations with their images and voice messages, review text, images and reviewer name (the rating stays), platform feedback, visits to a restaurant not yet reviewed, requests to be told about a free table, loyalty cards, stamps and gifts, booking phone and note, the phone and message of a party request, the delivery recipient, address and coordinates stored on past orders and delivery tasks, arrival proofs and their photos, open referral invitations (revoked), avatar file.
 - **Rider:** account identity, the whole profile (identity, date of birth, work type, gender, licence, vehicle, insurance, health certificate, emergency contact) and its files, support requests, payout account, the payout number on past withdrawals, chats, notifications and device tokens, platform feedback, live location.
 - **Restaurant staff:** the account identity, owner name and identity documents. For an Owner closing the business: business phone, email, certificate, logo, cover and description, all staff accounts, business chats, notifications, device tokens, wishlist and footprint entries and platform feedback.
 
 ## Kept
+
+A deleted customer leaves the list of customers of every restaurant at once (`cartordering.forgotten_customer`, which holds only the anonymous account id).
 
 Orders and their lines, tips paid to riders (the amount, the order reference and the business name, pointing to the anonymous accounts), payments and refund records, delivery tasks and earnings, withdrawal amounts and status, the ledger, coupons given to a customer (they point to the anonymous account only; an unused one expires and returns to the budget), the business legal name and display name (they appear on past orders), and reviews without text.
 

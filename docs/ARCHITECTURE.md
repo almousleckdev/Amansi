@@ -74,6 +74,8 @@ chat
 calls                    (customer–rider voice calls: lifecycle, limits, history entry, LiveKit rooms behind the `VoiceRooms` port, ringing behind `CallRinger`; switched off until the last part is released)
 addresses-geo
 wishlist
+loyalty                 (a restaurant's visit card: programme, cards, stamps, gifts; the gift is a discount line priced by promotions)
+regulars                (read-only: the customers of one restaurant, composed from cart-ordering, booking, loyalty and customer-identity; no tables)
 storefront               (read-only customer browsing: composes vendor-management and catalog queries; no aggregates or tables)
 platform                 (cross-cutting, an open module: exceptions, tenancy, storage, real-time sockets — see §4a)
 ```

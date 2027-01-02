@@ -19,5 +19,6 @@ public enum VendorPermission {
     REVIEW_READ,
     REVIEW_RESPOND,
     PROMOTION_READ,
-    PROMOTION_MANAGE
+    PROMOTION_MANAGE,
+    CUSTOMER_READ
 }

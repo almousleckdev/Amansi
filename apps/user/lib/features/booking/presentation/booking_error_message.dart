@@ -24,6 +24,24 @@ String describeBookingError(BuildContext context, ApiException error) {
       return l10n.bookingErrorInvalidOptions;
     case 'BOOKING_ALREADY_BOOKED':
       return l10n.bookingErrorAlreadyBooked;
+    case 'BOOKING_TABLE_IS_FREE':
+      return l10n.watchTableIsFree;
+    case 'BOOKING_TOO_MANY_WATCHES':
+      return l10n.watchTableTooMany;
+    case 'BOOKING_UNKNOWN_EXTRA':
+      return l10n.extraNotOffered;
+    case 'BOOKING_EXTRA_TOO_LATE':
+      return l10n.extraTooLate;
+    case 'BOOKING_TABLE_TAKEN':
+      return l10n.bookingErrorTableTaken;
+    case 'BOOKING_TOO_MANY_PARTIES':
+      return l10n.partyTooMany;
+    case 'BOOKING_IS_A_PARTY':
+      return l10n.partyIsWithRestaurant;
+    case 'PARTY_PROPOSAL_CHANGED':
+      return l10n.partyProposalChanged;
+    case 'PARTY_NO_LONGER_OPEN':
+      return l10n.partyNoLongerOpen;
     case 'BOOKING_PASSED':
       return l10n.bookingErrorPassed;
     default:

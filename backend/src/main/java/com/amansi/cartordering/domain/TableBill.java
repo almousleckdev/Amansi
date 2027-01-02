@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public record TableBill(List<TableOrder> orders) {
@@ -29,6 +30,12 @@ public record TableBill(List<TableOrder> orders) {
     public Set<UUID> servedCustomers() {
         return orders.stream().filter(order -> order.status() == TableOrderStatus.SERVED)
             .map(TableOrder::customerId).collect(Collectors.toUnmodifiableSet());
+    }
+
+    public Map<UUID, Long> paidByCustomer() {
+        return servedCustomers().stream()
+            .collect(Collectors.toUnmodifiableMap(
+                Function.identity(), customerId -> orderedBy(customerId).paid().amountMinorUnits()));
     }
 
     public int dishes() {

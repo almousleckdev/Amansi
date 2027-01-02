@@ -24,6 +24,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @NamedInterface
 @Service
@@ -63,6 +64,14 @@ public class CustomerProfileService {
         accountRepository.findAllById(accountIds).forEach(account ->
             summaries.put(account.id(), new CustomerSummary(account.id(), account.name(), account.avatarUrl())));
         return summaries;
+    }
+
+    @Transactional(readOnly = true)
+    public Map<UUID, CustomerFace> facesOf(Collection<UUID> accountIds) {
+        return accountRepository.findAllById(accountIds).stream()
+            .filter(account -> account.status() != CustomerAccountStatus.DELETED)
+            .collect(Collectors.toMap(
+                CustomerAccount::id, account -> new CustomerFace(firstNameOf(account.name()), account.avatarUrl())));
     }
 
     @Transactional(readOnly = true)

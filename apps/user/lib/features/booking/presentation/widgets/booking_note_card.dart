@@ -6,10 +6,12 @@ import '../../application/booking_draft.dart';
 import 'booking_field_tag.dart';
 
 class BookingNoteCard extends StatefulWidget {
-  const BookingNoteCard({super.key, required this.note, required this.onChanged});
+  const BookingNoteCard({super.key, required this.note, required this.onChanged, this.title, this.hint});
 
   final String note;
   final ValueChanged<String> onChanged;
+  final String? title;
+  final String? hint;
 
   @override
   State<BookingNoteCard> createState() => _BookingNoteCardState();
@@ -34,11 +36,11 @@ class _BookingNoteCardState extends State<BookingNoteCard> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return AmansiSectionCard(
-      title: l10n.bookingNoteLabel,
+      title: widget.title ?? l10n.bookingNoteLabel,
       trailing: const BookingFieldTag(isRequired: false),
       child: AmansiTextField(
         controller: _written,
-        hintText: l10n.bookingNoteHint,
+        hintText: widget.hint ?? l10n.bookingNoteHint,
         dense: true,
         minLines: 2,
         maxLines: 4,

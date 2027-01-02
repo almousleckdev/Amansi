@@ -38,6 +38,8 @@ abstract interface class TableServiceRepository {
 
   Future<void> answerCall(String visitId, String callId);
 
+  Future<void> giveGift(String visitId, String giftId);
+
   Future<void> correct(String visitId, String collectionId, String reason);
 
   Future<void> free(String visitId);

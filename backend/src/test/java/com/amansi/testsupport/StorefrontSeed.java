@@ -23,9 +23,9 @@ public class StorefrontSeed {
     public void reset() {
         DeadlockRetry.run(() -> jdbc.execute("""
             truncate paymentscommission.payment_webhook_event, paymentscommission.payment, paymentscommission.tip,
-                promotions.coupon_gift, promotions.coupon_redemption, promotions.promotion_application, promotions.promotion_location, promotions.promotion_item,
+                loyalty.gift, loyalty.stamp, loyalty.card, loyalty.programme, promotions.coupon_gift, promotions.coupon_redemption, promotions.promotion_application, promotions.promotion_location, promotions.promotion_item,
                 promotions.coupon, promotions.promotion, promotions.campaign,
-                cartordering.order_discount, cartordering.order_line_option, cartordering.order_line, cartordering.table_bill_payment_order, cartordering.table_bill_payment, cartordering.cash_reversal,
+                cartordering.forgotten_customer, cartordering.order_discount, cartordering.order_line_option, cartordering.order_line, cartordering.table_bill_payment_order, cartordering.table_bill_payment, cartordering.cash_reversal,
                 cartordering.cash_collection_order, cartordering.cash_collection, cartordering.orders, cartordering.table_call, cartordering.table_join_request, cartordering.table_visit_person, cartordering.table_visit,
                 cartordering.cart_line_option, cartordering.cart_line, cartordering.cart,
                 vendormanagement.table_service, vendormanagement.cash_policy,
@@ -35,7 +35,7 @@ public class StorefrontSeed {
                 vendormanagement.vendor_staff_account, vendormanagement.business,
                 catalog.option, catalog.option_group, catalog.product_image,
                 catalog.menu_group_product, catalog.menu_group, catalog.product, reviews.platform_feedback, reviews.review_report, reviews.review_reply, reviews.review, reviews.restaurant_visit,
-                booking.booking_reminder, booking.booking_day_summary, booking.reminders_switched_off, booking.booking_table, booking.booking_item_option, booking.booking_item, booking.booking,
+                booking.extra_offer, booking.booking_extra, booking.party_table, booking.party_extra, booking.party_request, booking.table_watch, booking.booking_reminder, booking.booking_day_summary, booking.reminders_switched_off, booking.booking_table, booking.booking_item_option, booking.booking_item, booking.booking,
                 driveridentity.driver_support_request, notifications.notification, paymentscommission.driver_earning, paymentscommission.driver_payout_account, paymentscommission.driver_withdrawal,
                 deliverydispatch.driver_online_session, deliverydispatch.delivery_assignment, deliverydispatch.delivery_offer,
                 deliverydispatch.arrival_proof, deliverydispatch.delivery_task, notifications.device_token, notifications.order_ring,
@@ -140,6 +140,16 @@ public class StorefrontSeed {
             age.toSeconds(), orderId);
     }
 
+    public void delivered(UUID orderId, Instant deliveredAt) {
+        jdbc.update(
+            "update cartordering.orders set status = 'DELIVERED', paid_at = ?, delivered_at = ? where id = ?",
+            Timestamp.from(deliveredAt), Timestamp.from(deliveredAt), orderId);
+    }
+
+    public int seatsOf(UUID tableId) {
+        return jdbc.queryForObject("select seats from vendormanagement.dining_table where id = ?", Integer.class, tableId);
+    }
+
     public String orderStatus(UUID orderId) {
         return jdbc.queryForObject("select status from cartordering.orders where id = ?", String.class, orderId);
     }
@@ -198,7 +208,11 @@ public class StorefrontSeed {
     }
 
     public int deliveryTasks() {
-        return jdbc.queryForObject("select count(*) from deliverydispatch.delivery_task", Integer.class);
+        return count("deliverydispatch.delivery_task");
+    }
+
+    public int count(String table) {
+        return jdbc.queryForObject("select count(*) from " + table, Integer.class);
     }
 
     public Instant orderPaidAt(UUID orderId) {

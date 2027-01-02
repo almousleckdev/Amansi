@@ -79,4 +79,22 @@ class FrenchBookingStrings extends BookingStrings {
 
   @override
   String atTables(List<int> numbers) => numbers.length > 1 ? 'aux ${tables(numbers)}' : 'à la ${tables(numbers)}';
+
+  @override
+  String get extrasTitle => 'Pour votre fête';
+
+  @override
+  String get offered => 'Offert';
+
+  @override
+  String get placeLabel => 'Place';
+
+  @override
+  String get wholeAddress => 'Tout le restaurant';
+
+  @override
+  String get pricePerPerson => 'Prix par personne';
+
+  @override
+  String validUntil(String moment) => 'Valable jusqu\'au $moment';
 }

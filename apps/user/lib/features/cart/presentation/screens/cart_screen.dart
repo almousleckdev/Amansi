@@ -10,6 +10,7 @@ import '../../../addresses/presentation/providers/selected_address_provider.dart
 import '../../../checkout/presentation/providers/checkout_actions.dart';
 import '../../../checkout/presentation/providers/checkout_providers.dart';
 import '../../../checkout/presentation/widgets/checkout_coupon_row.dart';
+import '../../../checkout/presentation/widgets/checkout_gift_notice.dart';
 import '../../../checkout/presentation/widgets/checkout_note_row.dart';
 import '../../../checkout/presentation/widgets/checkout_summary.dart';
 import '../../../home/data/storefront_status.dart';
@@ -237,6 +238,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
           ),
         ),
         const SizedBox(height: AmansiSpacing.s + AmansiSpacing.xs),
+        const CheckoutGiftNotice(),
         const CheckoutCouponRow(),
         const SizedBox(height: AmansiSpacing.s + AmansiSpacing.xs),
         const CheckoutNoteRow(),

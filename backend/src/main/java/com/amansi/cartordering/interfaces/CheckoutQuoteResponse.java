@@ -16,7 +16,8 @@ public record CheckoutQuoteResponse(
     long distanceMeters,
     boolean canOrder,
     @Nullable String cannotOrderReason,
-    CartPriceResponse minimumOrder) {
+    CartPriceResponse minimumOrder,
+    @Nullable CheckoutGiftResponse gift) {
 
     static CheckoutQuoteResponse from(CheckoutQuote quote) {
         return new CheckoutQuoteResponse(
@@ -27,6 +28,6 @@ public record CheckoutQuoteResponse(
                 .toList(),
             quote.rejectedCodes().stream().map(rejected -> new CheckoutRejectedCodeResponse(rejected.code(), rejected.reason())).toList(),
             CartPriceResponse.from(quote.total()), quote.distanceMeters(), quote.canOrder(), quote.cannotOrderReason(),
-            CartPriceResponse.from(quote.minimumOrder()));
+            CartPriceResponse.from(quote.minimumOrder()), CheckoutGiftResponse.from(quote.gift()));
     }
 }

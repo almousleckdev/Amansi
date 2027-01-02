@@ -1,5 +1,6 @@
 package com.amansi.promotions.domain;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.modulith.NamedInterface;
 
 import java.util.List;
@@ -7,13 +8,23 @@ import java.util.List;
 @NamedInterface
 public record PricedOrder(
     List<AppliedDiscount> discounts, List<LineDiscount> lineDiscounts, List<OfferLimit> limits, List<RejectedCode> rejectedCodes,
-    long total) {
+    long total, @Nullable GiftOnOrder gift) {
 
     public PricedOrder {
         discounts = List.copyOf(discounts);
         lineDiscounts = List.copyOf(lineDiscounts);
         limits = List.copyOf(limits);
         rejectedCodes = List.copyOf(rejectedCodes);
+    }
+
+    public PricedOrder(
+            List<AppliedDiscount> discounts, List<LineDiscount> lineDiscounts, List<OfferLimit> limits,
+            List<RejectedCode> rejectedCodes, long total) {
+        this(discounts, lineDiscounts, limits, rejectedCodes, total, null);
+    }
+
+    PricedOrder with(GiftOnOrder offered) {
+        return new PricedOrder(discounts, lineDiscounts, limits, rejectedCodes, total, offered);
     }
 
     public long discountOn(DiscountTarget target) {

@@ -4,12 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/addresses/data/address_repository.dart';
 import '../../features/booking/data/booking_repository.dart';
+import '../../features/booking/data/party_repository.dart';
+import '../../features/booking/data/table_watch_repository.dart';
 import '../../features/cart/data/cart_repository.dart';
 import '../../features/checkout/data/checkout_repository.dart';
 import '../../features/feedback/data/feedback_repository.dart';
 import '../../features/footprint/data/footprint_repository.dart';
 import '../../features/home/data/category_repository.dart';
 import '../../features/home/data/storefront_repository.dart';
+import '../../features/loyalty/data/loyalty_repository.dart';
 import '../../features/notifications/data/api_notifications_repository.dart';
 import '../../features/notifications/data/notification_switch_repository.dart';
 import '../../features/notifications/data/notifications_repository.dart';
@@ -134,6 +137,18 @@ final notificationSwitchRepositoryProvider = Provider<NotificationSwitchReposito
 
 final bookingRepositoryProvider = Provider<BookingRepository>((ref) {
   return BookingRepository(ref.watch(apiClientProvider));
+});
+
+final loyaltyRepositoryProvider = Provider<LoyaltyRepository>((ref) {
+  return LoyaltyRepository(ref.watch(apiClientProvider));
+});
+
+final partyRepositoryProvider = Provider<PartyRepository>((ref) {
+  return PartyRepository(ref.watch(apiClientProvider));
+});
+
+final tableWatchRepositoryProvider = Provider<TableWatchRepository>((ref) {
+  return TableWatchRepository(ref.watch(apiClientProvider));
 });
 
 final tableVisitRepositoryProvider = Provider<TableVisitRepository>((ref) {

@@ -1,9 +1,11 @@
 package com.amansi.cartordering.application;
 
-import com.amansi.sharedkernel.ReportPeriod;
+import com.amansi.cartordering.domain.ChannelSales;
+import com.amansi.cartordering.domain.OrderKind;
 import com.amansi.cartordering.domain.TenantOrderReports;
 import com.amansi.cartordering.domain.TenantSalesReports;
 import com.amansi.platform.tenancy.TenantScoped;
+import com.amansi.sharedkernel.ReportPeriod;
 import com.amansi.vendormanagement.application.RequiresVendorPermission;
 import com.amansi.vendormanagement.domain.VendorPermission;
 import org.springframework.stereotype.Service;
@@ -30,10 +32,12 @@ public class VendorReportService {
     @RequiresVendorPermission(VendorPermission.FINANCE_READ)
     public SalesReportsSales sales(ReportPeriod period) {
         var previous = period.previous();
+        var byKind = sales.byKind(period);
         return new SalesReportsSales(
             period, sales.figures(period.start(), period.endExclusive()),
-            sales.figures(previous.start(), previous.endExclusive()), sales.daily(period),
-            sales.topProducts(period, TOP_PRODUCTS), sales.hourly(period), sales.locations(period));
+            sales.figures(previous.start(), previous.endExclusive()),
+            byKind.getOrDefault(OrderKind.DELIVERY, ChannelSales.NONE), byKind.getOrDefault(OrderKind.TABLE, ChannelSales.NONE),
+            sales.daily(period), sales.topProducts(period, TOP_PRODUCTS), sales.hourly(period), sales.locations(period));
     }
 
     @Transactional(readOnly = true)

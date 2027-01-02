@@ -1,3 +1,4 @@
+import 'channel_sales.dart';
 import 'day_sales.dart';
 import 'ranked_sales.dart';
 import 'sales_figures.dart';
@@ -14,6 +15,8 @@ class ReportReader {
   ];
 
   SalesFigures figures(String field) => SalesFigures.fromJson(_json[field] as Map<String, dynamic>, _currency);
+
+  ChannelSales channel(String field) => ChannelSales.fromJson(_json[field] as Map<String, dynamic>, _currency);
 
   List<DaySales> get daily => listOf('daily', DaySales.fromJson);
 

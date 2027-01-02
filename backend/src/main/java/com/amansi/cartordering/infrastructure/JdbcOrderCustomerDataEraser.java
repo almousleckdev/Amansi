@@ -19,6 +19,9 @@ class JdbcOrderCustomerDataEraser implements OrderCustomerDataEraser {
     @Override
     public void eraseFor(UUID customerId) {
         jdbc.update(
+            "insert into cartordering.forgotten_customer (customer_id, forgotten_at) values (?, now()) on conflict do nothing",
+            customerId);
+        jdbc.update(
             "delete from cartordering.cart_line_option where cart_line_id in (select l.id from cartordering.cart_line l join cartordering.cart c on c.id = l.cart_id where c.customer_id = ?)",
             customerId);
         jdbc.update(

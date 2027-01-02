@@ -5,14 +5,15 @@ import 'pick_booking_day.dart';
 import 'strings/booking_strings.dart';
 
 class BookingDayRow extends StatelessWidget {
-  const BookingDayRow({super.key, required this.today, required this.selected, required this.onChosen});
+  const BookingDayRow({super.key, required this.today, required this.selected, required this.onChosen, this.last});
 
   final DateTime today;
   final DateTime selected;
+  final DateTime? last;
   final ValueChanged<DateTime> onChosen;
 
   Future<void> _choose(BuildContext context) async {
-    final day = await pickBookingDay(context, today: today, selected: selected);
+    final day = await pickBookingDay(context, today: today, selected: selected, last: last);
     if (day != null && context.mounted) onChosen(day);
   }
 

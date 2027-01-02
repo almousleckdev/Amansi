@@ -1,6 +1,7 @@
 import 'package:amansi_table_orders/amansi_table_orders.dart';
 import 'package:vendor_app/features/orders/data/order_customer.dart';
 import 'package:vendor_app/features/table_service/data/cash_collection.dart';
+import 'package:vendor_app/features/table_service/data/table_gift.dart';
 import 'package:vendor_app/features/table_service/data/table_visit.dart';
 import 'package:vendor_app/features/table_service/data/visit_outcome.dart';
 
@@ -21,6 +22,7 @@ TableVisit testVisit(
   List<TablePerson> people = const [],
   List<WaitingPerson> waiting = const [],
   TableCall? call,
+  List<TableGift> gifts = const [],
 }) {
   int sum(bool Function(TableOrder order) counts) =>
       orders.where(counts).fold(0, (total, order) => total + order.total.amountMinorUnits);
@@ -32,6 +34,7 @@ TableVisit testVisit(
     openedAt: noon.subtract(const Duration(minutes: 30)),
     customer: const OrderCustomer(name: 'Awa Traoré'),
     orders: orders,
+    gifts: gifts,
     dueInCash: cfa(
       due ?? sum((order) => !order.isPaid && (order.status.isInKitchen || order.status == TableOrderStatus.served)),
     ),
