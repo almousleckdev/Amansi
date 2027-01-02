@@ -839,7 +839,7 @@ Rules approved by the Project Owner on 2027-01-02. No finding was opened. The pa
 
 ### Table alerts, parties, loyalty card, regular customers and figures (2027-01-02, in the working tree, not released)
 
-Rules approved by the Project Owner on 2027-01-02 (G1 to G8). No finding was opened. **The payment, permission and deletion files below wait for the Project Owner's release approval.**
+Rules approved by the Project Owner on 2027-01-02 (G1 to G8). No finding was opened. The payment, permission and deletion files below were approved for release by the Project Owner on 2027-01-02.
 
 - **Payment:** a loyalty gift is a discount line priced by the one pricing engine, paid by the restaurant, never with a coupon, within the 70% limit, commission on the price before discount. A gift is locked when used, so two orders cannot use it. Files: the pricing engine and its services in `promotions`, `OrderService`, `OrderSystemRepositoryImpl`, `RefundedStampListener`, `V127`. Extras and the price of a party are information only and enter no account.
 - **Permission:** `CUSTOMER_READ` for owners and managers. First name, photo and figures of one restaurant; never phone, address or last name. Files: `VendorPermission`, `CustomerProfileService.facesOf`, module `regulars`, and `ActorTypeAuthenticationFilter`, which lets anyone read the booking terms of a public address (extras and group limits) without an account, like its menu and booking times.
