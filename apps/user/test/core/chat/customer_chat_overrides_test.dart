@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:user_app/core/chat/customer_chat_overrides.dart';
-import 'package:user_app/core/config/env_config.dart';
+import 'package:user_app/core/config/customer_env_config.dart';
 import 'package:user_app/core/providers/env_config_provider.dart';
 import 'package:user_app/core/providers/locale_provider.dart';
 import 'package:user_app/core/providers/network_providers.dart';
@@ -21,7 +21,7 @@ void main() {
       overrides: [
         ...customerChatOverrides(),
         envConfigProvider.overrideWithValue(
-          const EnvConfig(apiBaseUrl: 'http://localhost:8080', environment: 'test', placesApiKey: 'k'),
+          const CustomerEnvConfig(apiBaseUrl: 'http://localhost:8080', placesApiKey: 'k'),
         ),
         alertPresenterProvider.overrideWithValue(alerts),
       ],

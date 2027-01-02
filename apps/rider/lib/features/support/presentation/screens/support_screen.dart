@@ -1,5 +1,6 @@
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_reviews/amansi_reviews.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -90,13 +91,13 @@ class SupportScreen extends ConsumerWidget {
           ),
           AmansiMenuRow(
             icon: AmansiIcons.help,
-            title: l10n.feedbackImprovementTitle,
+            title: FeedbackStrings.of(context).title(FeedbackKind.improvement),
             subtitle: l10n.feedbackImprovementSubtitle,
             onTap: () => _open(context, const FeedbackScreen(kind: FeedbackKind.improvement)),
           ),
           AmansiMenuRow(
             icon: AmansiIcons.help,
-            title: l10n.feedbackReviewTitle,
+            title: FeedbackStrings.of(context).title(FeedbackKind.review),
             subtitle: l10n.feedbackReviewSubtitle,
             onTap: () => _open(context, const FeedbackScreen(kind: FeedbackKind.review)),
           ),

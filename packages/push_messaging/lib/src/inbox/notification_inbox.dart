@@ -8,4 +8,6 @@ abstract interface class NotificationInbox<T> {
   Future<void> markRead(String notificationId);
 
   Future<void> markAllRead();
+
+  Future<void> clear();
 }

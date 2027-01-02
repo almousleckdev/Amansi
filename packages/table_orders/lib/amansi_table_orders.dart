@@ -8,3 +8,4 @@ export 'src/table_order_status.dart';
 export 'src/table_order_status_pill.dart';
 export 'src/table_payment.dart';
 export 'src/table_payment_pill.dart';
+export 'src/table_place_card.dart';

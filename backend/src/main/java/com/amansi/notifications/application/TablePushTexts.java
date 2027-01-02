@@ -30,6 +30,12 @@ final class TablePushTexts {
             case TABLE_ORDER_NO_ANSWER -> new LocalizedPushText(
                 "Commande sans réponse", "Le restaurant n'a pas répondu. Appelez un serveur.",
                 "No answer to your order", "The restaurant did not answer. Please call a waiter.");
+            case TABLE_CASH_ASKED -> new LocalizedPushText(
+                "Une table veut payer en espèces", "Ouvrez la table pour encaisser.",
+                "A table wants to pay in cash", "Open the table to collect the cash.");
+            case TABLE_BILL_PAID -> new LocalizedPushText(
+                "Une table a payé", "L'addition est payée dans l'application.",
+                "A table has paid", "The bill was paid in the app.");
             default -> throw new IllegalArgumentException("not a table notification: " + type);
         };
     }

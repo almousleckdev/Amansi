@@ -30,6 +30,14 @@ abstract class JdbcOrderLabels implements OrderLabels {
                    o.commission_minor_units, o.total_minor_units
             from cartordering.orders o
             where o.id in (:ids)
+            union all
+            select b.id, string_agg(o.reference, ', ' order by o.placed_at, o.id), min(o.business_display_name),
+                   b.amount_minor_units, 0, 0, b.amount_minor_units
+            from cartordering.table_bill_payment b
+            join cartordering.table_bill_payment_order c on c.bill_id = b.id
+            join cartordering.orders o on o.id = c.order_id
+            where b.id in (:ids)
+            group by b.id
             """,
             new MapSqlParameterSource("ids", orderIds),
             rs -> {

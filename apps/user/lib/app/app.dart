@@ -28,11 +28,10 @@ class CustomerApp extends ConsumerWidget {
           locale: AppLanguage.of(ref.watch(localeProvider).valueOrNull).locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          builder: (context, child) => CallOverlay(
-            child: AmansiSplashGate(
-              enabled: showsSplash,
-              child: AmansiSystemBarInset(child: child ?? const SizedBox.shrink()),
-            ),
+          builder: (context, child) => AmansiAppFrame(
+            showsSplash: showsSplash,
+            overlay: (framed) => CallOverlay(child: framed),
+            child: child,
           ),
           onGenerateRoute: tableRouteOf,
           onGenerateInitialRoutes: startRoutes,

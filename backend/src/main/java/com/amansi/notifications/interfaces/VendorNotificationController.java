@@ -4,6 +4,7 @@ import com.amansi.notifications.application.VendorNotificationService;
 import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -48,5 +49,11 @@ public class VendorNotificationController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void read(@PathVariable UUID notificationId) {
         service.markRead(notificationId);
+    }
+
+    @DeleteMapping
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void clear() {
+        service.clear();
     }
 }

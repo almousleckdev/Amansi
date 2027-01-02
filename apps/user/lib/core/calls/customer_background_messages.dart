@@ -4,7 +4,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../chat/customer_chat_overrides.dart';
-import '../config/env_config.dart';
+import '../config/customer_env_config.dart';
 import '../providers/env_config_provider.dart';
 import '../providers/locale_provider.dart';
 import 'customer_call_overrides.dart';
@@ -23,18 +23,11 @@ Future<void> receiveCustomerMessageInBackground(RemoteMessage message) async {
 }
 
 @pragma('vm:entry-point')
-Future<void> answerCustomerCallInBackground(CallEvent event) async {
-  final container = _container();
-  try {
-    await rejectCallInBackground(event, () => container.read(callApiProvider));
-  } finally {
-    container.dispose();
-  }
-}
+Future<void> answerCustomerCallInBackground(CallEvent event) => rejectCallInBackground(event, _container());
 
 ProviderContainer _container() => ProviderContainer(
   overrides: [
-    envConfigProvider.overrideWithValue(EnvConfig.fromDartDefines()),
+    envConfigProvider.overrideWithValue(CustomerEnvConfig.fromDartDefines()),
     ...customerChatOverrides(),
     ...customerCallOverrides(),
   ],

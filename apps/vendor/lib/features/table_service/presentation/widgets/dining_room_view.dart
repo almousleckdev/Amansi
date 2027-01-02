@@ -5,18 +5,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_error_retry.dart';
 import '../../../../core/widgets/muted_note.dart';
-import '../../../../core/widgets/two_columns.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../account/data/vendor_permission.dart';
 import '../../../account/presentation/vendor_account_provider.dart';
 import '../../../bookings/presentation/screens/dining_tables_screen.dart';
+import '../../../bookings/presentation/widgets/dining_tables_card.dart';
 import '../../data/dining_room.dart';
 import '../open_table_visit.dart';
 import '../providers/dining_room_provider.dart';
 import '../screens/closed_visits_screen.dart';
 import 'room_figures_card.dart';
-import 'room_table_tile.dart';
 import 'table_ordering_card.dart';
+import 'taken_table_card.dart';
 
 class DiningRoomView extends ConsumerStatefulWidget {
   const DiningRoomView({super.key, required this.locationId});
@@ -54,6 +54,7 @@ class _DiningRoomViewState extends ConsumerState<DiningRoomView> with PeriodicRe
         ),
       ];
     }
+    final free = room.freeTables;
     return [
       if (!room.takesOrders) ...[
         if (manages) TableOrderingCard(locationId: widget.locationId) else MutedNote(l10n.tableOrderingOffNote),
@@ -61,19 +62,18 @@ class _DiningRoomViewState extends ConsumerState<DiningRoomView> with PeriodicRe
       ],
       RoomFiguresCard(room: room),
       const SizedBox(height: AmansiSpacing.m),
-      TwoColumns(
-        children: [
-          for (final table in room.tables)
-            if (room.visitAt(table) case final visit)
-              RoomTableTile(
-                key: ValueKey(table.table.id),
-                table: table.table,
-                visit: visit,
-                onOpen: visit == null ? null : () => openTableVisit(context, visit.id),
-              ),
-        ],
-      ),
-      const SizedBox(height: AmansiSpacing.m),
+      for (final visit in room.takenTables) ...[
+        TakenTableCard(key: ValueKey(visit.tableId), visit: visit, onOpen: () => openTableVisit(context, visit.id)),
+        const SizedBox(height: AmansiSpacing.m),
+      ],
+      if (free.isNotEmpty) ...[
+        DiningTablesCard(
+          title: l10n.freeTablesTitle,
+          subtitle: l10n.tablesSummary(free.length, free.fold(0, (seats, table) => seats + table.table.seats)),
+          tables: free,
+        ),
+        const SizedBox(height: AmansiSpacing.m),
+      ],
       AmansiSectionCard(
         child: AmansiMenuRow(
           icon: AmansiIcons.history,

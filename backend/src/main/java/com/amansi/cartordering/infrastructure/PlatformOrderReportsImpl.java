@@ -26,7 +26,7 @@ import java.util.UUID;
 class PlatformOrderReportsImpl extends JdbcOrderReports implements PlatformOrderReports {
 
     PlatformOrderReportsImpl(@Qualifier("adminJdbcTemplate") JdbcTemplate adminJdbc) {
-        super(adminJdbc);
+        super(adminJdbc, PAID_IN_APP);
     }
 
     @Override
@@ -40,7 +40,7 @@ class PlatformOrderReportsImpl extends JdbcOrderReports implements PlatformOrder
             group by o.business_id
             order by food_sales desc
             limit :limit
-            """.formatted(PAID_IN_PERIOD, OPEN),
+            """.formatted(paidInPeriod, OPEN),
             window(period).addValue("limit", limit),
             (rs, rowNum) -> new BusinessSales(
                 (UUID) rs.getObject("business_id"), rs.getString("name"), rs.getLong("orders"),
@@ -52,7 +52,7 @@ class PlatformOrderReportsImpl extends JdbcOrderReports implements PlatformOrder
     public long activeBusinesses(ReportPeriod period) {
         var count = jdbc.queryForObject(
             "select count(distinct o.business_id) from cartordering.orders o where %s and %s"
-                .formatted(PAID_IN_PERIOD, OPEN),
+                .formatted(paidInPeriod, OPEN),
             window(period), Long.class);
         return count == null ? 0 : count;
     }

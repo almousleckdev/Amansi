@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import '../../../../core/widgets/muted_note.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/table_visit.dart';
+import 'room_state_tag.dart';
 
 class TableVisitHeader extends StatelessWidget {
   const TableVisitHeader({super.key, required this.visit, required this.now});
@@ -44,6 +45,13 @@ class TableVisitHeader extends StatelessWidget {
               ),
             ],
           ),
+          if (visit.state.isPaying) ...[
+            const AmansiDivider(spacing: AmansiSpacing.m),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: RoomStateTag(state: visit.state),
+            ),
+          ],
           if (closedAt != null) ...[
             const AmansiDivider(spacing: AmansiSpacing.m),
             AmansiFactRow(label: l10n.visitEndedFact, value: amansiMomentLabel(context, closedAt, now)),

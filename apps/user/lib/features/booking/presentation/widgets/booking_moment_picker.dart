@@ -17,7 +17,6 @@ class BookingMomentPicker extends ConsumerStatefulWidget {
     required this.onChanged,
     this.onSlotChosen,
     this.excludingBookingId,
-    this.footer,
   });
 
   final String locationId;
@@ -25,7 +24,6 @@ class BookingMomentPicker extends ConsumerStatefulWidget {
   final VoidCallback onChanged;
   final VoidCallback? onSlotChosen;
   final String? excludingBookingId;
-  final Widget? footer;
 
   @override
   ConsumerState<BookingMomentPicker> createState() => _BookingMomentPickerState();
@@ -111,7 +109,6 @@ class _BookingMomentPickerState extends ConsumerState<BookingMomentPicker> {
                 ? Text(l10n.bookingNoSlotsMessage, style: const TextStyle(color: AmansiColors.textMuted))
                 : BookingHourRow(slots: offered, selectedStart: _draft.slot?.startsAt, onChosen: _chooseSlot),
           ),
-          ?widget.footer,
         ],
       ),
     );

@@ -4,7 +4,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../chat/rider_chat_overrides.dart';
-import '../config/env_config.dart';
+import 'package:amansi_env_config/amansi_env_config.dart';
 import '../providers/env_config_provider.dart';
 import '../providers/locale_provider.dart';
 import 'rider_call_overrides.dart';
@@ -23,14 +23,7 @@ Future<void> receiveRiderMessageInBackground(RemoteMessage message) async {
 }
 
 @pragma('vm:entry-point')
-Future<void> answerRiderCallInBackground(CallEvent event) async {
-  final container = _container();
-  try {
-    await rejectCallInBackground(event, () => container.read(callApiProvider));
-  } finally {
-    container.dispose();
-  }
-}
+Future<void> answerRiderCallInBackground(CallEvent event) => rejectCallInBackground(event, _container());
 
 ProviderContainer _container() => ProviderContainer(
   overrides: [

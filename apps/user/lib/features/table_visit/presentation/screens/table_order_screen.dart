@@ -23,7 +23,6 @@ import '../providers/table_visit_provider.dart';
 import '../table_error_message.dart';
 import '../table_payment_screen.dart';
 import '../widgets/table_payment_choice.dart';
-import '../widgets/table_place_card.dart';
 import 'table_visit_screen.dart';
 
 class TableOrderScreen extends ConsumerStatefulWidget {
@@ -134,6 +133,8 @@ class _TableOrderScreenState extends ConsumerState<TableOrderScreen> {
             const SizedBox(height: AmansiSpacing.s),
             TablePaymentChoice(
               payment: payment,
+              title: payment == TablePayment.app ? l10n.tablePayNowTitle : l10n.tablePayCashTitle,
+              note: payment == TablePayment.app ? l10n.tablePayNowNote : l10n.tablePayCashNote,
               selected: payment == _payment,
               onSelect: _sending ? null : () => setState(() => _payment = payment),
             ),

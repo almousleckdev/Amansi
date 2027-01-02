@@ -12,7 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/features/user_auth/presentation/providers/session_provider.dart';
 import 'package:user_app/features/user_auth/presentation/screens/phone_entry_screen.dart';
-import 'package:user_app/core/config/env_config.dart';
+import 'package:user_app/core/config/customer_env_config.dart';
 import 'package:user_app/core/providers/env_config_provider.dart';
 import 'package:user_app/core/providers/external_actions_provider.dart';
 import 'package:user_app/core/providers/network_providers.dart';
@@ -84,7 +84,7 @@ Future<void> _pump(
       overrides: [
         isSignedInProvider.overrideWithValue(true),
         envConfigProvider.overrideWithValue(
-          const EnvConfig(apiBaseUrl: 'http://localhost:8080', environment: 'test', placesApiKey: 'k'),
+          const CustomerEnvConfig(apiBaseUrl: 'http://localhost:8080', placesApiKey: 'k'),
         ),
         addressRepositoryProvider.overrideWithValue(FakeAddressRepository()),
         selectedAddressStoreProvider.overrideWithValue(FakeSelectedAddressStore()),

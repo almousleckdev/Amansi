@@ -1,5 +1,6 @@
 import '../../restaurant/support/fakes.dart';
 import 'package:amansi_table_orders/amansi_table_orders.dart';
+import 'package:user_app/features/table_visit/data/open_table_payment.dart';
 import 'package:user_app/features/table_visit/data/table_visit.dart';
 import 'package:user_app/features/table_visit/data/visited_restaurant.dart';
 
@@ -9,6 +10,9 @@ TableVisit testVisit({
   int due = 0,
   int paid = 0,
   bool open = true,
+  bool canPay = false,
+  bool cashAsked = false,
+  OpenTablePayment? payment,
 }) => TableVisit(
   id: 'visit-1',
   tableNumber: 5,
@@ -25,4 +29,7 @@ TableVisit testVisit({
   orders: orders,
   dueInCash: xof(due),
   paid: xof(paid),
+  canPay: canPay,
+  cashAskedAt: cashAsked ? DateTime.utc(2027, 1, 1, 21) : null,
+  openPayment: payment,
 );

@@ -2,7 +2,7 @@ import 'package:amansi_live_tracking/amansi_live_tracking.dart';
 import 'package:amansi_realtime/testing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:user_app/core/config/env_config.dart';
+import 'package:user_app/core/config/customer_env_config.dart';
 import 'package:user_app/core/platform/sharing_actions.dart';
 import 'package:user_app/core/providers/env_config_provider.dart';
 import 'package:user_app/core/providers/external_actions_provider.dart';
@@ -45,7 +45,7 @@ class OrdersHarness {
       overrides: [
         isSignedInProvider.overrideWithValue(true),
         envConfigProvider.overrideWithValue(
-          const EnvConfig(apiBaseUrl: 'http://localhost:8080', environment: 'test', placesApiKey: 'test-key'),
+          const CustomerEnvConfig(apiBaseUrl: 'http://localhost:8080', placesApiKey: 'test-key'),
         ),
         orderRepositoryProvider.overrideWithValue(orders),
         deliveryTrackingRepositoryProvider.overrideWithValue(tracking),

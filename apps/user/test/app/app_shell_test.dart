@@ -11,7 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:user_app/app/app_shell.dart';
 import 'package:user_app/app/shell_providers.dart';
-import 'package:user_app/core/config/env_config.dart';
+import 'package:user_app/core/config/customer_env_config.dart';
 import 'package:user_app/core/order_progress/order_progress_api_provider.dart';
 import 'package:user_app/core/order_progress/order_progress_display_provider.dart';
 import 'package:user_app/core/providers/env_config_provider.dart';
@@ -68,7 +68,7 @@ Widget _harness({
       ...pushTestOverrides(gateway: pushGateway, api: pushApi, presenter: alerts),
       ...chatTestOverrides(api: chatApi),
       envConfigProvider.overrideWithValue(
-        const EnvConfig(apiBaseUrl: 'http://localhost:8080', environment: 'test', placesApiKey: 'test-key'),
+        const CustomerEnvConfig(apiBaseUrl: 'http://localhost:8080', placesApiKey: 'test-key'),
       ),
       addressRepositoryProvider.overrideWithValue(FakeAddressRepository()),
       selectedAddressStoreProvider.overrideWithValue(FakeSelectedAddressStore()),

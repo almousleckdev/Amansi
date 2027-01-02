@@ -10,7 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:user_app/core/calls/customer_call_overrides.dart';
 import 'package:user_app/core/calls/customer_call_scope.dart';
 import 'package:user_app/core/chat/customer_chat_overrides.dart';
-import 'package:user_app/core/config/env_config.dart';
+import 'package:user_app/core/config/customer_env_config.dart';
 import 'package:user_app/core/providers/env_config_provider.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 
@@ -59,7 +59,7 @@ void main() {
   test('the call button stays hidden until the server allows calls', () async {
     final container = ProviderContainer(
       overrides: [
-        envConfigProvider.overrideWithValue(EnvConfig.fromDartDefines()),
+        envConfigProvider.overrideWithValue(CustomerEnvConfig.fromDartDefines()),
         ...customerChatOverrides(),
         ...customerCallOverrides(),
         callApiProvider.overrideWithValue(api),

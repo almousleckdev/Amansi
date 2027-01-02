@@ -29,7 +29,6 @@ import '../widgets/home_map.dart';
 import '../widgets/location_problem_banner.dart';
 import '../widgets/home_offer_section.dart';
 import '../widgets/driver_profile_chip.dart';
-import '../widgets/chat_bell.dart';
 import '../widgets/today_stats.dart';
 import '../widgets/today_stats_error.dart';
 import '../widgets/today_stats_skeleton.dart';
@@ -38,6 +37,8 @@ import '../../../dispatch/presentation/screens/offer_screen.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
+
+  static const chatBadgeKey = Key('chat_unread_badge');
 
   @override
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
@@ -195,7 +196,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           ),
                           RefreshButton(onPressed: _refresh),
                           const SizedBox(width: AmansiSpacing.s),
-                          ChatBell(
+                          AmansiNotificationBell(
+                            icon: AmansiIcons.chat,
+                            badgeKey: HomeScreen.chatBadgeKey,
+                            tooltip: l10n.chatTooltip,
                             unreadCount: ref.watch(chatUnreadProvider).valueOrNull ?? 0,
                             onPressed: () => ChatNavigation.openList(context),
                           ),

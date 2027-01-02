@@ -124,6 +124,12 @@ Deploy the server first. Use one iPhone and one Android phone. Switch "Commander
 - [ ] Customer: save and share the receipt. It is in the photos, and the visit is in "Reçus" of the profile.
 - [ ] Restaurant, Revenus: "Espèces encaissées" is apart and the balance did not grow with the cash.
 - [ ] Airplane mode while ordering, then retry: only one order exists.
+- [ ] Customer, after a cash order is served: "Payer" shows the whole amount. Pay in the app: the restaurant gets an alert, sees the table paid and can free it.
+- [ ] Customer: start paying in the app and go back. The amount is due again and the restaurant can collect the cash.
+- [ ] Customer: "En espèces", "Prévenir le serveur". The restaurant gets an alert and sees "Veut payer en espèces" in Salle. Collect: the money of the day in the Restaurant header grows.
+- [ ] Customer: "Mes réservations" in the profile shows what is coming, then the past. The "Réserver" tab shows the dishes and the note before booking.
+- [ ] Restaurant and rider: clear the notifications with the bin. They are gone after a reload.
+- [ ] Log out in the three apps: the same dialog.
 
 ## 6. Every app
 

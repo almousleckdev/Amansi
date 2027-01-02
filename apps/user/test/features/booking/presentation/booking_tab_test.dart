@@ -9,6 +9,7 @@ import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/features/booking/presentation/screens/booking_form_screen.dart';
 import 'package:user_app/features/booking/presentation/screens/booking_screen.dart';
 import 'package:user_app/features/booking/presentation/widgets/booking_moment_picker.dart';
+import 'package:user_app/features/booking/presentation/widgets/booking_row.dart';
 import 'package:user_app/features/booking/presentation/widgets/booking_tab.dart';
 import 'package:user_app/features/booking/presentation/widgets/next_booking_card.dart';
 import 'package:user_app/features/restaurant/presentation/providers/restaurant_menu_provider.dart';
@@ -71,6 +72,15 @@ Future<void> _chooseHour(WidgetTester tester) async {
   await tester.tap(find.byType(BookingHourRow));
   await tester.pumpAndSettle();
   await tester.tap(find.widgetWithText(ListTile, '19:00'));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _addWater(WidgetTester tester) async {
+  await tester.tap(find.text('Ajouter'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const ValueKey('dish-p-2')));
+  await tester.pumpAndSettle();
+  await tester.tap(_button('Ajouter à la réservation'));
   await tester.pumpAndSettle();
 }
 
@@ -170,7 +180,8 @@ void main() {
     expect(tester.widget<NextBookingCard>(find.byType(NextBookingCard)).booking.id, 'soon');
     expect(find.textContaining('able 6'), findsOneWidget);
     expect(find.text('Vos autres réservations'), findsOneWidget);
-    expect(find.text('Motif : Complet ce soir'), findsOneWidget);
+    expect(tester.widgetList<BookingRow>(find.byType(BookingRow)).map((row) => row.booking.id), ['later']);
+    expect(find.text('Motif : Complet ce soir'), findsNothing);
 
     await tester.tap(_contact('Message'));
     await tester.pumpAndSettle();
@@ -184,6 +195,27 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(BookingScreen), findsOneWidget);
+  });
+
+  testWidgets('dishes and a word for the restaurant are offered before any hour is chosen', (tester) async {
+    final repository = FakeBookingRepository();
+    await _pump(tester, repository);
+    expect(find.text('Plats commandés d\'avance'), findsOneWidget);
+    expect(find.text('Un mot pour le restaurant'), findsOneWidget);
+
+    await tester.enterText(find.byType(AmansiTextField), 'Une table calme');
+    await _addWater(tester);
+    await _chooseHour(tester);
+    await tester.tap(_bookButton());
+    await tester.pumpAndSettle();
+    expect(find.text('Une table calme'), findsOneWidget);
+    await tester.tap(_button('Envoyer la demande'));
+    await tester.pumpAndSettle();
+
+    final sent = repository.created.single.details;
+    expect(sent.note, 'Une table calme');
+    expect(sent.items.single.productId, 'p-2');
+    expect(find.text('Une table calme'), findsNothing);
   });
 
   testWidgets('without any booking there is only the choice', (tester) async {

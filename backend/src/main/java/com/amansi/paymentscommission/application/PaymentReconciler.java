@@ -1,17 +1,13 @@
 package com.amansi.paymentscommission.application;
 
 import com.amansi.cartordering.application.OrderPaymentQuery;
-import com.amansi.paymentscommission.domain.CancelResult;
 import com.amansi.paymentscommission.domain.Payment;
-import com.amansi.paymentscommission.domain.PaymentProvider;
 import com.amansi.paymentscommission.domain.PaymentStatus;
 import com.amansi.paymentscommission.domain.TipSystemRepository;
 import com.amansi.paymentscommission.domain.PaymentSystemRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -31,34 +27,31 @@ public class PaymentReconciler {
 
     private final PaymentSystemRepository payments;
     private final OrderPaymentQuery orderPaymentQuery;
-    private final PaymentProvider provider;
+    private final PaymentCancellation cancellation;
     private final RefundService refundService;
     private final PaymentSettlement settlement;
     private final TipSystemRepository tips;
     private final TipSettlement tipSettlement;
-    private final TransactionTemplate transaction;
     private final Clock clock;
 
     public PaymentReconciler(
-            PaymentSystemRepository payments, OrderPaymentQuery orderPaymentQuery, PaymentProvider provider,
+            PaymentSystemRepository payments, OrderPaymentQuery orderPaymentQuery, PaymentCancellation cancellation,
             RefundService refundService, PaymentSettlement settlement, TipSystemRepository tips,
-            TipSettlement tipSettlement,
-            @Qualifier("adminTransactionTemplate") TransactionTemplate transaction, Clock clock) {
+            TipSettlement tipSettlement, Clock clock) {
         this.payments = payments;
         this.orderPaymentQuery = orderPaymentQuery;
-        this.provider = provider;
+        this.cancellation = cancellation;
         this.refundService = refundService;
         this.settlement = settlement;
         this.tips = tips;
         this.tipSettlement = tipSettlement;
-        this.transaction = transaction;
         this.clock = clock;
     }
 
     public void runOnce() {
         settleUnconfirmedPayments();
         settleUnconfirmedTips();
-        sweepCancelledOrders(PaymentStatus.PENDING, this::cancelAtProvider);
+        sweepCancelledOrders(PaymentStatus.PENDING, cancellation::cancel);
         sweepCancelledOrders(PaymentStatus.CAPTURED, captured -> refundService.refund(captured.id()));
         payments.findStuckRefunds(clock.instant().minus(RefundService.STUCK_REFUND_AGE), BATCH_SIZE).forEach(
             payment -> isolated(payment, stuck -> refundService.refund(stuck.id())));
@@ -103,18 +96,6 @@ public class PaymentReconciler {
         Set<UUID> orderIds = candidates.stream().map(Payment::orderId).collect(Collectors.toSet());
         var cancelled = orderPaymentQuery.closedWithoutFulfilmentAmong(orderIds);
         return candidates.stream().filter(payment -> cancelled.contains(payment.orderId())).toList();
-    }
-
-    private void cancelAtProvider(Payment payment) {
-        if (provider.cancelPayment(payment.providerReference()) != CancelResult.CANCELLED) {
-            return;
-        }
-        transaction.executeWithoutResult(status -> payments.findByIdForUpdate(payment.id())
-            .filter(locked -> locked.status() == PaymentStatus.PENDING)
-            .ifPresent(locked -> {
-                locked.fail(clock.instant());
-                payments.save(locked);
-            }));
     }
 
     private void isolated(Payment payment, Consumer<Payment> action) {

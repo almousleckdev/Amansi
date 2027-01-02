@@ -20,6 +20,7 @@ class ScanCodeScreen extends ConsumerStatefulWidget {
   const ScanCodeScreen({super.key});
 
   static const manualKey = Key('scan_enter_code');
+  static const coverKey = Key('scan_cover');
 
   @override
   ConsumerState<ScanCodeScreen> createState() => _ScanCodeScreenState();
@@ -28,9 +29,11 @@ class ScanCodeScreen extends ConsumerStatefulWidget {
 class _ScanCodeScreenState extends ConsumerState<ScanCodeScreen> {
   static const _retryDelay = Duration(seconds: 2);
   static const _largestLetters = 1.8;
+  static const _coverFade = Duration(milliseconds: 250);
 
   bool _handling = false;
   bool _hasRead = false;
+  bool _showsResult = false;
   String? _lastRead;
 
   void _confirmRead(String scanned) {
@@ -65,12 +68,14 @@ class _ScanCodeScreenState extends ConsumerState<ScanCodeScreen> {
   }
 
   Future<void> _welcomeAt(String table) async {
+    setState(() => _showsResult = true);
     final openedMenu = await Navigator.of(context).push(tableRoute(table)) ?? false;
     if (!mounted) return;
     if (openedMenu) {
       Navigator.of(context).removeRoute(ModalRoute.of(context)!);
       return;
     }
+    setState(() => _showsResult = false);
     await _resumeScanning();
   }
 
@@ -81,6 +86,7 @@ class _ScanCodeScreenState extends ConsumerState<ScanCodeScreen> {
   }
 
   Future<void> _showJoined(AttachOutcome outcome) async {
+    setState(() => _showsResult = true);
     await showAmansiContentDialog(
       context: context,
       builder: (dialogContext) =>
@@ -171,6 +177,17 @@ class _ScanCodeScreenState extends ConsumerState<ScanCodeScreen> {
             top: AmansiSpacing.s,
             left: AmansiSpacing.s,
             child: SafeArea(child: AmansiBackButton()),
+          ),
+          Positioned.fill(
+            child: IgnorePointer(
+              ignoring: !_showsResult,
+              child: AnimatedOpacity(
+                key: ScanCodeScreen.coverKey,
+                opacity: _showsResult ? 1 : 0,
+                duration: _coverFade,
+                child: const ColoredBox(color: AmansiColors.primary),
+              ),
+            ),
           ),
         ],
       ),

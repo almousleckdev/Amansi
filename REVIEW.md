@@ -266,7 +266,7 @@ Severity reasoning. FIN-001 and FIN-002 are rated High because they block proces
 - **Remediation:** Approve the design, then build it in the order: allocation snapshot at placement, ledger postings from the existing events, vendor payable and payout objects, settlement run, reconciliation against Stripe balance transactions.
 - **Regression tests:** Every posting set balances to zero; replaying an event posts once; a refund produces exact compensating entries; vendor payable equals the sum of entries for any date range; a property test over random order and refund sequences.
 - **Dependencies:** Project Owner approval of the ledger design and the payout rule (PRQ Q34). **Priority:** P1.
-- **2027-01-01, table orders (not released):** orders at the table paid in the app enter the same computed balance as delivery orders; cash never does. Every balance, payout and platform report reads `payment_method = 'APP'` only (`JdbcOrderReports`, `PlatformOrderReportsImpl`). Covered by `TableMoneyIntegrationTests`. The finding stays open.
+- **2027-01-01, table orders (not released):** orders at the table paid in the app enter the same computed balance as delivery orders; cash never does. Every balance, payout and platform report reads `payment_method = 'APP'` only (`JdbcOrderReports`, `PlatformOrderReportsImpl`). Since 2027-01-02 the sales a restaurant sees of itself also count recorded cash (`TenantSalesReportsImpl`); its balance does not. Covered by `TableMoneyIntegrationTests`. The finding stays open.
 
 ### FIN-002 — Rider withdrawal "PAID" is a manual flag with no evidence of money movement
 - **Severity:** High (for real money). **Confidence:** High.
@@ -811,6 +811,18 @@ Rules approved by the Project Owner on 2027-01-01. No finding was opened. Paymen
 - Evidence: `TableOrderingIntegrationTests`, `TableMoneyIntegrationTests`, `TableCashIntegrationTests`, `TableEffectsIntegrationTests`.
 - **Verified on 2027-01-01:** full server suite 3,165 tests, 0 failures; customer app 1,105, restaurant app 585, rider app 427, admin panel 472 and restaurant panel 678 tests passed; both panels build; `flutter analyze` without issues.
 - Limits: cash is declared by the restaurant and cannot be checked (`docs/RISK_REGISTER.md`, 37). Not tried on real phones or with real payments.
+
+### Paying at the end of a table visit (2027-01-02, in the working tree, not released)
+
+Rules approved by the Project Owner on 2027-01-02. No finding was opened. Payment files approved for release by the Project Owner on 2027-01-02.
+
+- **Never paid twice:** one open payment per visit (partial unique index, V122), the visit is locked when a payment starts or cash is recorded, recording cash first cancels the payment at the provider (`CashDeskService`, `TablePaymentStopperImpl`), and a late success is refunded in full (`PaymentSystemRepositoryImpl`, `PaymentReconciler`).
+- **Amount:** computed by the server; a different total sent by the app is refused (`TOTAL_CHANGED`).
+- **Isolation:** the customer reaches only their own visit; another restaurant sees nothing.
+- **Clearing notifications:** `DELETE` on the restaurant and rider notification lists removes only the caller's own; the restaurant's list is shared by its team.
+- Evidence: `TableBillPaymentIntegrationTests`, `TableMoneyIntegrationTests`, `VendorNotificationIntegrationTests`, `DriverNotificationsIntegrationTests`.
+- **Verified on 2027-01-02:** full server suite 3,187 tests, 0 failures; customer app 1,120, restaurant app 597, rider app 428 and restaurant panel 680 tests passed; all packages passed; `flutter analyze` without issues.
+- Limits: not tried on real phones or with a real payment provider; the tests use a fake provider.
 
 ### CHAT-002 — Unread numbers stayed after the messages were read
 - **Severity:** Low. **Confidence:** High (reproduced by tests).

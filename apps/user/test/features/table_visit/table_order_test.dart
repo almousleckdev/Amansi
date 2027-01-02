@@ -11,6 +11,8 @@ import 'package:user_app/features/payment/presentation/screens/payment_screen.da
 import 'package:user_app/features/profile/presentation/providers/customer_profile_provider.dart';
 import 'package:user_app/features/table_visit/data/table_dto.dart';
 import 'package:user_app/features/table_visit/presentation/open_table_visit.dart';
+import 'package:user_app/features/table_visit/data/table_visit.dart';
+import 'package:user_app/features/table_visit/presentation/screens/table_bill_screen.dart';
 import 'package:user_app/features/table_visit/presentation/screens/table_menu_screen.dart';
 import 'package:user_app/features/table_visit/presentation/screens/table_order_screen.dart';
 import 'package:user_app/features/table_visit/presentation/screens/table_visit_screen.dart';
@@ -273,6 +275,85 @@ void main() {
     await start(tester, home: const OpenTableBanner());
     expect(find.text('Table 5'), findsNothing);
   });
+
+  TableVisit finishedMeal({bool cashAsked = false}) => testVisit(
+    orders: [testOrderAtTable('a', status: TableOrderStatus.served)],
+    due: 5500,
+    canPay: true,
+    cashAsked: cashAsked,
+  );
+
+  testWidgets('after the meal the whole amount is paid in the app', (tester) async {
+    visits.visits.add(finishedMeal());
+    await openVisit(tester);
+    expect(find.text('Payez en espèces au restaurant avant de partir.'), findsNothing);
+    await tap(tester, find.text('Payer 5\u202f500 FCFA'));
+    await tap(tester, find.text('Payer 5\u202f500 FCFA'));
+    expect(tester.widget<PaymentScreen>(find.byType(PaymentScreen)).orderId, 'bill-1');
+    await tap(tester, find.byType(AmansiButton).last);
+    await tap(tester, find.byType(AmansiButton).last);
+
+    expect(visits.calls, ['pay:5500']);
+    expect(find.byType(TableBillScreen), findsNothing);
+    expect(find.byType(TableVisitScreen), findsOneWidget);
+    await leave(tester);
+  }, variant: phones);
+
+  testWidgets('leaving the payment without paying cancels it', (tester) async {
+    visits.visits.add(finishedMeal());
+    await openVisit(tester);
+    await tap(tester, find.text('Payer 5\u202f500 FCFA'));
+    await tap(tester, find.text('Payer 5\u202f500 FCFA'));
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pumpAndSettle();
+
+    expect(visits.calls, ['pay:5500', 'cancelPayment']);
+    expect(find.byType(TableBillScreen), findsOneWidget);
+    await leave(tester);
+  });
+
+  testWidgets('asking to pay in cash tells the restaurant, and the app stays possible', (tester) async {
+    visits.visits.add(finishedMeal());
+    await openVisit(tester);
+    await tap(tester, find.text('Payer 5\u202f500 FCFA'));
+    await tap(tester, find.text('En espèces'));
+    await tap(tester, find.text('Prévenir le serveur'));
+
+    expect(visits.calls, ['cash']);
+    expect(find.text('Le restaurant est prévenu'), findsOneWidget);
+    expect(find.text('Préparez 5\u202f500 FCFA en espèces. Le serveur arrive.'), findsOneWidget);
+    expect(find.text('Payer 5\u202f500 FCFA'), findsNothing);
+    await tap(tester, find.text("Payer dans l'application"));
+    expect(find.byType(PaymentScreen), findsOneWidget);
+    await leave(tester);
+  }, variant: phones);
+
+  testWidgets('an amount that changed meanwhile sends the customer back to the table', (tester) async {
+    visits.visits.add(finishedMeal());
+    await openVisit(tester);
+    await tap(tester, find.text('Payer 5\u202f500 FCFA'));
+    visits.failure = const ApiException(kind: ApiErrorKind.conflict, code: 'TABLE_ORDER_IN_PROGRESS');
+    await tap(tester, find.text('Payer 5\u202f500 FCFA'));
+
+    expect(find.byType(TableBillScreen), findsNothing);
+    expect(find.text("Une commande n'est pas encore servie. Vous paierez ensuite."), findsOneWidget);
+    await leave(tester);
+  });
+
+  testWidgets('paying fits a small phone with large letters', (tester) async {
+    visits.visits.add(finishedMeal(cashAsked: true));
+    await openVisit(tester, size: const Size(320, 568), letters: 1.8);
+    expect(tester.takeException(), isNull);
+    await leave(tester);
+
+    visits.visits
+      ..clear()
+      ..add(finishedMeal());
+    await openVisit(tester, size: const Size(320, 568), letters: 1.8);
+    await tap(tester, find.text('Payer 5\u202f500 FCFA'));
+    expect(tester.takeException(), isNull);
+    await leave(tester);
+  }, variant: phones);
 
   testWidgets('everything fits a small phone with large letters', (tester) async {
     visits.visits.add(

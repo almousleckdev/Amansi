@@ -1089,30 +1089,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationUnknownTitle => 'Notification';
 
   @override
-  String get timeAgoNow => 'Just now';
-
-  @override
-  String timeAgoMinutes(int count) {
-    return '$count min ago';
-  }
-
-  @override
-  String timeAgoHours(int count) {
-    return '$count h ago';
-  }
-
-  @override
-  String timeAgoDays(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count days ago',
-      one: '$count day ago',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get noNotifications => 'You\'re all caught up.';
 
   @override
@@ -1173,29 +1149,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedbackIssueSubtitle => 'Something does not work';
 
   @override
-  String get feedbackIssueHint => 'Describe what went wrong';
-
-  @override
-  String get feedbackImprovementTitle => 'Suggest an improvement';
-
-  @override
   String get feedbackImprovementSubtitle => 'An idea to make Naddina better';
 
   @override
-  String get feedbackImprovementHint => 'Describe your idea';
-
-  @override
-  String get feedbackReviewTitle => 'Rate Naddina';
-
-  @override
   String get feedbackReviewSubtitle => 'Tell us what you think of the app';
-
-  @override
-  String get feedbackReviewHint => 'Add a comment (optional)';
-
-  @override
-  String get feedbackSentMessage =>
-      'Thank you. Your message reached the Naddina team.';
 
   @override
   String get reportSentMessage => 'Your message was sent to support.';

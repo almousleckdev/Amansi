@@ -6,8 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vendor_app/features/notifications/data/notification_type.dart';
 import 'package:vendor_app/features/notifications/presentation/screens/notification_detail_screen.dart';
 import 'package:vendor_app/features/orders/presentation/screens/order_details_screen.dart';
+import 'package:vendor_app/features/table_service/presentation/screens/table_visit_screen.dart';
 
 import '../../support/test_orders.dart';
+import '../../support/test_visits.dart';
 import '../../support/vendor_test_app.dart';
 
 void main() {
@@ -38,6 +40,23 @@ void main() {
     expect(find.text('Répondez au client avant que sa demande ne se ferme.'), findsOneWidget);
   });
 
+  for (final (type, title) in [
+    (NotificationType.tableCashAsked, 'Table 6 veut payer en espèces'),
+    (NotificationType.tableBillPaid, 'Table 6 a payé'),
+  ]) {
+    testWidgets('the alert ${type.name} is explained and opens the table', (tester) async {
+      app.tables.visits = [testVisit(6)];
+      app.notifications.items = [
+        notice(type, {'visitId': 'visit6', 'tableNumber': '6'}),
+      ];
+      await openList(tester);
+      await tester.tap(find.text(title));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TableVisitScreen), findsOneWidget);
+    });
+  }
+
   testWidgets('the reminders of the day are explained', (tester) async {
     const booking = {'locationName': 'Badala', 'startsAt': '2026-10-10T20:00:00Z', 'partySize': '4'};
     app.notifications.items = [
@@ -62,7 +81,7 @@ void main() {
       ]
       ..unread = 2;
     await app.open(tester);
-    final badge = find.descendant(of: find.byKey(AmansiNotificationBell.badgeKey), matching: find.text('2'));
+    final badge = find.descendant(of: find.byKey(AmansiNotificationBell.defaultBadgeKey), matching: find.text('2'));
     expect(badge, findsOneWidget);
     expect(find.text('2'), findsOneWidget);
 
@@ -110,6 +129,35 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(OrderDetailsScreen), findsOneWidget);
+  });
+
+  testWidgets('a new order at a table opens the table, although it carries the order too', (tester) async {
+    app.notifications.items = [
+      notice(NotificationType.newTableOrder, {'tableNumber': '4', 'visitId': 'visit-1', 'orderId': 'id-TABLE'}),
+    ];
+    await openList(tester);
+
+    await tester.tap(find.byType(AmansiNoticeTile));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TableVisitScreen), findsOneWidget);
+  });
+
+  testWidgets('the whole team is warned before the list is cleared', (tester) async {
+    app.notifications.items = [
+      notice(NotificationType.riderAssigned, {'orderReference': 'AMS-1'}),
+    ];
+    await openList(tester);
+
+    await tester.tap(find.byTooltip('Tout effacer'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('toute votre équipe'), findsOneWidget);
+    await tester.tap(find.text('Tout effacer'));
+    await tester.pumpAndSettle();
+
+    expect(app.notifications.calls, contains('clear'));
+    expect(find.text('Aucune notification pour le moment.'), findsOneWidget);
+    expect(find.byTooltip('Tout effacer'), findsNothing);
   });
 
   testWidgets('any other notification opens its details with the reason', (tester) async {

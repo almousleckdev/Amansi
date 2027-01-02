@@ -1,5 +1,7 @@
 package com.amansi.notifications.application;
 
+import com.amansi.cartordering.application.TableBillPaid;
+import com.amansi.cartordering.application.TableCashAsked;
 import com.amansi.cartordering.application.TableOrderAnswered;
 import com.amansi.cartordering.application.TableOrderCancelledByCustomer;
 import com.amansi.cartordering.application.TableOrderPlaced;
@@ -58,6 +60,20 @@ class TableNotificationRecorder {
             }
             record(event.customerId(), type, params);
         });
+    }
+
+    @ApplicationModuleListener
+    void on(TableCashAsked event) {
+        record(event.businessId(), NotificationType.TABLE_CASH_ASKED, tableParams(event.visitId(), event.tableNumber()));
+    }
+
+    @ApplicationModuleListener
+    void on(TableBillPaid event) {
+        record(event.businessId(), NotificationType.TABLE_BILL_PAID, tableParams(event.visitId(), event.tableNumber()));
+    }
+
+    private static Map<String, String> tableParams(UUID visitId, int tableNumber) {
+        return Map.of("visitId", visitId.toString(), "tableNumber", Integer.toString(tableNumber));
     }
 
     private static Optional<NotificationType> typeOf(TableOrderStatus status) {

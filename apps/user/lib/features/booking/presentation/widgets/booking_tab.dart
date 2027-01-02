@@ -11,6 +11,8 @@ import '../../application/booking_draft.dart';
 import '../providers/booking_providers.dart';
 import 'booking_actions.dart';
 import 'booking_moment_picker.dart';
+import 'booking_row.dart';
+import 'booking_wishes.dart';
 import 'next_booking_card.dart';
 
 class BookingTab extends ConsumerStatefulWidget {
@@ -55,7 +57,7 @@ class _BookingTabState extends ConsumerState<BookingTab> {
       for (final booking in bookings)
         if (booking.isComingAt(now)) booking,
     ]..sort((one, other) => one.startsAt.compareTo(other.startsAt));
-    final others = [...coming.skip(1), ...bookings.where((booking) => !booking.isComingAt(now))];
+    final others = coming.skip(1);
     return [
       if (coming.firstOrNull case final next?) ...[
         NextBookingCard(booking: next, onMessage: () => _actions.openChat(next), onOpen: () => _actions.open(next)),
@@ -65,14 +67,7 @@ class _BookingTabState extends ConsumerState<BookingTab> {
       if (others.isNotEmpty) ...[
         const SizedBox(height: AmansiSpacing.l),
         Text(l10n.bookingOthersTitle, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-        for (final booking in others)
-          Padding(
-            padding: const EdgeInsets.only(top: AmansiSpacing.s),
-            child: AmansiTappable(
-              onTap: () => _actions.open(booking),
-              child: AmansiSectionCard(child: BookingSummary(booking: booking)),
-            ),
-          ),
+        for (final booking in others) BookingRow(booking: booking, onOpen: () => _actions.open(booking)),
       ],
     ];
   }
@@ -80,12 +75,10 @@ class _BookingTabState extends ConsumerState<BookingTab> {
   Widget _picker(AppLocalizations l10n) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      BookingMomentPicker(
-        locationId: widget.locationId,
-        draft: _draft,
-        onChanged: () => setState(() {}),
-        footer: _bookButton(l10n),
-      ),
+      BookingMomentPicker(locationId: widget.locationId, draft: _draft, onChanged: () => setState(() {})),
+      const SizedBox(height: AmansiSpacing.m),
+      BookingWishes(menu: widget.menu, draft: _draft, onChanged: () => setState(() {})),
+      _bookButton(l10n),
       const SizedBox(height: AmansiSpacing.s),
       Text(l10n.bookingPromise, style: const TextStyle(fontSize: 13, color: AmansiColors.textMuted)),
     ],

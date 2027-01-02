@@ -2048,30 +2048,6 @@ abstract class AppLocalizations {
   /// **'Notification'**
   String get notificationUnknownTitle;
 
-  /// No description provided for @timeAgoNow.
-  ///
-  /// In fr, this message translates to:
-  /// **'À l\'instant'**
-  String get timeAgoNow;
-
-  /// No description provided for @timeAgoMinutes.
-  ///
-  /// In fr, this message translates to:
-  /// **'Il y a {count} min'**
-  String timeAgoMinutes(int count);
-
-  /// No description provided for @timeAgoHours.
-  ///
-  /// In fr, this message translates to:
-  /// **'Il y a {count} h'**
-  String timeAgoHours(int count);
-
-  /// No description provided for @timeAgoDays.
-  ///
-  /// In fr, this message translates to:
-  /// **'{count, plural, one{Il y a {count} jour} other{Il y a {count} jours}}'**
-  String timeAgoDays(int count);
-
   /// No description provided for @noNotifications.
   ///
   /// In fr, this message translates to:
@@ -2192,53 +2168,17 @@ abstract class AppLocalizations {
   /// **'Quelque chose ne fonctionne pas'**
   String get feedbackIssueSubtitle;
 
-  /// No description provided for @feedbackIssueHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Décrivez ce qui s\'est mal passé'**
-  String get feedbackIssueHint;
-
-  /// No description provided for @feedbackImprovementTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Suggérer une amélioration'**
-  String get feedbackImprovementTitle;
-
   /// No description provided for @feedbackImprovementSubtitle.
   ///
   /// In fr, this message translates to:
   /// **'Une idée pour améliorer Naddina'**
   String get feedbackImprovementSubtitle;
 
-  /// No description provided for @feedbackImprovementHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Décrivez votre idée'**
-  String get feedbackImprovementHint;
-
-  /// No description provided for @feedbackReviewTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Noter Naddina'**
-  String get feedbackReviewTitle;
-
   /// No description provided for @feedbackReviewSubtitle.
   ///
   /// In fr, this message translates to:
   /// **'Dites-nous ce que vous pensez de l\'app'**
   String get feedbackReviewSubtitle;
-
-  /// No description provided for @feedbackReviewHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ajoutez un commentaire (facultatif)'**
-  String get feedbackReviewHint;
-
-  /// No description provided for @feedbackSentMessage.
-  ///
-  /// In fr, this message translates to:
-  /// **'Merci. Votre message est arrivé à l\'équipe Naddina.'**
-  String get feedbackSentMessage;
 
   /// No description provided for @reportSentMessage.
   ///

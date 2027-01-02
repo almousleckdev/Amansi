@@ -8,13 +8,7 @@ import 'dining_table_tile.dart';
 import 'dining_table_tiles.dart';
 
 class DiningTablesCard extends StatelessWidget {
-  const DiningTablesCard({
-    super.key,
-    required this.title,
-    required this.subtitle,
-    required this.tables,
-    required this.onOpen,
-  });
+  const DiningTablesCard({super.key, required this.title, required this.subtitle, required this.tables, this.onOpen});
 
   static const _tileWidth = 76.0;
   static const _tileHeight = 60.0;
@@ -22,15 +16,16 @@ class DiningTablesCard extends StatelessWidget {
   final String title;
   final String subtitle;
   final List<DiningTable> tables;
-  final ValueChanged<DiningTable> onOpen;
+  final ValueChanged<DiningTable>? onOpen;
 
   Widget _tile(AppLocalizations l10n, DiningTable table) {
+    final onOpen = this.onOpen;
     final color = table.active ? AmansiColors.primary : AmansiColors.textMuted;
     return DiningTableTile(
       key: ValueKey(table.table.id),
       label: '${table.table.label(l10n)}, ${table.table.places(l10n)}',
       filled: table.active,
-      onTap: () => onOpen(table),
+      onTap: onOpen == null ? null : () => onOpen(table),
       child: FittedBox(
         child: Padding(
           padding: const EdgeInsets.all(AmansiSpacing.xs),

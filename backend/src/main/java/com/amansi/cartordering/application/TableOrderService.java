@@ -55,7 +55,7 @@ public class TableOrderService {
             var now = clock.instant();
             var visit = new TableVisit(
                 UUID.randomUUID(), location.businessId(), location.id(), table.tableId(), table.number(), customerId,
-                location.businessDisplayName(), location.name(), partySize, now, null);
+                location.businessDisplayName(), location.name(), partySize, now, null, null);
             var draft = priced(location, request);
             system.closeVisitWithoutOrders(table.tableId(), now);
             return transactions.open(customerId, visit, draft, request);
@@ -77,7 +77,8 @@ public class TableOrderService {
 
     public TableVisitView get(UUID customerId, UUID visitId) {
         var view = transactions.get(customerId, visitId);
-        return new TableVisitView(view.visit(), view.bill(), locations.find(view.visit().locationId(), null).orElse(null));
+        return new TableVisitView(
+            view.visit(), view.bill(), view.openPayment(), locations.find(view.visit().locationId(), null).orElse(null));
     }
 
     public List<TableVisitView> open(UUID customerId) {

@@ -407,10 +407,6 @@
     }
   },
   "notificationUnknownTitle": "Notification",
-  "timeAgoNow": "À l'instant",
-  "timeAgoMinutes": "Il y a {count} min",
-  "timeAgoHours": "Il y a {count} h",
-  "timeAgoDays": "{count, plural, one{Il y a {count} jour} other{Il y a {count} jours}}",
   "noNotifications": "Vous êtes à jour.",
   "supportTitle": "Support",
   "faqTitle": "FAQ",
@@ -431,14 +427,8 @@
   "sendAction": "Envoyer",
   "feedbackIssueTitle": "Signaler un problème de l'app",
   "feedbackIssueSubtitle": "Quelque chose ne fonctionne pas",
-  "feedbackIssueHint": "Décrivez ce qui s'est mal passé",
-  "feedbackImprovementTitle": "Suggérer une amélioration",
   "feedbackImprovementSubtitle": "Une idée pour améliorer Naddina",
-  "feedbackImprovementHint": "Décrivez votre idée",
-  "feedbackReviewTitle": "Noter Naddina",
   "feedbackReviewSubtitle": "Dites-nous ce que vous pensez de l'app",
-  "feedbackReviewHint": "Ajoutez un commentaire (facultatif)",
-  "feedbackSentMessage": "Merci. Votre message est arrivé à l'équipe Naddina.",
   "reportSentMessage": "Votre message a été envoyé au support.",
   "supportPhoneUnavailable": "Le numéro du support n'est pas disponible.",
   "faqQuestion1": "Comment recevoir une livraison ?",
@@ -523,27 +513,6 @@
     "placeholders": {
       "reason": {
         "type": "String"
-      }
-    }
-  },
-  "@timeAgoMinutes": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@timeAgoHours": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@timeAgoDays": {
-    "placeholders": {
-      "count": {
-        "type": "int"
       }
     }
   },

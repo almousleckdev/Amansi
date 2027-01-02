@@ -4,12 +4,16 @@ import 'package:amansi_push/amansi_push.dart';
 import 'package:amansi_table_orders/amansi_table_orders.dart';
 import 'package:amansi_table_orders/testing.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vendor_app/features/account/data/business_status.dart';
 import 'package:vendor_app/features/account/data/vendor_account.dart';
 import 'package:vendor_app/features/account/data/vendor_permission.dart';
+import 'package:vendor_app/features/orders/presentation/providers/order_board_provider.dart';
+import 'package:vendor_app/features/restaurant/presentation/widgets/today_figures.dart';
 import 'package:vendor_app/features/table_service/data/visit_outcome.dart';
 import 'package:vendor_app/features/table_service/presentation/screens/table_visit_screen.dart';
+import 'package:vendor_app/features/table_service/presentation/widgets/taken_table_card.dart';
 
 import '../../support/test_bookings.dart';
 import '../../support/test_orders.dart';
@@ -112,9 +116,29 @@ void main() {
 
     expect(find.text('2 / 3'), findsOneWidget);
     expect(find.text('À encaisser : 5\u202f500 FCFA'), findsOneWidget);
-    expect(find.text('Libre'), findsOneWidget);
-    expect(find.text('2 places'), findsOneWidget);
     expect(find.text('Prête à libérer'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Tables libres'), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.text('1 table, 2 places'), findsOneWidget);
+    expect(find.text('2 places'), findsOneWidget);
+  }, variant: phones);
+
+  testWidgets('the tables with customers fill the width, the one to confirm first', (tester) async {
+    app.bookingSetup.tables = [testDiningTable(1), testDiningTable(2), testDiningTable(3)];
+    app.tables.visits = [
+      testVisit(1, orders: [order('T1', status: TableOrderStatus.served)]),
+      testVisit(3, orders: [order('T3')]),
+    ];
+    await openRoom(tester);
+
+    final cards = tester.widgetList<TakenTableCard>(find.byType(TakenTableCard));
+    expect([for (final card in cards) card.visit.tableNumber], [3, 1]);
+    final widths = {for (final card in cards) tester.getSize(find.byWidget(card)).width};
+    final fills = {
+      for (final card in cards)
+        tester.getSize(find.descendant(of: find.byWidget(card), matching: find.byType(AmansiSectionCard))).width,
+    };
+    expect(widths, hasLength(1));
+    expect(fills, widths);
   }, variant: phones);
 
   testWidgets('collecting cash gives the change, then the table can be freed', (tester) async {
@@ -135,7 +159,7 @@ void main() {
     await tap(tester, button('Libérer la table'));
     await tap(tester, find.text('Libérer la table').last);
     expect(app.tables.actions.last, 'free visit1');
-    expect(find.text('Libre'), findsOneWidget);
+    expect(find.text('Tables libres'), findsOneWidget);
     await letMessageGo(tester);
   }, variant: phones);
 
@@ -251,6 +275,36 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(TableVisitScreen), findsOneWidget);
+  });
+
+  testWidgets('a table that wants to pay in cash stands out, in the room and on its page', (tester) async {
+    app.bookingSetup.tables = [testDiningTable(1), testDiningTable(2)];
+    app.tables.visits = [
+      testVisit(1, orders: [order('T1', status: TableOrderStatus.served)], cashAsked: true),
+      testVisit(2, orders: [order('T2', status: TableOrderStatus.served)], payingInApp: true),
+    ];
+    await openRoom(tester);
+    expect(find.text('Veut payer en espèces'), findsOneWidget);
+    expect(find.text("Paie dans l'application"), findsOneWidget);
+    await tap(tester, find.text('Table 1'));
+
+    expect(find.text('Veut payer en espèces'), findsOneWidget);
+  }, variant: phones);
+
+  testWidgets('collecting cash refreshes the money of the day', (tester) async {
+    app.bookingSetup.tables = [testDiningTable(1)];
+    app.tables.visits = [
+      testVisit(1, orders: [order('T1', status: TableOrderStatus.served)]),
+    ];
+    await app.open(tester);
+    await tap(tester, find.text('Restaurant'));
+    final asked = app.money.salesPeriods.length;
+    expect(asked, greaterThan(0));
+    final container = ProviderScope.containerOf(tester.element(find.byType(TodayFigures)));
+    await container.read(orderBoardProvider.notifier).changeTable((tables) async {});
+    await tester.pumpAndSettle();
+
+    expect(app.money.salesPeriods.length, greaterThan(asked));
   });
 
   testWidgets('large letters fit a small phone', (tester) async {

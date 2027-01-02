@@ -1,5 +1,6 @@
 package com.amansi.cartordering.interfaces;
 
+import com.amansi.cartordering.application.CashDeskService;
 import com.amansi.cartordering.application.TableCashService;
 import com.amansi.identityinfrastructure.infrastructure.AuthenticatedActorContext;
 import com.amansi.platform.api.ReasonRequest;
@@ -23,10 +24,12 @@ import java.util.UUID;
 @RequestMapping("/api/v1/vendor")
 public class VendorCashController {
 
+    private final CashDeskService desk;
     private final TableCashService cash;
     private final Clock clock;
 
-    public VendorCashController(TableCashService cash, Clock clock) {
+    public VendorCashController(CashDeskService desk, TableCashService cash, Clock clock) {
+        this.desk = desk;
         this.cash = cash;
         this.clock = clock;
     }
@@ -34,7 +37,7 @@ public class VendorCashController {
     @PostMapping("/table-visits/{visitId}/cash")
     public CashCollectionResponse collect(@PathVariable UUID visitId, @Valid @RequestBody CollectCashRequest request) {
         var tendered = request.tendered();
-        return CashCollectionResponse.from(cash.collect(
+        return CashCollectionResponse.from(desk.collect(
             currentStaff(), visitId, request.amount().toMoney(), tendered == null ? null : tendered.toMoney(), request.requestId()));
     }
 

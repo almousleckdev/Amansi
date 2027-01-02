@@ -25,6 +25,7 @@ class OccasionTile extends StatelessWidget {
       child: AmansiTappable(
         onTap: onTap,
         child: Container(
+          alignment: AlignmentDirectional.topStart,
           padding: const EdgeInsets.all(AmansiSpacing.m),
           decoration: BoxDecoration(
             color: selected

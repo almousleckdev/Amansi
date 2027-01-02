@@ -14,7 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vendor_app/app/app.dart';
 import 'package:vendor_app/core/chat/vendor_chat_overrides.dart';
-import 'package:vendor_app/core/config/env_config.dart';
+import 'package:amansi_env_config/amansi_env_config.dart';
 import 'package:vendor_app/core/providers/device_place_providers.dart';
 import 'package:vendor_app/core/providers/document_picker_provider.dart';
 import 'package:vendor_app/core/providers/env_config_provider.dart';

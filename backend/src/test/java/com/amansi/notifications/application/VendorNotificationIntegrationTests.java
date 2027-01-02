@@ -164,5 +164,12 @@ class VendorNotificationIntegrationTests extends PostgresIntegrationTest {
             return null;
         });
         assertThat(as(otherRestaurant, () -> notifications.unreadCount())).isZero();
+
+        as(chezAwa, () -> {
+            notifications.clear();
+            return null;
+        });
+        assertThat(as(chezAwa, () -> notifications.pageOf(PageRequest.of(0, 20, 50)).total())).isZero();
+        assertThat(as(otherRestaurant, () -> notifications.pageOf(PageRequest.of(0, 20, 50)).total())).isEqualTo(1);
     }
 }

@@ -3368,7 +3368,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Cette table vient de changer. L\'écran est à jour.';
 
   @override
-  String get tableFree => 'Libre';
+  String get freeTablesTitle => 'Tables libres';
 
   @override
   String get tableToConfirm => 'À confirmer';
@@ -3541,6 +3541,28 @@ class AppLocalizationsFr extends AppLocalizations {
   String leftUnpaidMessage(String amount) {
     return '$amount ne seront pas encaissés. Dites pourquoi.';
   }
+
+  @override
+  String notificationTableCashAskedTitle(String number) {
+    return 'Table $number veut payer en espèces';
+  }
+
+  @override
+  String get notificationTableCashAskedMessage => 'Allez encaisser à la table.';
+
+  @override
+  String notificationTableBillPaidTitle(String number) {
+    return 'Table $number a payé';
+  }
+
+  @override
+  String get notificationTableBillPaidMessage => 'Payé dans l\'application.';
+
+  @override
+  String get tableWantsToPayCash => 'Veut payer en espèces';
+
+  @override
+  String get tablePayingInApp => 'Paie dans l\'application';
 
   @override
   String notificationNewTableOrderTitle(String number) {

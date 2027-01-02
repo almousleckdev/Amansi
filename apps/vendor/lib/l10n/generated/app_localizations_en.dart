@@ -140,7 +140,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String kitchenTab(int count) {
-    return 'In the kitchen $count';
+    return 'Kitchen $count';
   }
 
   @override
@@ -3330,7 +3330,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'This table just changed. The screen is up to date.';
 
   @override
-  String get tableFree => 'Free';
+  String get freeTablesTitle => 'Free tables';
 
   @override
   String get tableToConfirm => 'To confirm';
@@ -3501,6 +3501,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String leftUnpaidMessage(String amount) {
     return '$amount will not be collected. Say why.';
   }
+
+  @override
+  String notificationTableCashAskedTitle(String number) {
+    return 'Table $number wants to pay in cash';
+  }
+
+  @override
+  String get notificationTableCashAskedMessage =>
+      'Go and collect at the table.';
+
+  @override
+  String notificationTableBillPaidTitle(String number) {
+    return 'Table $number has paid';
+  }
+
+  @override
+  String get notificationTableBillPaidMessage => 'Paid in the app.';
+
+  @override
+  String get tableWantsToPayCash => 'Wants to pay in cash';
+
+  @override
+  String get tablePayingInApp => 'Paying in the app';
 
   @override
   String notificationNewTableOrderTitle(String number) {

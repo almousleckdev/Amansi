@@ -1,3 +1,4 @@
+import 'package:amansi_env_config/amansi_env_config.dart';
 import 'package:amansi_external_links/amansi_external_links.dart';
 import 'package:flutter/widgets.dart';
 
@@ -11,6 +12,11 @@ class AppLinks {
     required this.supportEmail,
     required this.openLink,
   });
+
+  AppLinks.of(EnvConfig environment, {required this.openLink})
+    : websiteUrl = environment.websiteUrl,
+      supportPhone = environment.supportPhone,
+      supportEmail = environment.supportEmail;
 
   final String websiteUrl;
   final String supportPhone;

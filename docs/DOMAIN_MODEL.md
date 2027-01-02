@@ -309,6 +309,13 @@ Approved 2027-01-01, `docs/superpowers/specs/2027-01-01-table-orders-and-cash-de
 - `CASH_COLLECT`: Owner and Manager always, Staff only when the Owner switches it on (`vendormanagement.cash_policy`).
 - Freeing a table is refused while an order is under way, a payment is pending or cash is due. "Left unpaid" closes the
   visit with a reason and is never counted as a sale.
+- A **TableBillPayment** (V122, `docs/superpowers/specs/2027-01-02-paying-at-the-end-of-a-table-design.md`) pays in the app
+  everything due on a visit once all accepted dishes are served. One can be open per visit, for 15 minutes; its orders
+  become `APP` orders only when it succeeds. Recording cash first cancels it with the payment provider; a payment that
+  arrives after that is refunded in full. A customer can also ask to pay in cash: the restaurant is alerted and alone
+  records the money.
+- The sales a restaurant sees (`TenantSalesReports`) count a cash order once its cash is recorded, and no longer once it is
+  corrected.
 - Cash never enters a balance, payout or sales figure of Naddina: those queries read `APP` orders only. Table orders do
   not count as a first order, nor for referrals, reviews, tips, dispatch, calls or chat.
 

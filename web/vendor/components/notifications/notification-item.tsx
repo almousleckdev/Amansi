@@ -21,6 +21,8 @@ const ICONS: Record<string, typeof Bell> = {
   NEW_TABLE_ORDER: Utensils,
   TABLE_ORDER_CANCELLED_BY_CUSTOMER: CircleAlert,
   TABLE_ORDER_UNANSWERED: CircleAlert,
+  TABLE_CASH_ASKED: Wallet,
+  TABLE_BILL_PAID: Wallet,
   BOOKING_CHANGED_BY_CUSTOMER: CalendarCheck,
   BOOKING_CANCELLED_BY_CUSTOMER: CalendarX,
   BOOKING_STILL_WAITING: CalendarCheck,

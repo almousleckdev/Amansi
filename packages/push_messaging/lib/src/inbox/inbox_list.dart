@@ -15,6 +15,7 @@ class InboxList<T> extends StatefulWidget {
     required this.onOpen,
     required this.onLoadMore,
     required this.onShown,
+    required this.onRefresh,
   });
 
   final PagedList<InboxNotification<T>> state;
@@ -23,6 +24,7 @@ class InboxList<T> extends StatefulWidget {
   final void Function(InboxNotification<T> notification) onOpen;
   final VoidCallback onLoadMore;
   final VoidCallback onShown;
+  final Future<void> Function() onRefresh;
 
   @override
   State<InboxList<T>> createState() => _InboxListState<T>();
@@ -57,18 +59,22 @@ class _InboxListState<T> extends State<InboxList<T>> {
         if (scroll.metrics.extentAfter < _loadMoreThreshold) widget.onLoadMore();
         return false;
       },
-      child: ListView.separated(
-        padding: EdgeInsets.zero,
-        itemCount: items.length,
-        separatorBuilder: (_, _) => const AmansiDivider(),
-        itemBuilder: (context, index) {
-          final notification = items[index];
-          return widget.tileOf(
-            notification,
-            unread: !notification.read && !_opened.contains(notification.id),
-            onTap: () => _open(notification),
-          );
-        },
+      child: AmansiRefreshableList.slivers(
+        onRefresh: widget.onRefresh,
+        slivers: [
+          SliverList.separated(
+            itemCount: items.length,
+            separatorBuilder: (_, _) => const AmansiDivider(),
+            itemBuilder: (context, index) {
+              final notification = items[index];
+              return widget.tileOf(
+                notification,
+                unread: !notification.read && !_opened.contains(notification.id),
+                onTap: () => _open(notification),
+              );
+            },
+          ),
+        ],
       ),
     );
   }

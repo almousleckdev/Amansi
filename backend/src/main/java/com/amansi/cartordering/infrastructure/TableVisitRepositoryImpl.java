@@ -13,6 +13,7 @@ import org.springframework.stereotype.Repository;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
@@ -24,7 +25,7 @@ class TableVisitRepositoryImpl implements TableVisitRepository {
 
     private static final String SELECT = """
         select id, business_id, location_id, table_id, table_number, customer_id, business_display_name, location_name,
-               party_size, opened_at, closed_at, outcome, unpaid_minor_units, close_reason, closed_by
+               party_size, opened_at, cash_asked_at, closed_at, outcome, unpaid_minor_units, close_reason, closed_by
         from cartordering.table_visit
         """;
 
@@ -112,6 +113,16 @@ class TableVisitRepositoryImpl implements TableVisitRepository {
     }
 
     @Override
+    public void askForCash(UUID visitId, Instant now) {
+        jdbc.update("update cartordering.table_visit set cash_asked_at = ? where id = ?", Timestamp.from(now), visitId);
+    }
+
+    @Override
+    public void forgetCashRequest(UUID visitId) {
+        jdbc.update("update cartordering.table_visit set cash_asked_at = null where id = ?", visitId);
+    }
+
+    @Override
     public void close(TableVisit visit) {
         var closing = Objects.requireNonNull(visit.closing());
         jdbc.update("""
@@ -129,6 +140,7 @@ class TableVisitRepositoryImpl implements TableVisitRepository {
 
     private static TableVisit mapRow(ResultSet rs, int rowNum) throws SQLException {
         var closedAt = rs.getTimestamp("closed_at");
+        var cashAskedAt = rs.getTimestamp("cash_asked_at");
         var closing = closedAt == null ? null : new VisitClosing(
             closedAt.toInstant(), TableVisitOutcome.valueOf(rs.getString("outcome")), rs.getLong("unpaid_minor_units"),
             rs.getString("close_reason"), rs.getObject("closed_by", UUID.class));
@@ -136,6 +148,7 @@ class TableVisitRepositoryImpl implements TableVisitRepository {
             rs.getObject("id", UUID.class), rs.getObject("business_id", UUID.class),
             rs.getObject("location_id", UUID.class), rs.getObject("table_id", UUID.class), rs.getInt("table_number"),
             rs.getObject("customer_id", UUID.class), rs.getString("business_display_name"), rs.getString("location_name"),
-            rs.getInt("party_size"), rs.getTimestamp("opened_at").toInstant(), closing);
+            rs.getInt("party_size"), rs.getTimestamp("opened_at").toInstant(),
+            cashAskedAt == null ? null : cashAskedAt.toInstant(), closing);
     }
 }

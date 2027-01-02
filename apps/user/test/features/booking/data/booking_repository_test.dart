@@ -77,7 +77,7 @@ void main() {
       'total': 1,
     };
 
-    final bookings = await repository.list('loc-1');
+    final bookings = (await repository.page(locationId: 'loc-1')).items;
 
     expect(adapter.method, 'GET');
     expect(adapter.path, '/api/v1/customer/bookings');

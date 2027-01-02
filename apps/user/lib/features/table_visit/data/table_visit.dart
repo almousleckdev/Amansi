@@ -1,6 +1,7 @@
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_table_orders/amansi_table_orders.dart';
 
+import 'open_table_payment.dart';
 import 'visited_restaurant.dart';
 
 class TableVisit {
@@ -14,6 +15,9 @@ class TableVisit {
     required this.dueInCash,
     required this.paid,
     this.closedAt,
+    this.canPay = false,
+    this.openPayment,
+    this.cashAskedAt,
   });
 
   factory TableVisit.fromJson(Map<String, dynamic> json) => TableVisit(
@@ -29,6 +33,12 @@ class TableVisit {
     orders: TableOrder.listFromJson(json['orders']),
     dueInCash: MoneyDto.fromJson(json['dueInCash'] as Map<String, dynamic>),
     paid: MoneyDto.fromJson(json['paid'] as Map<String, dynamic>),
+    canPay: json['canPay'] as bool? ?? false,
+    openPayment: OpenTablePayment.maybeFromJson(json['openPayment']),
+    cashAskedAt: switch (json['cashAskedAt']) {
+      final String value => DateTime.parse(value),
+      _ => null,
+    },
   );
 
   final String id;
@@ -40,8 +50,13 @@ class TableVisit {
   final List<TableOrder> orders;
   final MoneyDto dueInCash;
   final MoneyDto paid;
+  final bool canPay;
+  final OpenTablePayment? openPayment;
+  final DateTime? cashAskedAt;
 
   bool get isOpen => closedAt == null;
+
+  bool get waitsForCash => canPay && cashAskedAt != null;
 
   TableOrder? get toPay => orders.where((order) => order.status == TableOrderStatus.pendingPayment).lastOrNull;
 

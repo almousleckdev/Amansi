@@ -47,6 +47,13 @@ class PaymentSystemRepositoryImpl implements PaymentSystemRepository {
     }
 
     @Override
+    public Optional<Payment> findByOrderId(UUID orderId) {
+        return admin.query("select " + PaymentRows.COLUMNS + " from paymentscommission.payment where order_id = ?",
+                PaymentRows::map, orderId)
+            .stream().findFirst();
+    }
+
+    @Override
     public void save(Payment payment) {
         var affected = admin.update("""
             update paymentscommission.payment

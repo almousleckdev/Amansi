@@ -1,6 +1,7 @@
 import 'package:amansi_table_orders/amansi_table_orders.dart';
 import 'package:amansi_table_orders/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vendor_app/features/table_service/data/dining_room.dart';
 import 'package:vendor_app/features/table_service/data/room_table_state.dart';
 import 'package:vendor_app/features/table_service/data/table_visit.dart';
 import 'package:vendor_app/features/table_service/data/visit_outcome.dart';
@@ -27,6 +28,23 @@ void main() {
     expect(stateOf([order('a', TableOrderStatus.served)]), RoomTableState.toCollect);
     expect(stateOf([order('a', TableOrderStatus.served, paid: true)]), RoomTableState.readyToFree);
     expect(stateOf([order('a', TableOrderStatus.rejected)]), RoomTableState.readyToFree);
+  });
+
+  test('a customer who waits to pay comes right after the orders to confirm', () {
+    final served = [order('a', TableOrderStatus.served)];
+    final room = DiningRoom(
+      takesOrders: true,
+      tables: const [],
+      visits: [
+        testVisit(1, orders: served),
+        testVisit(2, orders: [order('b', TableOrderStatus.preparing)]),
+        testVisit(3, orders: served, payingInApp: true),
+        testVisit(4, orders: served, cashAsked: true),
+        testVisit(5, orders: [order('c', TableOrderStatus.placed)]),
+      ],
+    );
+
+    expect([for (final visit in room.takenTables) visit.tableNumber], [5, 4, 2, 1, 3]);
   });
 
   test('the cash suggestions start with the exact amount and only go up', () {

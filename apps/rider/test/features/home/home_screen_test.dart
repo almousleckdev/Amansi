@@ -19,12 +19,14 @@ import 'package:rider_app/features/dispatch/data/presence_dto.dart';
 import 'package:rider_app/features/dispatch/presentation/providers/location_problem.dart';
 import 'package:rider_app/features/dispatch/presentation/providers/location_problem_provider.dart';
 import 'package:rider_app/features/home/presentation/screens/home_screen.dart';
-import 'package:rider_app/features/home/presentation/widgets/chat_bell.dart';
 
 import '../../support/dispatch_json.dart';
 import '../../support/fake_driver_map.dart';
 import '../../support/rider_test_app.dart';
 import '../../support/test_formats.dart';
+
+Finder _bell(AmansiIconData icon) =>
+    find.byWidgetPredicate((widget) => widget is AmansiNotificationBell && widget.icon == icon);
 
 void main() {
   late RiderTestApp app;
@@ -48,7 +50,7 @@ void main() {
     await app.pump(tester, const HomeScreen());
     await settle(tester);
 
-    await tester.tap(find.byType(ChatBell));
+    await tester.tap(_bell(AmansiIcons.chat));
     await settle(tester);
     await settle(tester);
 
@@ -61,14 +63,14 @@ void main() {
     await app.pump(tester, const HomeScreen());
     await settle(tester);
 
-    expect(find.descendant(of: find.byKey(ChatBell.badgeKey), matching: find.text('5')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(HomeScreen.chatBadgeKey), matching: find.text('5')), findsOneWidget);
   });
 
   testWidgets('the chat button shows no badge when nothing is unread', (tester) async {
     await app.pump(tester, const HomeScreen());
     await settle(tester);
 
-    expect(find.byKey(ChatBell.badgeKey), findsNothing);
+    expect(find.byKey(HomeScreen.chatBadgeKey), findsNothing);
   });
 
   testWidgets('the refresh button reloads the presence, the offer and the delivery', (tester) async {
@@ -418,15 +420,18 @@ void main() {
   testWidgets('the bell shows how many notifications are unread and opens them', (tester) async {
     await app.pump(tester, const HomeScreen());
     await settle(tester);
-    expect(find.byKey(AmansiNotificationBell.badgeKey), findsNothing);
+    expect(find.byKey(AmansiNotificationBell.defaultBadgeKey), findsNothing);
 
     final unread = RiderTestApp();
     unread.notifications.unread = 2;
     await unread.pump(tester, const HomeScreen());
     await settle(tester);
-    expect(find.descendant(of: find.byKey(AmansiNotificationBell.badgeKey), matching: find.text('2')), findsOneWidget);
+    expect(
+      find.descendant(of: find.byKey(AmansiNotificationBell.defaultBadgeKey), matching: find.text('2')),
+      findsOneWidget,
+    );
 
-    await tester.tap(find.byType(AmansiNotificationBell));
+    await tester.tap(_bell(AmansiIcons.notifications));
     await settle(tester);
     await settle(tester);
 

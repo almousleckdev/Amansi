@@ -9,5 +9,5 @@ import org.jspecify.annotations.Nullable;
 import java.util.List;
 
 public record VendorTableVisit(
-    TableVisit visit, TableBill bill, List<CashCollection> cash, @Nullable CustomerSummary customer) {
+    TableVisit visit, TableBill bill, boolean payingInApp, List<CashCollection> cash, @Nullable CustomerSummary customer) {
 }

@@ -16,6 +16,8 @@ TableVisit testVisit(
   VisitOutcome? outcome,
   String? closeReason,
   int unpaid = 0,
+  bool cashAsked = false,
+  bool payingInApp = false,
 }) {
   int sum(bool Function(TableOrder order) counts) =>
       orders.where(counts).fold(0, (total, order) => total + order.total.amountMinorUnits);
@@ -36,5 +38,7 @@ TableVisit testVisit(
     outcome: outcome,
     closeReason: closeReason,
     unpaid: unpaid,
+    cashAskedAt: cashAsked ? noon : null,
+    payingInApp: payingInApp,
   );
 }

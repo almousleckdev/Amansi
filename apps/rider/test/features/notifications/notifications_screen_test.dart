@@ -3,6 +3,7 @@ import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rider_app/app/rider_tab.dart';
 import 'package:rider_app/app/rider_tab_provider.dart';
+import 'package:amansi_push/amansi_push.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rider_app/features/notifications/data/notification_page_dto.dart';
@@ -86,18 +87,13 @@ void main() {
 
     expect(find.text('Nouvelle livraison disponible'), findsOneWidget);
     expect(find.text('Restaurant Le Jardin • 2,4 km'), findsOneWidget);
-    expect(find.text('Il y a 5 min'), findsOneWidget);
     expect(find.text('Gain ajouté'), findsOneWidget);
     expect(find.text('Livraison #AMS-4587 • ${frenchAmount(1850)}'), findsOneWidget);
-    expect(find.text('Il y a 2 h'), findsOneWidget);
     expect(find.text('Paiement reçu'), findsOneWidget);
     expect(find.text('${frenchAmount(5000)} envoyé sur votre compte'), findsOneWidget);
-    expect(find.text('Il y a 1 jour'), findsOneWidget);
     expect(find.text('Retrait refusé'), findsOneWidget);
     expect(find.text('Compte invalide'), findsOneWidget);
-    expect(find.text('À l\'instant'), findsOneWidget);
     expect(find.text('Notification'), findsOneWidget);
-    expect(find.text('Il y a 3 jours'), findsOneWidget);
   });
 
   testWidgets('tells the driver when Naddina assigned a delivery or unlocked a delivery code', (tester) async {
@@ -127,6 +123,24 @@ void main() {
     expect(find.text('Ouvrez l\'app pour recevoir des commandes.'), findsOneWidget);
   });
 
+  testWidgets('the rider clears the list once they confirm', (tester) async {
+    app.notifications.pages[0] = NotificationPageDto.fromJson(
+      notificationPageJson([notificationJson()]),
+      NotificationType.tryParse,
+    );
+    await open(tester);
+
+    await tester.tap(find.byTooltip('Tout effacer'));
+    await settle(tester);
+    await tester.tap(find.text('Tout effacer'));
+    await settle(tester);
+    await settle(tester);
+
+    expect(app.notifications.calls, contains('clear'));
+    expect(find.text('Nouvelle livraison disponible'), findsNothing);
+    expect(find.byTooltip('Tout effacer'), findsNothing);
+  });
+
   testWidgets('opening the screen marks everything as read', (tester) async {
     app.notifications.unread = 3;
     app.notifications.pages[0] = NotificationPageDto.fromJson(
@@ -154,7 +168,7 @@ void main() {
       ]);
     await open(tester);
 
-    await tester.drag(find.byType(ListView), const Offset(0, -9000));
+    await tester.drag(find.byType(InboxList<NotificationType>), const Offset(0, -9000));
     await settle(tester);
     await settle(tester);
 
@@ -171,7 +185,6 @@ void main() {
     await settle(tester);
 
     expect(find.text('New delivery available'), findsOneWidget);
-    expect(find.text('5 min ago'), findsOneWidget);
   });
 
   testWidgets('leaving before the notifications are marked as read does not fail', (tester) async {

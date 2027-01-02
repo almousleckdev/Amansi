@@ -25,7 +25,7 @@ public class StorefrontSeed {
             truncate paymentscommission.payment_webhook_event, paymentscommission.payment, paymentscommission.tip,
                 promotions.coupon_gift, promotions.coupon_redemption, promotions.promotion_application, promotions.promotion_location, promotions.promotion_item,
                 promotions.coupon, promotions.promotion, promotions.campaign,
-                cartordering.order_discount, cartordering.order_line_option, cartordering.order_line, cartordering.cash_reversal,
+                cartordering.order_discount, cartordering.order_line_option, cartordering.order_line, cartordering.table_bill_payment_order, cartordering.table_bill_payment, cartordering.cash_reversal,
                 cartordering.cash_collection_order, cartordering.cash_collection, cartordering.orders, cartordering.table_visit,
                 cartordering.cart_line_option, cartordering.cart_line, cartordering.cart,
                 vendormanagement.table_service, vendormanagement.cash_policy,

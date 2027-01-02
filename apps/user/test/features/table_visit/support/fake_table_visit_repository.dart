@@ -1,5 +1,7 @@
 import 'package:amansi_network/amansi_network.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_table_orders/amansi_table_orders.dart';
+import 'package:user_app/features/table_visit/data/open_table_payment.dart';
 import 'package:user_app/features/table_visit/data/table_order_request.dart';
 import 'package:user_app/features/table_visit/data/table_visit.dart';
 import 'package:user_app/features/table_visit/data/table_visit_repository.dart';
@@ -11,6 +13,7 @@ class FakeTableVisitRepository implements TableVisitRepository {
   final List<TableVisit> visits = [];
   final List<TableOrderRequest> sent = [];
   final List<String> cancelled = [];
+  final List<String> calls = [];
   ApiException? failure;
   String? tableCode;
   int? partySize;
@@ -67,5 +70,40 @@ class FakeTableVisitRepository implements TableVisitRepository {
     if (failure case final failure?) throw failure;
     cancelled.add(orderId);
     return _keep(testVisit());
+  }
+
+  @override
+  Future<TableVisit> startPayment(String visitId, MoneyDto expectedTotal) async {
+    calls.add('pay:${expectedTotal.amountMinorUnits}');
+    if (failure case final failure?) throw failure;
+    final visit = await find(visitId);
+    return _keep(
+      testVisit(
+        orders: visit.orders,
+        due: expectedTotal.amountMinorUnits,
+        canPay: true,
+        payment: OpenTablePayment(id: 'bill-1', amount: expectedTotal, deadline: DateTime.utc(2026, 1, 1, 0, 15)),
+      ),
+    );
+  }
+
+  @override
+  Future<TableVisit> cancelPayment(String visitId) async {
+    calls.add('cancelPayment');
+    return _replace(visitId, cashAsked: false);
+  }
+
+  @override
+  Future<TableVisit> askToPayInCash(String visitId) async {
+    calls.add('cash');
+    if (failure case final failure?) throw failure;
+    return _replace(visitId, cashAsked: true);
+  }
+
+  Future<TableVisit> _replace(String visitId, {required bool cashAsked}) async {
+    final visit = await find(visitId);
+    return _keep(
+      testVisit(orders: visit.orders, due: visit.dueInCash.amountMinorUnits, canPay: true, cashAsked: cashAsked),
+    );
   }
 }

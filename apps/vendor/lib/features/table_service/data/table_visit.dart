@@ -22,6 +22,8 @@ class TableVisit {
     this.outcome,
     this.closeReason,
     this.unpaid = 0,
+    this.cashAskedAt,
+    this.payingInApp = false,
   });
 
   factory TableVisit.fromJson(Map<String, dynamic> json) => TableVisit(
@@ -38,6 +40,11 @@ class TableVisit {
     closeReason: json['closeReason'] as String?,
     unpaid: (json['unpaidMinorUnits'] as num).toInt(),
     customer: OrderCustomer.maybeFromJson(json['customer']),
+    cashAskedAt: switch (json['cashAskedAt']) {
+      final String value => DateTime.parse(value),
+      _ => null,
+    },
+    payingInApp: json['payingInApp'] as bool? ?? false,
     orders: TableOrder.listFromJson(json['orders']),
     dueInCash: MoneyDto.fromJson(json['dueInCash'] as Map<String, dynamic>),
     paid: MoneyDto.fromJson(json['paid'] as Map<String, dynamic>),
@@ -56,6 +63,8 @@ class TableVisit {
   final VisitOutcome? outcome;
   final String? closeReason;
   final int unpaid;
+  final DateTime? cashAskedAt;
+  final bool payingInApp;
   final OrderCustomer? customer;
   final List<TableOrder> orders;
   final MoneyDto dueInCash;
@@ -78,8 +87,9 @@ class TableVisit {
   );
 
   RoomTableState get state {
-    if (!isOpen) return RoomTableState.free;
     if (_has((status) => status == TableOrderStatus.placed)) return RoomTableState.toConfirm;
+    if (payingInApp) return RoomTableState.payingInApp;
+    if (isOpen && owesCash && cashAskedAt != null) return RoomTableState.wantsToPayCash;
     if (_has((status) => status.isInKitchen)) return RoomTableState.cooking;
     return owesCash ? RoomTableState.toCollect : RoomTableState.readyToFree;
   }

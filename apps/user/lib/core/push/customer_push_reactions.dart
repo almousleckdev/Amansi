@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/booking/presentation/screens/booking_screen.dart';
-import '../../features/notifications/presentation/providers/notifications_provider.dart';
+import '../../features/notifications/presentation/providers/notification_list_provider.dart';
 import '../../features/notifications/presentation/providers/unread_count_provider.dart';
 import '../../features/notifications/presentation/screens/notifications_screen.dart';
 import '../../features/orders/presentation/providers/active_order_id_provider.dart';
@@ -50,7 +50,7 @@ class CustomerPushReactions {
     final card = OrderProgressCard.ofPush(push.data);
     if (card != null) unawaited(ref.read(orderProgressDisplayProvider).show(card));
     ref.invalidate(unreadCountProvider);
-    ref.invalidate(notificationsProvider);
+    ref.invalidate(notificationListProvider);
     ref.invalidate(activeOrderIdProvider);
     ref.invalidate(openTableVisitsProvider);
     ref.invalidate(tableVisitProvider);

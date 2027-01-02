@@ -8,6 +8,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  amansi_env_config:
+    dependency: "direct main"
+    description:
+      path: "../env_config"
+      relative: true
+    source: path
+    version: "0.1.0"
   amansi_external_links:
     dependency: "direct main"
     description:

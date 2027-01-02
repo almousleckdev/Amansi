@@ -4,6 +4,7 @@ import 'package:amansi_network/amansi_network.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/network_providers.dart';
+import '../../../restaurant/presentation/providers/day_figures_provider.dart';
 import '../../../table_service/data/table_service_repository.dart';
 import '../../../table_service/data/table_visit.dart';
 import '../../../table_service/presentation/providers/dining_room_provider.dart';
@@ -88,6 +89,7 @@ class OrderBoardController extends AutoDisposeAsyncNotifier<OrderBoard> {
     } finally {
       ref.invalidate(tableVisitProvider);
       ref.invalidate(diningRoomProvider);
+      ref.invalidate(dayFiguresProvider);
       link.close();
     }
   }

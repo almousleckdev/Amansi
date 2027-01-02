@@ -20,7 +20,7 @@ import '../../features/notifications/presentation/notification_destination.dart'
 import '../../features/notifications/presentation/open_notifications.dart';
 import '../../features/promotions/presentation/refresh_offers.dart';
 import '../../features/reviews/presentation/refresh_reviews.dart';
-import '../../features/notifications/presentation/providers/notification_list_controller.dart';
+import '../../features/notifications/presentation/providers/notification_list_provider.dart';
 import '../../features/notifications/presentation/providers/unread_count_provider.dart';
 import '../../features/orders/presentation/open_order_by_id.dart';
 import '../../features/orders/presentation/providers/order_board_provider.dart';

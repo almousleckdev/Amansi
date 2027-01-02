@@ -544,45 +544,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get partnerUpTitle => 'Devenir partenaire';
 
   @override
-  String get feedbackSendAction => 'Envoyer';
-
-  @override
-  String get feedbackIssueTitle => 'Signaler un problème';
-
-  @override
-  String get feedbackImprovementTitle => 'Suggérer une amélioration';
-
-  @override
-  String get feedbackReviewTitle => 'Noter Naddina';
-
-  @override
-  String get feedbackIssueHint => 'Décrivez ce qui s\'est mal passé';
-
-  @override
-  String get feedbackImprovementHint => 'Décrivez votre idée';
-
-  @override
-  String get feedbackReviewHint => 'Ajoutez un commentaire (facultatif)';
-
-  @override
-  String get feedbackSentMessage =>
-      'Merci. Votre message est arrivé à l\'équipe Naddina.';
-
-  @override
   String get notificationsTitle => 'Notifications';
 
   @override
   String get noNotifications => 'Aucune notification pour le moment';
-
-  @override
-  String get notificationsClearAction => 'Tout effacer';
-
-  @override
-  String get notificationsClearTitle => 'Effacer toutes les notifications ?';
-
-  @override
-  String get notificationsClearContent =>
-      'Elles disparaîtront de votre liste. Vos commandes ne changent pas.';
 
   @override
   String get notificationDetailTitle => 'Détail';
@@ -733,6 +698,22 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get notificationOpenBooking => 'Voir la réservation';
+
+  @override
+  String get myBookingsTitle => 'Mes réservations';
+
+  @override
+  String get myBookingsComing => 'À venir';
+
+  @override
+  String get myBookingsPast => 'Passées';
+
+  @override
+  String get myBookingsEmptyTitle => 'Pas encore de réservation';
+
+  @override
+  String get myBookingsEmptyMessage =>
+      'Réservez une table depuis la page d\'un restaurant.';
 
   @override
   String get bookingScreenTitle => 'Ma réservation';
@@ -2874,6 +2855,47 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get tablePayCashAtEnd =>
       'Payez en espèces au restaurant avant de partir.';
+
+  @override
+  String get tablePayTitle => 'Payer';
+
+  @override
+  String tablePayAmount(String amount) {
+    return 'Payer $amount';
+  }
+
+  @override
+  String get tableBillInAppTitle => 'Dans l\'application';
+
+  @override
+  String get tableBillInAppNote => 'Par carte, tout de suite.';
+
+  @override
+  String get tableBillCashTitle => 'En espèces';
+
+  @override
+  String get tableBillCashNote => 'Le serveur vient encaisser à votre table.';
+
+  @override
+  String get tableCallForCashAction => 'Prévenir le serveur';
+
+  @override
+  String get tableCashAskedTitle => 'Le restaurant est prévenu';
+
+  @override
+  String tableCashAskedMessage(String amount) {
+    return 'Préparez $amount en espèces. Le serveur arrive.';
+  }
+
+  @override
+  String get tablePayInAppAction => 'Payer dans l\'application';
+
+  @override
+  String get tableStillServingMessage =>
+      'Une commande n\'est pas encore servie. Vous paierez ensuite.';
+
+  @override
+  String get tableNothingDueMessage => 'Il n\'y a plus rien à payer.';
 
   @override
   String get tableAlreadyYours => 'Vous êtes déjà à cette table.';

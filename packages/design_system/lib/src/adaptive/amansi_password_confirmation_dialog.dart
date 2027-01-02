@@ -1,8 +1,7 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../forms/password_field.dart';
 import '../tokens/amansi_spacing.dart';
-import 'amansi_platform.dart';
+import 'amansi_alert_dialog.dart';
 
 Future<String?> showAmansiPasswordConfirmationDialog({
   required BuildContext context,
@@ -88,32 +87,13 @@ class _AmansiPasswordConfirmationDialogState extends State<AmansiPasswordConfirm
   );
 
   @override
-  Widget build(BuildContext context) {
-    if (isCupertinoPlatform(context)) {
-      return CupertinoAlertDialog(
-        title: Text(widget.title),
-        content: Padding(padding: const EdgeInsets.only(top: AmansiSpacing.s), child: _body),
-        actions: [
-          CupertinoDialogAction(onPressed: _cancel, child: Text(widget.cancelText)),
-          CupertinoDialogAction(
-            onPressed: _canConfirm ? _confirm : null,
-            isDestructiveAction: widget.isDestructive,
-            child: Text(widget.confirmText),
-          ),
-        ],
-      );
-    }
-    return AlertDialog(
-      title: Text(widget.title),
-      content: _body,
-      actions: [
-        TextButton(onPressed: _cancel, child: Text(widget.cancelText)),
-        TextButton(
-          onPressed: _canConfirm ? _confirm : null,
-          style: widget.isDestructive ? TextButton.styleFrom(foregroundColor: Colors.red) : null,
-          child: Text(widget.confirmText),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => AmansiAlertDialog(
+    title: widget.title,
+    content: _body,
+    cancelText: widget.cancelText,
+    confirmText: widget.confirmText,
+    onCancel: _cancel,
+    onConfirm: _canConfirm ? _confirm : null,
+    isDestructive: widget.isDestructive,
+  );
 }
