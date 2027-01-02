@@ -26,20 +26,24 @@ abstract class JdbcOrderReports implements OrderReportRepository {
     static final String OPEN = "o.status not in ('CANCELLED', 'REJECTED')";
     static final String CLOSED = "o.status in ('CANCELLED', 'REJECTED')";
     static final String PAID_IN_APP = "o.payment_method = 'APP' and o.paid_at is not null";
-    static final String PAID_IN_PERIOD = PAID_IN_APP + " and o.paid_at >= :start and o.paid_at < :end";
+    static final String PAID_IN_APP_OR_CASH = "o.paid_at is not null";
     private static final String UTC_DAY = "(o.paid_at at time zone 'UTC')::date";
-    private static final String FIRST_ORDERS = """
-        select o.customer_id, min(o.paid_at) as first_at
-        from cartordering.orders o
-        where %s and %s
-        group by o.customer_id
-        """.formatted(PAID_IN_APP, OPEN);
+    private static final String IN_PERIOD = " and o.paid_at >= :start and o.paid_at < :end";
     private static final List<String> FREQUENCY_LABELS = List.of("1", "2", "3-4", "5+");
 
     final NamedParameterJdbcTemplate jdbc;
+    final String paidInPeriod;
+    private final String firstOrders;
 
-    JdbcOrderReports(JdbcTemplate jdbc) {
+    JdbcOrderReports(JdbcTemplate jdbc, String paid) {
         this.jdbc = new NamedParameterJdbcTemplate(jdbc);
+        this.paidInPeriod = paid + IN_PERIOD;
+        this.firstOrders = """
+            select o.customer_id, min(o.paid_at) as first_at
+            from cartordering.orders o
+            where %s and %s
+            group by o.customer_id
+            """.formatted(paid, OPEN);
     }
 
     static MapSqlParameterSource window(Instant start, Instant endExclusive) {
@@ -67,7 +71,7 @@ abstract class JdbcOrderReports implements OrderReportRepository {
                    coalesce(sum(o.subtotal_minor_units) filter (where %2$s), 0) as refunded_food_sales
             from cartordering.orders o
             where %3$s
-            """.formatted(OPEN, CLOSED, PAID_IN_PERIOD),
+            """.formatted(OPEN, CLOSED, paidInPeriod),
             window(start, endExclusive),
             (rs, rowNum) -> new SalesFigures(
                 rs.getLong("orders"), rs.getLong("food_sales"), rs.getLong("total"), rs.getLong("delivery_fees"),
@@ -98,7 +102,7 @@ abstract class JdbcOrderReports implements OrderReportRepository {
                 group by 1
             ) x on x.day = g.day::date
             order by g.day
-            """.formatted(OPEN, CLOSED, PAID_IN_PERIOD, UTC_DAY),
+            """.formatted(OPEN, CLOSED, paidInPeriod, UTC_DAY),
             window(period),
             (rs, rowNum) -> new DailyPoint(
                 rs.getDate("day").toLocalDate(), rs.getLong("orders"), rs.getLong("food_sales"), rs.getLong("total"),
@@ -117,7 +121,7 @@ abstract class JdbcOrderReports implements OrderReportRepository {
             group by l.product_id
             order by food_sales desc, quantity desc
             limit :limit
-            """.formatted(PAID_IN_PERIOD, OPEN),
+            """.formatted(paidInPeriod, OPEN),
             window(period).addValue("limit", limit),
             (rs, rowNum) -> new ProductSales(rs.getString("name"), rs.getLong("quantity"), rs.getLong("food_sales")));
     }
@@ -132,7 +136,7 @@ abstract class JdbcOrderReports implements OrderReportRepository {
             where %s and %s
             group by 1, 2
             order by 1, 2
-            """.formatted(PAID_IN_PERIOD, OPEN),
+            """.formatted(paidInPeriod, OPEN),
             window(period),
             (rs, rowNum) -> new HourlyCell(rs.getInt("weekday"), rs.getInt("hour"), rs.getLong("orders")));
     }
@@ -146,7 +150,7 @@ abstract class JdbcOrderReports implements OrderReportRepository {
             where %s and %s
             group by o.location_id
             order by food_sales desc
-            """.formatted(PAID_IN_PERIOD, OPEN),
+            """.formatted(paidInPeriod, OPEN),
             window(period),
             (rs, rowNum) -> new LocationSales(
                 (UUID) rs.getObject("location_id"), rs.getString("name"), rs.getLong("orders"),
@@ -162,7 +166,7 @@ abstract class JdbcOrderReports implements OrderReportRepository {
             )
             select count(*) as unique_customers, count(*) filter (where f.first_at >= :start) as new_customers
             from active a join first_orders f on f.customer_id = a.customer_id
-            """.formatted(FIRST_ORDERS, PAID_IN_PERIOD, OPEN),
+            """.formatted(firstOrders, paidInPeriod, OPEN),
             window(period),
             (rs, rowNum) -> new CustomerFigures(rs.getLong("unique_customers"), rs.getLong("new_customers")));
     }
@@ -184,7 +188,7 @@ abstract class JdbcOrderReports implements OrderReportRepository {
             left join first_orders f on f.customer_id = d.customer_id
             group by g.day
             order by g.day
-            """.formatted(FIRST_ORDERS, UTC_DAY, PAID_IN_PERIOD, OPEN),
+            """.formatted(firstOrders, UTC_DAY, paidInPeriod, OPEN),
             window(period),
             (rs, rowNum) -> new DailyCustomers(
                 rs.getDate("day").toLocalDate(), rs.getLong("new_customers"), rs.getLong("returning_customers")));
@@ -205,7 +209,7 @@ abstract class JdbcOrderReports implements OrderReportRepository {
                 group by o.customer_id
             ) c
             group by 1
-            """.formatted(PAID_IN_PERIOD, OPEN),
+            """.formatted(paidInPeriod, OPEN),
             window(period),
             rs -> {
                 counts.put(rs.getString("bucket"), rs.getLong("customers"));

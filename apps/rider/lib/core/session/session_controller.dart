@@ -4,31 +4,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/network_providers.dart';
 import '../push/push_registration_provider.dart';
 
-class SessionController extends AsyncNotifier<SessionState> {
+class SessionController extends SavedSessionController {
   @override
-  Future<SessionState> build() async {
-    final token = await ref.read(authTokenStoreProvider).readAccessToken();
-    return token == null ? SessionState.signedOut : SessionState.signedIn;
-  }
+  AuthTokenStore get tokens => ref.read(authTokenStoreProvider);
 
-  void signIn() => state = const AsyncData(SessionState.signedIn);
+  @override
+  Future<void> stopAlerts() => ref.read(pushRegistrationProvider).stop();
 
-  Future<void> signOut() async {
-    await endSession(
-      tokens: ref.read(authTokenStoreProvider),
-      stopAlerts: ref.read(pushRegistrationProvider).stop,
-      logOut: ref.read(driverAuthRepositoryProvider).logout,
-    );
-    state = const AsyncData(SessionState.signedOut);
-  }
+  @override
+  Future<void> logOut(String accessToken) => ref.read(driverAuthRepositoryProvider).logout(accessToken);
 
-  Future<void> deleteAccount(String password) async {
-    await ref.read(profileRepositoryProvider).deleteAccount(password);
-    await endSession(tokens: ref.read(authTokenStoreProvider), stopAlerts: ref.read(pushRegistrationProvider).stop);
-    state = const AsyncData(SessionState.signedOut);
-  }
+  @override
+  Future<void> eraseAccount(String password) => ref.read(profileRepositoryProvider).deleteAccount(password);
 
-  void expire() => state = const AsyncData(SessionState.signedOut);
+  void signIn() => markSignedIn();
 }
 
 final sessionProvider = AsyncNotifierProvider<SessionController, SessionState>(SessionController.new);

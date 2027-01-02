@@ -8,7 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:user_app/app/shell_providers.dart';
-import 'package:user_app/core/config/env_config.dart';
+import 'package:user_app/core/config/customer_env_config.dart';
 import 'package:user_app/core/providers/env_config_provider.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/core/widgets/error_retry_view.dart';
@@ -56,7 +56,7 @@ Widget _harness({
       ...chatTestOverrides(api: chatApi),
       ...extraOverrides,
       envConfigProvider.overrideWithValue(
-        const EnvConfig(apiBaseUrl: 'http://localhost:8080', environment: 'test', placesApiKey: 'test-key'),
+        const CustomerEnvConfig(apiBaseUrl: 'http://localhost:8080', placesApiKey: 'test-key'),
       ),
       addressRepositoryProvider.overrideWithValue(addressRepository ?? FakeAddressRepository()),
       selectedAddressStoreProvider.overrideWithValue(FakeSelectedAddressStore()),

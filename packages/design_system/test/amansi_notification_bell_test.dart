@@ -16,11 +16,14 @@ void main() {
     );
 
     await show(3);
-    expect(find.descendant(of: find.byKey(AmansiNotificationBell.badgeKey), matching: find.text('3')), findsOneWidget);
+    expect(
+      find.descendant(of: find.byKey(AmansiNotificationBell.defaultBadgeKey), matching: find.text('3')),
+      findsOneWidget,
+    );
     await tester.tap(find.byType(AmansiCircleButton));
     expect(taps, 1);
 
     await show(0);
-    expect(find.byKey(AmansiNotificationBell.badgeKey), findsNothing);
+    expect(find.byKey(AmansiNotificationBell.defaultBadgeKey), findsNothing);
   });
 }

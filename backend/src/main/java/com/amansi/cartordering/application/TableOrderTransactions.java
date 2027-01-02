@@ -2,6 +2,7 @@ package com.amansi.cartordering.application;
 
 import com.amansi.cartordering.domain.OrderReference;
 import com.amansi.cartordering.domain.TableBill;
+import com.amansi.cartordering.domain.TableBillPaymentRepository;
 import com.amansi.cartordering.domain.TableOrder;
 import com.amansi.cartordering.domain.TableOrderDraft;
 import com.amansi.cartordering.domain.TableOrderRepository;
@@ -33,15 +34,17 @@ public class TableOrderTransactions {
 
     private final TableVisitRepository visits;
     private final TableOrderRepository orders;
+    private final TableBillPaymentRepository payments;
     private final RandomGenerator random;
     private final Clock clock;
     private final ApplicationEventPublisher events;
 
     public TableOrderTransactions(
-            TableVisitRepository visits, TableOrderRepository orders, RandomGenerator random, Clock clock,
-            ApplicationEventPublisher events) {
+            TableVisitRepository visits, TableOrderRepository orders, TableBillPaymentRepository payments,
+            RandomGenerator random, Clock clock, ApplicationEventPublisher events) {
         this.visits = visits;
         this.orders = orders;
+        this.payments = payments;
         this.random = random;
         this.clock = clock;
         this.events = events;
@@ -82,6 +85,7 @@ public class TableOrderTransactions {
         }
         visit.requireOpen();
         new TableBill(orders.ofVisits(List.of(visitId))).requireRoomFor(draft.payment());
+        visits.forgetCashRequest(visitId);
         return place(visit, draft, request);
     }
 
@@ -135,20 +139,20 @@ public class TableOrderTransactions {
     @CustomerScoped
     public TableVisitView get(UUID customerId, UUID visitId) {
         var visit = visits.find(visitId).orElseThrow(() -> new ResourceNotFoundException("table visit not found"));
-        return new TableVisitView(visit, new TableBill(orders.ofVisits(List.of(visitId))), null);
+        return TableVisitViews.of(List.of(visit), orders, payments).getFirst();
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     @CustomerScoped
     public List<TableVisitView> open(UUID customerId) {
-        return TableVisitViews.of(visits.openOfCustomer(customerId), orders);
+        return TableVisitViews.of(visits.openOfCustomer(customerId), orders, payments);
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     @CustomerScoped
     public Page<TableVisitView> list(UUID customerId, PageRequest pageRequest) {
         var page = visits.ofCustomer(customerId, pageRequest);
-        return new Page<>(TableVisitViews.of(page.items(), orders), page.page(), page.size(), page.total());
+        return new Page<>(TableVisitViews.of(page.items(), orders, payments), page.page(), page.size(), page.total());
     }
 
     private static ResourceNotFoundException orderNotFound() {

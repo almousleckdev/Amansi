@@ -10,7 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:rider_app/core/calls/rider_call_overrides.dart';
 import 'package:rider_app/core/calls/rider_call_scope.dart';
 import 'package:rider_app/core/chat/rider_chat_overrides.dart';
-import 'package:rider_app/core/config/env_config.dart';
+import 'package:amansi_env_config/amansi_env_config.dart';
 import 'package:rider_app/core/providers/env_config_provider.dart';
 import 'package:rider_app/core/providers/network_providers.dart';
 

@@ -10,7 +10,7 @@ import 'app/session_host.dart';
 import 'core/calls/customer_background_messages.dart';
 import 'core/calls/customer_call_overrides.dart';
 import 'core/chat/customer_chat_overrides.dart';
-import 'core/config/env_config.dart';
+import 'core/config/customer_env_config.dart';
 import 'core/providers/env_config_provider.dart';
 import 'core/providers/network_providers.dart';
 import 'core/session/session_restarter_provider.dart';
@@ -27,7 +27,7 @@ Future<void> main() async {
   await crashReporter.configure(enabled: kReleaseMode);
   CrashReporting.install(crashReporter);
 
-  final envConfig = EnvConfig.fromDartDefines();
+  final envConfig = CustomerEnvConfig.fromDartDefines();
 
   runApp(
     SessionHost(

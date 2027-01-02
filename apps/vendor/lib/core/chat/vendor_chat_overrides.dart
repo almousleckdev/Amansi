@@ -18,10 +18,11 @@ List<Override> vendorChatOverrides() => [
     client: (ref) => ref.watch(apiClientProvider),
     serverUrl: (ref) => ref.watch(envConfigProvider).apiBaseUrl,
     selfAvatarUrl: (ref) => ref.watch(vendorAccountProvider).valueOrNull?.logoUrl,
-    onIncomingMessage: (ref, conversationId) {
-      if (!(ref.read(pushPreferenceProvider).valueOrNull ?? true)) return;
-      final language = AppLanguage.of(ref.read(localeProvider).valueOrNull).locale.languageCode;
-      ref.read(alertPresenterProvider).show(chatMessageAlert(conversationId: conversationId, language: language));
-    },
+    onIncomingMessage: (ref, conversationId) => alertIncomingMessage(
+      ref,
+      conversationId,
+      preference: pushPreferenceProvider,
+      language: AppLanguage.of(ref.read(localeProvider).valueOrNull).locale.languageCode,
+    ),
   ),
 ];

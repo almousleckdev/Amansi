@@ -42,6 +42,10 @@ public class VendorNotificationService {
         notifications.markAllRead(currentBusiness(), clock.instant());
     }
 
+    public void clear() {
+        notifications.clearAll(currentBusiness(), clock.instant());
+    }
+
     private static UUID currentBusiness() {
         return TenantContext.current().map(TenantId::value).orElseThrow(MissingTenantContextException::new);
     }

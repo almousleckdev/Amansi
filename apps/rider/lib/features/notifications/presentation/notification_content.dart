@@ -1,5 +1,6 @@
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_push/amansi_push.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../core/formatting/distance_format.dart';
@@ -7,12 +8,12 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../data/notification_dto.dart';
 import '../data/notification_type.dart';
 
-class NotificationContent {
+class NotificationContent extends InboxNotice {
   const NotificationContent({
-    required this.icon,
-    required this.color,
-    required this.title,
-    required this.body,
+    required super.icon,
+    required super.color,
+    required super.title,
+    required super.body,
     this.amount,
     this.distance,
   });
@@ -119,10 +120,6 @@ class NotificationContent {
     return NotificationContent(icon: icon, color: color, title: title, body: body, amount: amount, distance: distance);
   }
 
-  final AmansiIconData icon;
-  final Color color;
-  final String title;
-  final String body;
   final String? amount;
   final String? distance;
 

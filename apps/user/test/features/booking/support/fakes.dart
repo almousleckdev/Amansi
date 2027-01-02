@@ -1,4 +1,5 @@
 import 'package:amansi_bookings/amansi_bookings.dart';
+import 'package:amansi_network/amansi_network.dart';
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:user_app/features/booking/data/booking_repository.dart';
 import 'package:user_app/features/booking/data/booking_details.dart';
@@ -71,7 +72,9 @@ class FakeBookingRepository implements BookingRepository {
   final List<String?> requestedExclusions = [];
   final Map<String, String> cancelled = {};
   final List<String> deleted = [];
+  final List<({String? locationId, int page})> requestedPages = [];
   Exception? deleteError;
+  Exception? listError;
   Exception? confirmError;
 
   @override
@@ -100,7 +103,16 @@ class FakeBookingRepository implements BookingRepository {
   }
 
   @override
-  Future<List<BookingDto>> list(String locationId) async => bookings;
+  Future<ApiPage<BookingDto>> page({String? locationId, int page = 0, int size = 20}) async {
+    if (listError != null) throw listError!;
+    requestedPages.add((locationId: locationId, page: page));
+    return ApiPage(
+      items: bookings.skip(page * size).take(size).toList(),
+      page: page,
+      size: size,
+      total: bookings.length,
+    );
+  }
 
   @override
   Future<void> delete(String bookingId) async {

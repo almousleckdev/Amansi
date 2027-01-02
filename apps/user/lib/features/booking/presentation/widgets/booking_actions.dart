@@ -101,6 +101,7 @@ class BookingActions {
 
   void _refresh() {
     ref.invalidate(locationBookingsProvider(locationId));
+    ref.invalidate(myBookingsProvider);
     ref.invalidate(bookingProvider);
     ref.invalidate(currentBookingsProvider);
   }

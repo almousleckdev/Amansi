@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_action_runner.dart';
+import '../../../../core/network/api_error_localizer.dart';
 import '../../../../core/network/api_error_retry.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../orders/presentation/open_order_by_id.dart';
@@ -14,7 +15,7 @@ import '../../data/notification_dto.dart';
 import '../../../account/presentation/vendor_account_provider.dart';
 import '../notification_content.dart';
 import '../notification_destination.dart';
-import '../providers/notification_list_controller.dart';
+import '../providers/notification_list_provider.dart';
 import 'notification_detail_screen.dart';
 
 class NotificationsScreen extends ConsumerStatefulWidget {
@@ -26,12 +27,14 @@ class NotificationsScreen extends ConsumerStatefulWidget {
 
 class _NotificationsScreenState extends ConsumerState<NotificationsScreen> with ApiActionRunner {
   void _open(NotificationDto notification) {
-    if (notification.params['orderId'] case final orderId?) {
+    final type = notification.type;
+    final orderId = notification.params['orderId'];
+    if (type != null && type.isAboutAnOrder && orderId != null) {
       unawaited(run(() => openOrderById(context, ref, orderId)));
       return;
     }
     final destination = notificationDestination(
-      notification.type,
+      type,
       ref.read(vendorAccountProvider).valueOrNull,
       visitId: notification.params['visitId'],
     );
@@ -46,32 +49,21 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> with 
     final now = ref.watch(clockProvider)();
     return Scaffold(
       backgroundColor: AmansiColors.surface,
-      appBar: AmansiAppBar(title: l10n.notificationsTitle),
-      body: ref
-          .watch(notificationListProvider)
-          .when(
-            loading: () => const ShimmerListView(),
-            error: (error, _) => ApiErrorRetry(error: error, onRetry: () => ref.invalidate(notificationListProvider)),
-            data: (state) => InboxList(
-              state: state,
-              emptyMessage: l10n.notificationsEmpty,
-              onShown: ref.read(notificationListProvider.notifier).markAllRead,
-              onLoadMore: () => run(ref.read(notificationListProvider.notifier).loadMore),
-              onOpen: _open,
-              tileOf: (notification, {required unread, required onTap}) {
-                final content = NotificationContent.of(context, notification, now);
-                return AmansiNoticeTile(
-                  icon: content.icon,
-                  color: content.color,
-                  title: content.title,
-                  body: content.body,
-                  time: amansiMomentLabel(context, notification.createdAt, now),
-                  unread: unread,
-                  onTap: onTap,
-                );
-              },
-            ),
-          ),
+      appBar: AmansiAppBar(
+        title: l10n.notificationsTitle,
+        actions: [
+          InboxClearButton(inbox: notificationListProvider, describeError: localizeApiError, sharedByTeam: true),
+        ],
+      ),
+      body: InboxView(
+        inbox: notificationListProvider,
+        emptyMessage: l10n.notificationsEmpty,
+        now: now,
+        noticeOf: (notification) => NotificationContent.of(context, notification, now),
+        onOpen: _open,
+        describeError: localizeApiError,
+        errorView: (error, onRetry) => ApiErrorRetry(error: error, onRetry: onRetry),
+      ),
     );
   }
 }

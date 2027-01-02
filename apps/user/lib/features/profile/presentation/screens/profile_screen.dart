@@ -3,6 +3,7 @@ import 'package:amansi_sign_in/amansi_sign_in.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../booking/presentation/screens/my_bookings_screen.dart';
 import '../../../../core/providers/app_links_provider.dart';
 import '../../../../core/providers/locale_provider.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -75,6 +76,11 @@ class ProfileScreen extends ConsumerWidget {
               icon: AmansiIcons.place,
               label: l10n.myAddressesTitle,
               onTap: () => _openSignedIn(context, ref, const AddressListScreen()),
+            ),
+            AmansiFeatureTile(
+              icon: AmansiIcons.calendar,
+              label: l10n.myBookingsTitle,
+              onTap: () => _openSignedIn(context, ref, const MyBookingsScreen()),
             ),
             AmansiFeatureTile(
               icon: AmansiIcons.history,

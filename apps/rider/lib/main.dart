@@ -10,7 +10,7 @@ import 'app/app.dart';
 import 'core/calls/rider_background_messages.dart';
 import 'core/calls/rider_call_overrides.dart';
 import 'core/chat/rider_chat_overrides.dart';
-import 'core/config/env_config.dart';
+import 'package:amansi_env_config/amansi_env_config.dart';
 import 'core/providers/env_config_provider.dart';
 import 'firebase_options.dart';
 

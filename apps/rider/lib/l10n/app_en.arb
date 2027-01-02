@@ -407,10 +407,6 @@
     }
   },
   "notificationUnknownTitle": "Notification",
-  "timeAgoNow": "Just now",
-  "timeAgoMinutes": "{count} min ago",
-  "timeAgoHours": "{count} h ago",
-  "timeAgoDays": "{count, plural, one{{count} day ago} other{{count} days ago}}",
   "noNotifications": "You're all caught up.",
   "supportTitle": "Support",
   "faqTitle": "FAQ",
@@ -431,14 +427,8 @@
   "sendAction": "Send",
   "feedbackIssueTitle": "Report an app problem",
   "feedbackIssueSubtitle": "Something does not work",
-  "feedbackIssueHint": "Describe what went wrong",
-  "feedbackImprovementTitle": "Suggest an improvement",
   "feedbackImprovementSubtitle": "An idea to make Naddina better",
-  "feedbackImprovementHint": "Describe your idea",
-  "feedbackReviewTitle": "Rate Naddina",
   "feedbackReviewSubtitle": "Tell us what you think of the app",
-  "feedbackReviewHint": "Add a comment (optional)",
-  "feedbackSentMessage": "Thank you. Your message reached the Naddina team.",
   "reportSentMessage": "Your message was sent to support.",
   "supportPhoneUnavailable": "The support number is not available.",
   "faqQuestion1": "How do I receive a delivery?",
@@ -523,27 +513,6 @@
     "placeholders": {
       "reason": {
         "type": "String"
-      }
-    }
-  },
-  "@timeAgoMinutes": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@timeAgoHours": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@timeAgoDays": {
-    "placeholders": {
-      "count": {
-        "type": "int"
       }
     }
   },

@@ -8,6 +8,7 @@ import com.amansi.paymentscommission.domain.PaymentEventType;
 import com.amansi.testsupport.FakePaymentProvider;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 import java.util.List;
 import java.util.UUID;
@@ -146,7 +147,7 @@ class TableMoneyIntegrationTests extends TableOrderTestBase {
         read("/api/v1/vendor/finance/earnings" + DAY, owner).andExpect(status().isOk())
             .andExpect(content().string(not(containsString("10000"))));
         read("/api/v1/vendor/analytics/sales" + DAY, owner).andExpect(status().isOk())
-            .andExpect(content().string(not(containsString("10000"))));
+            .andExpect(jsonPath("$.current.foodSales").value(10000)).andExpect(jsonPath("$.current.orders").value(1));
         read("/api/v1/vendor/finance/transactions" + DAY, owner).andExpect(jsonPath("$.items", hasSize(0)));
         read("/api/v1/vendor/finance/cash" + DAY, owner).andExpect(jsonPath("$.kept").value(10000));
 
@@ -156,5 +157,24 @@ class TableMoneyIntegrationTests extends TableOrderTestBase {
         serve(paid);
 
         assertThat(reports.payoutDetail(business).orElseThrow().balance().awaitingPayout()).isEqualTo(RICE);
+    }
+
+    @Test
+    void cashCountsAsASaleOnceReceivedAndNoLongerOnceCorrected() throws Exception {
+        var visit = visitWith("CASH", 4);
+        serve(lastOrderOf(visit));
+        salesOfTheDayAre(0);
+
+        String collection = value(collect(visit, owner, 10000, UUID.randomUUID()).andExpect(status().isOk()), "$.id");
+        salesOfTheDayAre(10000);
+
+        send(MockMvcRequestBuilders.post("/api/v1/vendor/table-visits/" + visit + "/cash/" + collection + "/reverse"),
+            owner, "{\"reason\":\"Mauvaise table\"}").andExpect(status().isOk());
+        salesOfTheDayAre(0);
+    }
+
+    private void salesOfTheDayAre(int amount) throws Exception {
+        read("/api/v1/vendor/analytics/sales" + DAY, owner).andExpect(status().isOk())
+            .andExpect(jsonPath("$.current.foodSales").value(amount));
     }
 }

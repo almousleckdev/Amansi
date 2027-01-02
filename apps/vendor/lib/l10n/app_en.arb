@@ -37,7 +37,7 @@
   "accountClosedMessage": "This account no longer has access to the restaurant. Contact your manager or Naddina.",
   "passwordNotSetMessage": "This account has no password yet. Sign in with a code.",
   "newOrdersTab": "New",
-  "kitchenTab": "In the kitchen {count}",
+  "kitchenTab": "Kitchen {count}",
   "@kitchenTab": {
     "placeholders": {
       "count": {
@@ -1451,7 +1451,7 @@
   "cashDueChangedMessage": "The amount just changed. Check it with the customer.",
   "cashAlreadyCollectedMessage": "This cash is already collected.",
   "tableChangedMessage": "This table just changed. The screen is up to date.",
-  "tableFree": "Free",
+  "freeTablesTitle": "Free tables",
   "tableToConfirm": "To confirm",
   "tableCooking": "In the kitchen",
   "tableToCollect": "Served",
@@ -1500,6 +1500,12 @@
   "tableFreedMessage": "Table {number} freed",
   "leftUnpaidTitle": "Table {number}, left without paying?",
   "leftUnpaidMessage": "{amount} will not be collected. Say why.",
+  "notificationTableCashAskedTitle": "Table {number} wants to pay in cash",
+  "notificationTableCashAskedMessage": "Go and collect at the table.",
+  "notificationTableBillPaidTitle": "Table {number} has paid",
+  "notificationTableBillPaidMessage": "Paid in the app.",
+  "tableWantsToPayCash": "Wants to pay in cash",
+  "tablePayingInApp": "Paying in the app",
   "notificationNewTableOrderTitle": "New order, table {number}",
   "notificationTableOrderCancelledTitle": "Table {number}, order cancelled",
   "notificationTableOrderUnansweredTitle": "Table {number}, unanswered order"

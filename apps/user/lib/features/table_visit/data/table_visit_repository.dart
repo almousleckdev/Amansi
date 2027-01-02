@@ -1,4 +1,5 @@
 import 'package:amansi_network/amansi_network.dart';
+import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 
 import 'table_order_request.dart';
 import 'table_visit.dart';
@@ -35,6 +36,15 @@ class TableVisitRepository {
 
   Future<TableVisit> cancelOrder(String orderId) async =>
       _visit((await _client.post('/api/v1/customer/table-orders/$orderId/cancel')).data);
+
+  Future<TableVisit> startPayment(String visitId, MoneyDto expectedTotal) async =>
+      _visit((await _client.post('$_visits/$visitId/payment', data: {'expectedTotal': expectedTotal.toJson()})).data);
+
+  Future<TableVisit> cancelPayment(String visitId) async =>
+      _visit((await _client.post('$_visits/$visitId/payment/cancel')).data);
+
+  Future<TableVisit> askToPayInCash(String visitId) async =>
+      _visit((await _client.post('$_visits/$visitId/cash-request')).data);
 
   TableVisit _visit(Object? json) => TableVisit.fromJson(json as Map<String, dynamic>);
 }

@@ -1100,30 +1100,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get notificationUnknownTitle => 'Notification';
 
   @override
-  String get timeAgoNow => 'À l\'instant';
-
-  @override
-  String timeAgoMinutes(int count) {
-    return 'Il y a $count min';
-  }
-
-  @override
-  String timeAgoHours(int count) {
-    return 'Il y a $count h';
-  }
-
-  @override
-  String timeAgoDays(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Il y a $count jours',
-      one: 'Il y a $count jour',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get noNotifications => 'Vous êtes à jour.';
 
   @override
@@ -1184,30 +1160,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get feedbackIssueSubtitle => 'Quelque chose ne fonctionne pas';
 
   @override
-  String get feedbackIssueHint => 'Décrivez ce qui s\'est mal passé';
-
-  @override
-  String get feedbackImprovementTitle => 'Suggérer une amélioration';
-
-  @override
   String get feedbackImprovementSubtitle => 'Une idée pour améliorer Naddina';
-
-  @override
-  String get feedbackImprovementHint => 'Décrivez votre idée';
-
-  @override
-  String get feedbackReviewTitle => 'Noter Naddina';
 
   @override
   String get feedbackReviewSubtitle =>
       'Dites-nous ce que vous pensez de l\'app';
-
-  @override
-  String get feedbackReviewHint => 'Ajoutez un commentaire (facultatif)';
-
-  @override
-  String get feedbackSentMessage =>
-      'Merci. Votre message est arrivé à l\'équipe Naddina.';
 
   @override
   String get reportSentMessage => 'Votre message a été envoyé au support.';

@@ -29,4 +29,9 @@ class ApiNotificationInbox<T> implements NotificationInbox<T> {
   Future<void> markAllRead() async {
     await client.post('$path/read-all');
   }
+
+  @override
+  Future<void> clear() async {
+    await client.delete(path);
+  }
 }

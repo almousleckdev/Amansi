@@ -38,4 +38,13 @@ class FakeNotificationsRepository implements NotificationsRepository {
     if (markError != null) throw markError!;
     unread = 0;
   }
+
+  @override
+  Future<void> clear() async {
+    calls.add('clear');
+    pages
+      ..clear()
+      ..add(NotificationPageDto.fromJson(notificationPageJson([]), NotificationType.tryParse));
+    unread = 0;
+  }
 }

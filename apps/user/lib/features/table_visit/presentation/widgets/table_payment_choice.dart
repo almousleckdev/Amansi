@@ -2,22 +2,24 @@ import 'package:amansi_design_system/amansi_design_system.dart';
 import 'package:amansi_table_orders/amansi_table_orders.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../../../l10n/generated/app_localizations.dart';
-
 class TablePaymentChoice extends StatelessWidget {
-  const TablePaymentChoice({super.key, required this.payment, required this.selected, required this.onSelect});
+  const TablePaymentChoice({
+    super.key,
+    required this.payment,
+    required this.title,
+    required this.note,
+    required this.selected,
+    required this.onSelect,
+  });
 
   final TablePayment payment;
+  final String title;
+  final String note;
   final bool selected;
   final VoidCallback? onSelect;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final (icon, title, note) = switch (payment) {
-      TablePayment.app => (AmansiIcons.card, l10n.tablePayNowTitle, l10n.tablePayNowNote),
-      TablePayment.cash => (AmansiIcons.wallet, l10n.tablePayCashTitle, l10n.tablePayCashNote),
-    };
     return Semantics(
       button: true,
       selected: selected,
@@ -32,7 +34,7 @@ class TablePaymentChoice extends StatelessWidget {
           ),
           child: Row(
             children: [
-              AmansiIconBadge(icon: icon, size: 44),
+              AmansiIconBadge(icon: payment == TablePayment.app ? AmansiIcons.card : AmansiIcons.wallet, size: 44),
               const SizedBox(width: AmansiSpacing.s + AmansiSpacing.xs),
               Expanded(
                 child: Column(

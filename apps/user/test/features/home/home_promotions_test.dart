@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/app/shell_providers.dart';
-import 'package:user_app/core/config/env_config.dart';
+import 'package:user_app/core/config/customer_env_config.dart';
 import 'package:user_app/core/providers/env_config_provider.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/features/addresses/presentation/providers/chosen_address_provider.dart';
@@ -79,7 +79,7 @@ Future<ProviderContainer> _pump(
   final container = ProviderContainer(
     overrides: [
       envConfigProvider.overrideWithValue(
-        const EnvConfig(apiBaseUrl: 'http://localhost:8080', environment: 'test', placesApiKey: 'k'),
+        const CustomerEnvConfig(apiBaseUrl: 'http://localhost:8080', placesApiKey: 'k'),
       ),
       clockProvider.overrideWithValue(() => _now),
       addressRepositoryProvider.overrideWithValue(FakeAddressRepository()),

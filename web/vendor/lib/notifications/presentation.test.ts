@@ -53,6 +53,8 @@ describe("describeNotification", () => {
     ["NEW_TABLE_ORDER", "New order at table 6", "Answer order AMS-1 in the Naddina restaurant app."],
     ["TABLE_ORDER_CANCELLED_BY_CUSTOMER", "Order cancelled at table 6", "The customer cancelled order AMS-1."],
     ["TABLE_ORDER_UNANSWERED", "Order closed at table 6", "Order AMS-1 got no answer in time and was cancelled."],
+    ["TABLE_CASH_ASKED", "Table 6 wants to pay in cash", "Collect the cash at the table."],
+    ["TABLE_BILL_PAID", "Table 6 has paid", "The customer paid in the app."],
   ])("names the table of a table order: %s", (type, title, body) => {
     expect(describeNotification({ type, params: { orderReference: "AMS-1", tableNumber: "6" } })).toMatchObject({ title, body });
   });

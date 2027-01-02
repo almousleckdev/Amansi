@@ -10,6 +10,10 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  amansi_shared_kernel:
+    path: ../shared_kernel
+  amansi_network:
+    path: ../network
   amansi_design_system:
     path: ../design_system
 

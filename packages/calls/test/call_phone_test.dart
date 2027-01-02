@@ -4,6 +4,7 @@ import 'package:amansi_calls/amansi_calls.dart';
 import 'package:amansi_calls/testing.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_callkit_incoming/entities/entities.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -53,9 +54,15 @@ void main() {
   test('declining while the app is closed tells the server, answering does not', () async {
     const notice = CallKitParams(id: 'call-1');
     final api = FakeCallApi();
-    await rejectCallInBackground(const CallEventActionCallAccept(notice), () => api);
+    await rejectCallInBackground(
+      const CallEventActionCallAccept(notice),
+      ProviderContainer(overrides: [callApiProvider.overrideWithValue(api)]),
+    );
     expect(api.requests, isEmpty);
-    await rejectCallInBackground(const CallEventActionCallDecline(notice), () => api);
+    await rejectCallInBackground(
+      const CallEventActionCallDecline(notice),
+      ProviderContainer(overrides: [callApiProvider.overrideWithValue(api)]),
+    );
     expect(api.requests, ['reject:call-1']);
   });
 

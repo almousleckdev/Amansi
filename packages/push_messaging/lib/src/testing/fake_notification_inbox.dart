@@ -36,4 +36,11 @@ class FakeNotificationInbox<T> implements NotificationInbox<T> {
     _answer('markAllRead');
     unread = 0;
   }
+
+  @override
+  Future<void> clear() async {
+    _answer('clear');
+    items = [];
+    unread = 0;
+  }
 }

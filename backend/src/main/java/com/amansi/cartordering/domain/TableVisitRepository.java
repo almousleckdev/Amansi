@@ -4,6 +4,7 @@ import com.amansi.sharedkernel.Page;
 import com.amansi.sharedkernel.PageRequest;
 import org.jspecify.annotations.Nullable;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -30,6 +31,10 @@ public interface TableVisitRepository {
     Page<TableVisit> closedOfBusiness(@Nullable TableVisitOutcome outcome, PageRequest pageRequest);
 
     boolean isOpenAtTable(UUID tableId);
+
+    void askForCash(UUID visitId, Instant now);
+
+    void forgetCashRequest(UUID visitId);
 
     void close(TableVisit visit);
 }

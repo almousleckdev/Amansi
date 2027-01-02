@@ -1070,54 +1070,6 @@ abstract class AppLocalizations {
   /// **'Devenir partenaire'**
   String get partnerUpTitle;
 
-  /// No description provided for @feedbackSendAction.
-  ///
-  /// In fr, this message translates to:
-  /// **'Envoyer'**
-  String get feedbackSendAction;
-
-  /// No description provided for @feedbackIssueTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Signaler un problème'**
-  String get feedbackIssueTitle;
-
-  /// No description provided for @feedbackImprovementTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Suggérer une amélioration'**
-  String get feedbackImprovementTitle;
-
-  /// No description provided for @feedbackReviewTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Noter Naddina'**
-  String get feedbackReviewTitle;
-
-  /// No description provided for @feedbackIssueHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Décrivez ce qui s\'est mal passé'**
-  String get feedbackIssueHint;
-
-  /// No description provided for @feedbackImprovementHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Décrivez votre idée'**
-  String get feedbackImprovementHint;
-
-  /// No description provided for @feedbackReviewHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ajoutez un commentaire (facultatif)'**
-  String get feedbackReviewHint;
-
-  /// No description provided for @feedbackSentMessage.
-  ///
-  /// In fr, this message translates to:
-  /// **'Merci. Votre message est arrivé à l\'équipe Naddina.'**
-  String get feedbackSentMessage;
-
   /// No description provided for @notificationsTitle.
   ///
   /// In fr, this message translates to:
@@ -1129,24 +1081,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Aucune notification pour le moment'**
   String get noNotifications;
-
-  /// No description provided for @notificationsClearAction.
-  ///
-  /// In fr, this message translates to:
-  /// **'Tout effacer'**
-  String get notificationsClearAction;
-
-  /// No description provided for @notificationsClearTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Effacer toutes les notifications ?'**
-  String get notificationsClearTitle;
-
-  /// No description provided for @notificationsClearContent.
-  ///
-  /// In fr, this message translates to:
-  /// **'Elles disparaîtront de votre liste. Vos commandes ne changent pas.'**
-  String get notificationsClearContent;
 
   /// No description provided for @notificationDetailTitle.
   ///
@@ -1387,6 +1321,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Voir la réservation'**
   String get notificationOpenBooking;
+
+  /// No description provided for @myBookingsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes réservations'**
+  String get myBookingsTitle;
+
+  /// No description provided for @myBookingsComing.
+  ///
+  /// In fr, this message translates to:
+  /// **'À venir'**
+  String get myBookingsComing;
+
+  /// No description provided for @myBookingsPast.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passées'**
+  String get myBookingsPast;
+
+  /// No description provided for @myBookingsEmptyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore de réservation'**
+  String get myBookingsEmptyTitle;
+
+  /// No description provided for @myBookingsEmptyMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservez une table depuis la page d\'un restaurant.'**
+  String get myBookingsEmptyMessage;
 
   /// No description provided for @bookingScreenTitle.
   ///
@@ -5005,6 +4969,78 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Payez en espèces au restaurant avant de partir.'**
   String get tablePayCashAtEnd;
+
+  /// No description provided for @tablePayTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payer'**
+  String get tablePayTitle;
+
+  /// No description provided for @tablePayAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payer {amount}'**
+  String tablePayAmount(String amount);
+
+  /// No description provided for @tableBillInAppTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans l\'application'**
+  String get tableBillInAppTitle;
+
+  /// No description provided for @tableBillInAppNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par carte, tout de suite.'**
+  String get tableBillInAppNote;
+
+  /// No description provided for @tableBillCashTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'En espèces'**
+  String get tableBillCashTitle;
+
+  /// No description provided for @tableBillCashNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le serveur vient encaisser à votre table.'**
+  String get tableBillCashNote;
+
+  /// No description provided for @tableCallForCashAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévenir le serveur'**
+  String get tableCallForCashAction;
+
+  /// No description provided for @tableCashAskedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le restaurant est prévenu'**
+  String get tableCashAskedTitle;
+
+  /// No description provided for @tableCashAskedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préparez {amount} en espèces. Le serveur arrive.'**
+  String tableCashAskedMessage(String amount);
+
+  /// No description provided for @tablePayInAppAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payer dans l\'application'**
+  String get tablePayInAppAction;
+
+  /// No description provided for @tableStillServingMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une commande n\'est pas encore servie. Vous paierez ensuite.'**
+  String get tableStillServingMessage;
+
+  /// No description provided for @tableNothingDueMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il n\'y a plus rien à payer.'**
+  String get tableNothingDueMessage;
 
   /// No description provided for @tableAlreadyYours.
   ///

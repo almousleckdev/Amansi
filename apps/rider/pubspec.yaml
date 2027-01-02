@@ -28,6 +28,8 @@ dependencies:
     path: ../../packages/sign_in
   amansi_push:
     path: ../../packages/push_messaging
+  amansi_reviews:
+    path: ../../packages/reviews
   amansi_crash:
     path: ../../packages/crash_reporting
   amansi_chat:

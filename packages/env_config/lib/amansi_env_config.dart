@@ -1,4 +1,5 @@
 export 'src/api_base_url.dart';
+export 'src/env_config.dart';
 export 'src/public_contacts.dart';
 
 class EnvValidationException implements Exception {

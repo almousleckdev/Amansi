@@ -9,7 +9,8 @@ import java.util.UUID;
 
 public record TableVisit(
     UUID id, UUID businessId, UUID locationId, UUID tableId, int tableNumber, UUID customerId,
-    String businessDisplayName, String locationName, int partySize, Instant openedAt, @Nullable VisitClosing closing) {
+    String businessDisplayName, String locationName, int partySize, Instant openedAt, @Nullable Instant cashAskedAt,
+    @Nullable VisitClosing closing) {
 
     public static final int LARGEST_PARTY = 20;
 
@@ -55,6 +56,6 @@ public record TableVisit(
     private TableVisit closedWith(VisitClosing end) {
         return new TableVisit(
             id, businessId, locationId, tableId, tableNumber, customerId, businessDisplayName, locationName, partySize,
-            openedAt, end);
+            openedAt, cashAskedAt, end);
     }
 }

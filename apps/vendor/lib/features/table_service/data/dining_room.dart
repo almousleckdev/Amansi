@@ -10,7 +10,19 @@ class DiningRoom {
   final List<DiningTable> tables;
   final List<TableVisit> visits;
 
-  TableVisit? visitAt(DiningTable table) => visits.where((visit) => visit.tableId == table.table.id).firstOrNull;
+  List<TableVisit> get takenTables => [...visits]
+    ..sort((a, b) {
+      final byState = a.state.index.compareTo(b.state.index);
+      return byState == 0 ? a.tableNumber.compareTo(b.tableNumber) : byState;
+    });
+
+  List<DiningTable> get freeTables {
+    final taken = {for (final visit in visits) visit.tableId};
+    return [
+      for (final table in tables)
+        if (!taken.contains(table.table.id)) table,
+    ];
+  }
 
   MoneyDto? get dueInCash => visits.isEmpty
       ? null

@@ -1,13 +1,14 @@
 import 'package:amansi_shared_kernel/amansi_shared_kernel.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_push/amansi_push.dart';
 import 'package:flutter/material.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/notification_dto.dart';
 import '../data/notification_type.dart';
 
-class NotificationContent {
-  const NotificationContent({required this.icon, required this.color, required this.title, required this.body});
+class NotificationContent extends InboxNotice {
+  const NotificationContent({required super.icon, required super.color, required super.title, required super.body});
 
   factory NotificationContent.of(BuildContext context, NotificationDto notification, DateTime now) {
     final l10n = AppLocalizations.of(context);
@@ -211,11 +212,6 @@ class NotificationContent {
     };
     return NotificationContent(icon: icon, color: color, title: title, body: body);
   }
-
-  final AmansiIconData icon;
-  final Color color;
-  final String title;
-  final String body;
 
   static String _refundedAmount(BuildContext context, Map<String, String> params) {
     final minorUnits = int.tryParse(params['amountMinorUnits'] ?? '');

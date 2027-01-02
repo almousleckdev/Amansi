@@ -7,15 +7,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/providers/network_providers.dart';
 import '../../../../core/widgets/bottom_action_bar.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../../restaurant/application/dish_selection.dart';
 import '../../../restaurant/data/restaurant_menu_dto.dart';
-import '../../../restaurant/presentation/widgets/chosen_dishes_section.dart';
 import '../../application/booking_draft.dart';
 import '../booking_error_message.dart';
 import '../widgets/booking_field_tag.dart';
 import '../widgets/booking_moment_picker.dart';
 import '../widgets/booking_occasion_section.dart';
-import 'booking_dishes_screen.dart';
+import '../widgets/booking_wishes.dart';
 
 class BookingFormScreen extends ConsumerStatefulWidget {
   const BookingFormScreen({
@@ -39,7 +37,6 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
   late final BookingDraft _draft = widget.draft;
   late bool _choosingMoment = !_draft.hasAvailableSlot;
   late final TextEditingController _phone = TextEditingController(text: _draft.contactPhone);
-  late final TextEditingController _note = TextEditingController(text: _draft.note);
   bool _sending = false;
   String? _errorMessage;
 
@@ -54,7 +51,6 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
   @override
   void dispose() {
     _phone.dispose();
-    _note.dispose();
     super.dispose();
   }
 
@@ -62,15 +58,6 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
     change();
     _errorMessage = null;
   });
-
-  Future<void> _chooseDishes() async {
-    final chosen = await Navigator.of(context).push<DishSelection>(
-      MaterialPageRoute<DishSelection>(
-        builder: (_) => BookingDishesScreen(menu: widget.menu, selection: _draft.dishes),
-      ),
-    );
-    if (chosen != null && mounted) _edit(() => _draft.dishes = chosen);
-  }
 
   Future<void> _submit() async {
     setState(() {
@@ -152,27 +139,7 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
             onChanged: (occasion) => _edit(() => _draft.occasion = occasion),
           ),
           const SizedBox(height: AmansiSpacing.m),
-          ChosenDishesSection(
-            title: l10n.bookingDishesTitle,
-            subtitle: l10n.bookingDishesHint,
-            dishes: _draft.dishes,
-            onAdd: _chooseDishes,
-            onRemove: (index) => _edit(() => _draft.dishes.removeAt(index)),
-          ),
-          const SizedBox(height: AmansiSpacing.m),
-          AmansiSectionCard(
-            title: l10n.bookingNoteLabel,
-            trailing: const BookingFieldTag(isRequired: false),
-            child: AmansiTextField(
-              controller: _note,
-              hintText: l10n.bookingNoteHint,
-              dense: true,
-              minLines: 2,
-              maxLines: 4,
-              maxLength: BookingDraft.maxNoteLength,
-              onChanged: (value) => _edit(() => _draft.note = value),
-            ),
-          ),
+          BookingWishes(menu: widget.menu, draft: _draft, onChanged: () => _edit(() {})),
           const SizedBox(height: AmansiSpacing.m),
           AmansiSectionCard(
             title: l10n.bookingPhoneLabel,

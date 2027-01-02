@@ -15,6 +15,7 @@ class TableTimeoutJob {
     @Scheduled(fixedDelayString = "${amansi.orders.vendor-response-scan-interval:PT30S}")
     void runOnce() {
         service.cancelUnanswered();
+        service.closeAbandonedPayments();
         service.closeVisitsWithoutOrders();
     }
 }

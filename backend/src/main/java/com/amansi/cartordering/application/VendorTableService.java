@@ -3,6 +3,7 @@ package com.amansi.cartordering.application;
 import com.amansi.cartordering.domain.CashCollection;
 import com.amansi.cartordering.domain.CashRepository;
 import com.amansi.cartordering.domain.TableBill;
+import com.amansi.cartordering.domain.TableBillPaymentRepository;
 import com.amansi.cartordering.domain.TableOrder;
 import com.amansi.cartordering.domain.TableOrderRepository;
 import com.amansi.cartordering.domain.TableOrderStatus;
@@ -37,16 +38,18 @@ public class VendorTableService {
     private final TableVisitRepository visits;
     private final TableOrderRepository orders;
     private final CashRepository cash;
+    private final TableBillPaymentRepository payments;
     private final CustomerProfileService customers;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
     public VendorTableService(
-            TableVisitRepository visits, TableOrderRepository orders, CashRepository cash, CustomerProfileService customers,
-            ApplicationEventPublisher events, Clock clock) {
+            TableVisitRepository visits, TableOrderRepository orders, CashRepository cash, TableBillPaymentRepository payments,
+            CustomerProfileService customers, ApplicationEventPublisher events, Clock clock) {
         this.visits = visits;
         this.orders = orders;
         this.cash = cash;
+        this.payments = payments;
         this.customers = customers;
         this.events = events;
         this.clock = clock;
@@ -137,7 +140,12 @@ public class VendorTableService {
     }
 
     private VendorTableVisit close(UUID visitId, BiFunction<TableVisit, TableBill, TableVisit> ending) {
-        var closed = ending.apply(locked(visitId), new TableBill(orders.ofVisits(List.of(visitId))));
+        var visit = locked(visitId);
+        if (payments.openOf(visitId).isPresent()) {
+            throw new ConflictException(
+                "a payment is under way at this table", "TABLE_PAYMENT_IN_PROGRESS", Map.of());
+        }
+        var closed = ending.apply(visit, new TableBill(orders.ofVisits(List.of(visitId))));
         visits.close(closed);
         return describedOne(closed);
     }
@@ -167,9 +175,9 @@ public class VendorTableService {
         var people = customers.summariesOf(found.stream().map(TableVisit::customerId).distinct().toList());
         var received = cash.ofVisits(found.stream().map(TableVisit::id).toList()).stream()
             .collect(Collectors.groupingBy(CashCollection::visitId));
-        return TableVisitViews.of(found, orders).stream()
+        return TableVisitViews.of(found, orders, payments).stream()
             .map(view -> new VendorTableVisit(
-                view.visit(), view.bill(), received.getOrDefault(view.visit().id(), List.of()), people.get(view.visit().customerId())))
+                view.visit(), view.bill(), view.openPayment() != null, received.getOrDefault(view.visit().id(), List.of()), people.get(view.visit().customerId())))
             .toList();
     }
 

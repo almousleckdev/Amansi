@@ -1,17 +1,18 @@
 import 'package:amansi_bookings/amansi_bookings.dart';
 import 'package:amansi_design_system/amansi_design_system.dart';
+import 'package:amansi_push/amansi_push.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/notification_dto.dart';
 import '../data/notification_type.dart';
 
-class NotificationContent {
+class NotificationContent extends InboxNotice {
   const NotificationContent({
-    required this.icon,
-    required this.color,
-    required this.title,
-    required this.body,
+    required super.icon,
+    required super.color,
+    required super.title,
+    required super.body,
     this.table,
   });
 
@@ -97,6 +98,18 @@ class NotificationContent {
         AmansiColors.danger,
         l10n.notificationTableOrderUnansweredTitle(tableNumber),
         l10n.notificationOrderUnansweredMessage(params['orderReference'] ?? ''),
+      ),
+      NotificationType.tableCashAsked => (
+        AmansiIcons.wallet,
+        AmansiColors.accent,
+        l10n.notificationTableCashAskedTitle(tableNumber),
+        l10n.notificationTableCashAskedMessage,
+      ),
+      NotificationType.tableBillPaid => (
+        AmansiIcons.card,
+        AmansiColors.success,
+        l10n.notificationTableBillPaidTitle(tableNumber),
+        l10n.notificationTableBillPaidMessage,
       ),
       NotificationType.bookingRequested => (
         AmansiIcons.calendar,
@@ -229,9 +242,5 @@ class NotificationContent {
     return NotificationContent(icon: icon, color: color, title: title, body: body, table: moment('startsAt'));
   }
 
-  final AmansiIconData icon;
-  final Color color;
-  final String title;
-  final String body;
   final String? table;
 }

@@ -1,5 +1,6 @@
 package com.amansi.cartordering.application;
 
+import com.amansi.cartordering.domain.TableBillPaymentSystemRepository;
 import com.amansi.cartordering.domain.TableOrderSystemRepository;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -11,16 +12,18 @@ import java.time.Clock;
 public class TableTimeoutService {
 
     private final TableOrderSystemRepository system;
-    private final VendorResponseWindow window;
+    private final TableBillPaymentSystemRepository payments;
+    private final TableOrderWindows windows;
     private final ApplicationEventPublisher events;
     private final TransactionTemplate transaction;
     private final Clock clock;
 
     public TableTimeoutService(
-            TableOrderSystemRepository system, VendorResponseWindow window, ApplicationEventPublisher events,
-            TransactionTemplate transaction, Clock clock) {
+            TableOrderSystemRepository system, TableBillPaymentSystemRepository payments, TableOrderWindows windows,
+            ApplicationEventPublisher events, TransactionTemplate transaction, Clock clock) {
         this.system = system;
-        this.window = window;
+        this.payments = payments;
+        this.windows = windows;
         this.events = events;
         this.transaction = transaction;
         this.clock = clock;
@@ -28,7 +31,7 @@ public class TableTimeoutService {
 
     public int cancelUnanswered() {
         var now = clock.instant();
-        var cancelled = system.expireUnanswered(now.minus(window.duration()), now);
+        var cancelled = system.expireUnanswered(now.minus(windows.answer()), now);
         if (!cancelled.isEmpty()) {
             transaction.executeWithoutResult(status -> cancelled.stream()
                 .flatMap(orderId -> system.find(orderId).stream())
@@ -37,8 +40,13 @@ public class TableTimeoutService {
         return cancelled.size();
     }
 
+    public int closeAbandonedPayments() {
+        var now = clock.instant();
+        return payments.cancelStartedBefore(now.minus(windows.payment()), now);
+    }
+
     public int closeVisitsWithoutOrders() {
         var now = clock.instant();
-        return system.closeVisitsWithoutOrders(now.minus(window.duration()), now);
+        return system.closeVisitsWithoutOrders(now.minus(windows.answer()), now);
     }
 }

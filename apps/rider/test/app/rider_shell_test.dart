@@ -55,7 +55,7 @@ void main() {
     await settle(tester);
 
     await tester.tap(
-      find.descendant(of: find.byType(AmansiNotificationBell), matching: find.byType(AmansiCircleButton)),
+      find.byWidgetPredicate((widget) => widget is AmansiNotificationBell && widget.icon == AmansiIcons.notifications),
     );
     await settle(tester);
 

@@ -8,6 +8,6 @@ import org.springframework.stereotype.Repository;
 class TenantOrderReportsImpl extends JdbcOrderReports implements TenantOrderReports {
 
     TenantOrderReportsImpl(JdbcTemplate jdbc) {
-        super(jdbc);
+        super(jdbc, PAID_IN_APP);
     }
 }

@@ -310,6 +310,23 @@ void main() {
     expect(find.byType(ScanCodeScreen, skipOffstage: false), findsNothing);
   });
 
+  for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
+    testWidgets('the camera is not visible behind the table dialog on ${platform.name}, and comes back after it', (
+      tester,
+    ) async {
+      double cover() => tester.widget<AnimatedOpacity>(find.byKey(ScanCodeScreen.coverKey)).opacity;
+      await pump(tester, platform: platform);
+      expect(cover(), 0);
+      scan('https://naddinaexpress.com/t/a1b2c3');
+      await tester.pumpAndSettle();
+      expect(cover(), 1);
+
+      Navigator.of(tester.element(find.byType(TableWelcomeDialog))).pop();
+      await tester.pumpAndSettle(const Duration(seconds: 3));
+      expect(cover(), 0);
+    });
+  }
+
   testWidgets('closing the table dialog goes back to the scanner, which reads again a moment later', (tester) async {
     await pump(tester);
     scan('https://naddinaexpress.com/t/a1b2c3');

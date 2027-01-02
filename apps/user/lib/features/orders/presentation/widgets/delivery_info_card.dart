@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/order_dto.dart';
-import 'delivery_info_row.dart';
 
 class DeliveryInfoCard extends StatelessWidget {
   const DeliveryInfoCard({super.key, required this.order});
@@ -30,17 +29,17 @@ class DeliveryInfoCard extends StatelessWidget {
         children: [
           Text(l10n.trackingDeliveryInfoTitle, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
           const SizedBox(height: AmansiSpacing.s),
-          DeliveryInfoRow(label: l10n.trackingAddressLabel, value: order.delivery.fullAddress),
-          if (recipient.isNotEmpty) DeliveryInfoRow(label: l10n.trackingRecipientLabel, value: recipient),
-          if (note != null && note.isNotEmpty) DeliveryInfoRow(label: l10n.trackingNoteLabel, value: note),
-          DeliveryInfoRow(label: l10n.trackingReferenceLabel, value: order.reference),
-          DeliveryInfoRow(
+          AmansiFactRow(label: l10n.trackingAddressLabel, value: order.delivery.fullAddress),
+          if (recipient.isNotEmpty) AmansiFactRow(label: l10n.trackingRecipientLabel, value: recipient),
+          if (note != null && note.isNotEmpty) AmansiFactRow(label: l10n.trackingNoteLabel, value: note),
+          AmansiFactRow(label: l10n.trackingReferenceLabel, value: order.reference),
+          AmansiFactRow(
             label: l10n.trackingPlacedAtLabel,
             value:
                 '${order.placedAt.toLocal().day}/${order.placedAt.toLocal().month} ${clockLabel(order.placedAt, localeName)}',
           ),
           if (reason != null && reason.isNotEmpty)
-            DeliveryInfoRow(label: l10n.trackingNoteLabel, value: l10n.trackingStatusReason(reason)),
+            AmansiFactRow(label: l10n.trackingNoteLabel, value: l10n.trackingStatusReason(reason)),
         ],
       ),
     );

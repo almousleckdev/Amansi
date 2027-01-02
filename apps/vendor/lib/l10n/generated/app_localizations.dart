@@ -5516,11 +5516,11 @@ abstract class AppLocalizations {
   /// **'Cette table vient de changer. L\'écran est à jour.'**
   String get tableChangedMessage;
 
-  /// No description provided for @tableFree.
+  /// No description provided for @freeTablesTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Libre'**
-  String get tableFree;
+  /// **'Tables libres'**
+  String get freeTablesTitle;
 
   /// No description provided for @tableToConfirm.
   ///
@@ -5809,6 +5809,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{amount} ne seront pas encaissés. Dites pourquoi.'**
   String leftUnpaidMessage(String amount);
+
+  /// No description provided for @notificationTableCashAskedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Table {number} veut payer en espèces'**
+  String notificationTableCashAskedTitle(String number);
+
+  /// No description provided for @notificationTableCashAskedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Allez encaisser à la table.'**
+  String get notificationTableCashAskedMessage;
+
+  /// No description provided for @notificationTableBillPaidTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Table {number} a payé'**
+  String notificationTableBillPaidTitle(String number);
+
+  /// No description provided for @notificationTableBillPaidMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payé dans l\'application.'**
+  String get notificationTableBillPaidMessage;
+
+  /// No description provided for @tableWantsToPayCash.
+  ///
+  /// In fr, this message translates to:
+  /// **'Veut payer en espèces'**
+  String get tableWantsToPayCash;
+
+  /// No description provided for @tablePayingInApp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paie dans l\'application'**
+  String get tablePayingInApp;
 
   /// No description provided for @notificationNewTableOrderTitle.
   ///

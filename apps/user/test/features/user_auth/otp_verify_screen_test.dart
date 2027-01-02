@@ -1,7 +1,7 @@
 import 'package:amansi_network/amansi_network.dart';
 import 'package:amansi_network/testing.dart';
 import 'package:user_app/app/app_shell.dart';
-import 'package:user_app/core/config/env_config.dart';
+import 'package:user_app/core/config/customer_env_config.dart';
 import 'package:user_app/core/providers/env_config_provider.dart';
 import 'package:user_app/core/providers/network_providers.dart';
 import 'package:user_app/features/addresses/presentation/providers/chosen_address_provider.dart';
@@ -26,7 +26,7 @@ Widget _wrap(Widget child, {required FakeUserAuthRepository repository, required
       userAuthRepositoryProvider.overrideWithValue(repository),
       authTokenStoreProvider.overrideWithValue(tokenStore),
       envConfigProvider.overrideWithValue(
-        const EnvConfig(apiBaseUrl: 'http://localhost:8080', environment: 'test', placesApiKey: 'test-places-api-key'),
+        const CustomerEnvConfig(apiBaseUrl: 'http://localhost:8080', placesApiKey: 'test-places-api-key'),
       ),
       addressRepositoryProvider.overrideWithValue(address_fakes.FakeAddressRepository()),
       selectedAddressStoreProvider.overrideWithValue(address_fakes.FakeSelectedAddressStore()),

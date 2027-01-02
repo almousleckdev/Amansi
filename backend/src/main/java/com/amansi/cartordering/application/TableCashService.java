@@ -4,6 +4,8 @@ import com.amansi.cartordering.domain.CashCollection;
 import com.amansi.cartordering.domain.CashFigures;
 import com.amansi.cartordering.domain.CashRepository;
 import com.amansi.cartordering.domain.TableBill;
+import com.amansi.cartordering.domain.TableBillPayment;
+import com.amansi.cartordering.domain.TableBillPaymentRepository;
 import com.amansi.cartordering.domain.TableOrderRepository;
 import com.amansi.cartordering.domain.TableVisit;
 import com.amansi.cartordering.domain.TableVisitRepository;
@@ -20,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -28,13 +31,27 @@ public class TableCashService {
     private final TableVisitRepository visits;
     private final TableOrderRepository orders;
     private final CashRepository cash;
+    private final TableBillPaymentRepository payments;
     private final Clock clock;
 
-    public TableCashService(TableVisitRepository visits, TableOrderRepository orders, CashRepository cash, Clock clock) {
+    public TableCashService(
+            TableVisitRepository visits, TableOrderRepository orders, CashRepository cash,
+            TableBillPaymentRepository payments, Clock clock) {
         this.visits = visits;
         this.orders = orders;
         this.cash = cash;
+        this.payments = payments;
         this.clock = clock;
+    }
+
+    @Transactional(readOnly = true)
+    @TenantScoped
+    @RequiresVendorPermission(VendorPermission.CASH_COLLECT)
+    public Optional<UUID> paymentToStop(UUID visitId, Money expected, UUID requestId) {
+        if (cash.findByRequestId(visitId, requestId).isPresent() || !billOf(visitId).dueInCash().equals(expected)) {
+            return Optional.empty();
+        }
+        return payments.openOf(visitId).map(TableBillPayment::id);
     }
 
     @Transactional
@@ -48,8 +65,9 @@ public class TableCashService {
             return recorded.filter(collection -> collection.isFor(expected, tendered))
                 .orElseThrow(RequestAlreadyUsedException::new);
         }
-        var bill = new TableBill(orders.ofVisits(List.of(visitId)));
-        var collection = CashCollection.of(visit, bill, expected, tendered, staffAccountId, requestId, clock.instant());
+        payments.cancelOpenOf(visitId, clock.instant());
+        var collection = CashCollection.of(
+            visit, billOf(visitId), expected, tendered, staffAccountId, requestId, clock.instant());
         cash.insert(collection);
         orders.markCollected(collection.orderIds(), collection.collectedAt());
         return collection;
@@ -76,6 +94,10 @@ public class TableCashService {
     @RequiresVendorPermission(VendorPermission.FINANCE_READ)
     public CashFigures figures(ReportPeriod period) {
         return cash.figures(period.start(), period.endExclusive());
+    }
+
+    private TableBill billOf(UUID visitId) {
+        return new TableBill(orders.ofVisits(List.of(visitId)));
     }
 
     private TableVisit locked(UUID visitId) {

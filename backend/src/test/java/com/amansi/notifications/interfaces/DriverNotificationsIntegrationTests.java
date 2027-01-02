@@ -43,6 +43,7 @@ import java.util.function.BooleanSupplier;
 
 import static com.amansi.testsupport.DispatchScenario.ONE_KM_AWAY;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -245,6 +246,12 @@ class DriverNotificationsIntegrationTests extends PostgresRedisIntegrationTest {
         mockMvc.perform(post(BASE + "/" + firstId + "/read").header("Authorization", otherToken))
             .andExpect(status().isNotFound());
         mockMvc.perform(post(BASE + "/read-all").header("Authorization", driver)).andExpect(status().isNoContent());
+
+        mockMvc.perform(delete(BASE).header("Authorization", otherToken)).andExpect(status().isNoContent());
+        assertThat(list(driver).get("total").asInt()).isPositive();
+        mockMvc.perform(delete(BASE)).andExpect(status().isUnauthorized());
+        mockMvc.perform(delete(BASE).header("Authorization", driver)).andExpect(status().isNoContent());
+        assertThat(list(driver).get("total").asInt()).isZero();
 
         assertThat(unread(driver)).isZero();
         assertThat(unread(otherToken)).isZero();

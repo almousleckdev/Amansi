@@ -13,7 +13,7 @@ public record VendorTableVisitResponse(
     UUID id, UUID locationId, UUID tableId, int tableNumber, int partySize, Instant openedAt, @Nullable Instant closedAt,
     @Nullable String outcome, @Nullable String closeReason, long unpaidMinorUnits, @Nullable UUID closedBy,
     @Nullable VendorOrderCustomerResponse customer, List<TableOrderResponse> orders, CartPriceResponse dueInCash,
-    CartPriceResponse paid, List<CashCollectionResponse> cash) {
+    CartPriceResponse paid, List<CashCollectionResponse> cash, @Nullable Instant cashAskedAt, boolean payingInApp) {
 
     static VendorTableVisitResponse from(VendorTableVisit described, TableOrderWindows windows) {
         var visit = described.visit();
@@ -26,6 +26,7 @@ public record VendorTableVisitResponse(
             described.bill().orders().stream().filter(order -> order.status() != TableOrderStatus.PENDING_PAYMENT)
                 .map(order -> TableOrderResponse.from(order, windows)).toList(),
             CartPriceResponse.from(described.bill().dueInCash()), CartPriceResponse.from(described.bill().paid()),
-            described.cash().stream().map(CashCollectionResponse::from).toList());
+            described.cash().stream().map(CashCollectionResponse::from).toList(), visit.cashAskedAt(),
+            described.payingInApp());
     }
 }

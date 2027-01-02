@@ -39,6 +39,7 @@ public class FakePaymentProvider implements PaymentProvider {
     private volatile boolean refundsSucceedImmediately = true;
     private volatile boolean failRefunds;
     private volatile boolean failCreates;
+    private volatile boolean failCancels;
     private final Set<String> failingRefundKeys = ConcurrentHashMap.newKeySet();
     private final Set<String> crashingRefundKeys = ConcurrentHashMap.newKeySet();
     private final Set<String> crashingCancelReferences = ConcurrentHashMap.newKeySet();
@@ -59,6 +60,7 @@ public class FakePaymentProvider implements PaymentProvider {
         refundsSucceedImmediately = true;
         failRefunds = false;
         failCreates = false;
+        failCancels = false;
         failingRefundKeys.clear();
         crashingRefundKeys.clear();
         crashingCancelReferences.clear();
@@ -100,6 +102,10 @@ public class FakePaymentProvider implements PaymentProvider {
 
     public void failCreates(boolean value) {
         this.failCreates = value;
+    }
+
+    public void failCancels(boolean value) {
+        this.failCancels = value;
     }
 
     public void providerSays(String reference, ProviderPaymentState state) {
@@ -161,6 +167,9 @@ public class FakePaymentProvider implements PaymentProvider {
     public CancelResult cancelPayment(String providerReference) {
         if (crashingCancelReferences.contains(providerReference)) {
             throw new IllegalStateException("unexpected provider response");
+        }
+        if (failCancels) {
+            throw new ProviderUnavailableException("payment provider is unavailable");
         }
         cancelledReferences.add(providerReference);
         return nextCancelResult;

@@ -11,6 +11,8 @@ enum NotificationType {
   newTableOrder('NEW_TABLE_ORDER'),
   tableOrderCancelled('TABLE_ORDER_CANCELLED_BY_CUSTOMER'),
   tableOrderUnanswered('TABLE_ORDER_UNANSWERED'),
+  tableCashAsked('TABLE_CASH_ASKED'),
+  tableBillPaid('TABLE_BILL_PAID'),
   bookingRequested('NEW_BOOKING_REQUEST'),
   bookingChanged('BOOKING_CHANGED_BY_CUSTOMER'),
   bookingCancelled('BOOKING_CANCELLED_BY_CUSTOMER'),
@@ -49,7 +51,8 @@ enum NotificationType {
     orderUnanswered,
   }.contains(this);
 
-  bool get isAboutATable => const {newTableOrder, tableOrderCancelled, tableOrderUnanswered}.contains(this);
+  bool get isAboutATable =>
+      const {newTableOrder, tableOrderCancelled, tableOrderUnanswered, tableCashAsked, tableBillPaid}.contains(this);
 
   bool get isAboutABooking => const {
     bookingRequested,

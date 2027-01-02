@@ -9,7 +9,6 @@ class BookingRepository {
   BookingRepository(this._client);
 
   final ApiClient _client;
-  static const _pageSize = 20;
 
   Future<List<SlotDto>> fetchSlots(String locationId, DateTime day, int partySize, {String? excludingBookingId}) async {
     final response = await _client.get(
@@ -28,13 +27,12 @@ class BookingRepository {
     return BookingDto.fromJson(response.data as Map<String, dynamic>);
   }
 
-  Future<List<BookingDto>> list(String locationId) async {
+  Future<ApiPage<BookingDto>> page({String? locationId, int page = 0, int size = PagedListController.pageSize}) async {
     final response = await _client.get(
       '/api/v1/customer/bookings',
-      queryParameters: {'locationId': locationId, 'page': 0, 'size': _pageSize},
+      queryParameters: {'locationId': ?locationId, 'page': page, 'size': size},
     );
-    final items = (response.data as Map<String, dynamic>)['items'] as List;
-    return items.map((booking) => BookingDto.fromJson(booking as Map<String, dynamic>)).toList();
+    return ApiPage.fromJson(response.data as Map<String, dynamic>, BookingDto.fromJson);
   }
 
   Future<BookingDto> find(String bookingId) async {

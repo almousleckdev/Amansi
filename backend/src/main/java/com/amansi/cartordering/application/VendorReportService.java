@@ -2,6 +2,7 @@ package com.amansi.cartordering.application;
 
 import com.amansi.sharedkernel.ReportPeriod;
 import com.amansi.cartordering.domain.TenantOrderReports;
+import com.amansi.cartordering.domain.TenantSalesReports;
 import com.amansi.platform.tenancy.TenantScoped;
 import com.amansi.vendormanagement.application.RequiresVendorPermission;
 import com.amansi.vendormanagement.domain.VendorPermission;
@@ -16,10 +17,12 @@ public class VendorReportService {
     private static final int TOP_PRODUCTS = 8;
     private static final Instant BEGINNING = Instant.EPOCH;
 
-    private final TenantOrderReports reports;
+    private final TenantSalesReports sales;
+    private final TenantOrderReports balance;
 
-    public VendorReportService(TenantOrderReports reports) {
-        this.reports = reports;
+    public VendorReportService(TenantSalesReports sales, TenantOrderReports balance) {
+        this.sales = sales;
+        this.balance = balance;
     }
 
     @Transactional(readOnly = true)
@@ -28,9 +31,9 @@ public class VendorReportService {
     public SalesReportsSales sales(ReportPeriod period) {
         var previous = period.previous();
         return new SalesReportsSales(
-            period, reports.figures(period.start(), period.endExclusive()),
-            reports.figures(previous.start(), previous.endExclusive()), reports.daily(period),
-            reports.topProducts(period, TOP_PRODUCTS), reports.hourly(period), reports.locations(period));
+            period, sales.figures(period.start(), period.endExclusive()),
+            sales.figures(previous.start(), previous.endExclusive()), sales.daily(period),
+            sales.topProducts(period, TOP_PRODUCTS), sales.hourly(period), sales.locations(period));
     }
 
     @Transactional(readOnly = true)
@@ -39,10 +42,10 @@ public class VendorReportService {
     public SalesReportsCustomers customers(ReportPeriod period) {
         var previous = period.previous();
         return new SalesReportsCustomers(
-            period, reports.customers(period), reports.customers(previous),
-            reports.figures(period.start(), period.endExclusive()).orders(),
-            reports.figures(previous.start(), previous.endExclusive()).orders(),
-            reports.dailyCustomers(period), reports.frequency(period));
+            period, sales.customers(period), sales.customers(previous),
+            sales.figures(period.start(), period.endExclusive()).orders(),
+            sales.figures(previous.start(), previous.endExclusive()).orders(),
+            sales.dailyCustomers(period), sales.frequency(period));
     }
 
     @Transactional(readOnly = true)
@@ -51,8 +54,8 @@ public class VendorReportService {
     public SalesReportsEarnings earnings(ReportPeriod period, Instant now) {
         var previous = period.previous();
         return new SalesReportsEarnings(
-            period, reports.figures(period.start(), period.endExclusive()),
-            reports.figures(previous.start(), previous.endExclusive()), reports.figures(BEGINNING, now.plusSeconds(1)),
-            reports.daily(period), reports.locations(period));
+            period, balance.figures(period.start(), period.endExclusive()),
+            balance.figures(previous.start(), previous.endExclusive()), balance.figures(BEGINNING, now.plusSeconds(1)),
+            balance.daily(period), balance.locations(period));
     }
 }

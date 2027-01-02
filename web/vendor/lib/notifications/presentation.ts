@@ -63,6 +63,10 @@ export function describeNotification({ type, params }: Pick<VendorNotification, 
       return { title: `Order cancelled at table ${params.tableNumber}`, body: `The customer cancelled order ${params.orderReference}.`, href: "/dashboard" };
     case "TABLE_ORDER_UNANSWERED":
       return { title: `Order closed at table ${params.tableNumber}`, body: `Order ${params.orderReference} got no answer in time and was cancelled.`, href: "/dashboard" };
+    case "TABLE_CASH_ASKED":
+      return { title: `Table ${params.tableNumber} wants to pay in cash`, body: "Collect the cash at the table.", href: "/dashboard" };
+    case "TABLE_BILL_PAID":
+      return { title: `Table ${params.tableNumber} has paid`, body: "The customer paid in the app.", href: "/dashboard" };
     case "BOOKING_CHANGED_BY_CUSTOMER":
       return { title: "Booking changed", body: `The customer now asks for ${describeTable(params)}`, href: "/bookings" };
     case "BOOKING_CANCELLED_BY_CUSTOMER":

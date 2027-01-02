@@ -11,7 +11,7 @@ import '../../app/rider_tab.dart';
 import '../../app/rider_tab_provider.dart';
 import '../../features/dispatch/presentation/providers/current_delivery_controller.dart';
 import '../../features/dispatch/presentation/providers/current_offer_provider.dart';
-import '../../features/notifications/presentation/providers/notification_list_controller.dart';
+import '../../features/notifications/presentation/providers/notification_list_provider.dart';
 import '../../features/notifications/presentation/providers/unread_count_provider.dart';
 import '../../features/notifications/presentation/screens/notifications_screen.dart';
 import 'rider_push_types.dart';
